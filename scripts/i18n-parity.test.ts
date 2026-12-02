@@ -184,11 +184,14 @@ describe('localized public documentation', () => {
       expect(authorization).toContain('<McpHostStatus />');
       const commands = [...contents.matchAll(/```powershell\n([\s\S]*?)\n```/g)]
         .map((match) => match[1]);
-      expect(commands).toHaveLength(3);
-      expect(commands[0]).toBe('winget install --id=astral-sh.uv -e');
-      expect(commands[1]).toMatch(/^Get-FileHash .+ -Algorithm SHA256$/);
-      expect(commands[2]).toContain('uvx --no-config --no-env-file --managed-python --python 3.12');
-      expect(commands[2]).toContain('trader-api-mcp-setup');
+      expect(commands).toEqual([
+        'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 --transport http',
+      ]);
+      expect(contents).toContain('```sh\nsh ./install.sh --transport http\n```');
+      expect(contents).toContain('<McpReviewDownload ');
+      expect(contents).toContain('http://127.0.0.1:8765/mcp');
+      expect(contents).not.toContain('uvx --no-config');
+      expect(contents).not.toMatch(/https?:\/\/192\.168\./);
       expect(contents).not.toContain('docs/local-host-setup.md#install-and-configure');
       expect(contents).toContain('../mcp/trading.mdx');
       expect(contents.indexOf('<Tabs className="mcpHostTabs"')).toBeGreaterThan(

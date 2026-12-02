@@ -8,44 +8,31 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
 import McpConfigExample from '@site/src/components/McpConfigExample';
+import McpReviewDownload from '@site/src/components/McpReviewDownload';
 
-在 Windows 将 Trader 账户连接至 AI 客户端，即可查看余额、持仓和挂单。本地 MCP 默认为只读。
+在 Windows 或 Linux 将 Trader 账户连接至 AI 客户端，即可查看余额、持仓和挂单。此内部试用以只读本地 HTTP 连接 Codex CLI 或 Cursor。
 
 [选择 AI 客户端](#configure-mcp-client)
 
 ## 1. 获取账户设置
 
-在交易终端打开 **API Key Management**，创建具有 **Read** 权限的密钥。请使用同一账户的密钥和连接设置，并只填入设置程序指定的本地文件。
+在交易终端打开 **API Key Management**，创建具有 **Read** 权限的密钥。请使用同一账户的密钥和连接设置，填入设置向导或它打开的本地账户文件。
 
 ## 2. 安装并连接
 
-**安装 uv。** 在 PowerShell 执行以下命令。
+<McpReviewDownload label="下载试用 ZIP" fallback="向发布负责人索取内部试用 ZIP。" />
+
+向发布负责人确认 ZIP 的 SHA-256 后解压缩。在解压后的文件夹打开终端，执行对应操作系统的命令。安装程序会按需准备 uv 和 Python。
 
 ```powershell
-winget install --id=astral-sh.uv -e
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 --transport http
 ```
 
-打开新的 PowerShell 窗口，执行 `uvx --version` 确认安装成功。[其他 uv 安装方式](https://docs.astral.sh/uv/getting-started/installation/#installation-methods)
-
-**核对 wheel。** 向发布负责人索取候选版 `.whl` 文件、SHA-256 和依赖包索引网址。将 wheel 保存在固定文件夹，在 PowerShell 转到该文件夹并执行以下命令。
-
-```powershell
-Get-FileHash .\mft_trader_api_mcp-0.1.0-py3-none-any.whl -Algorithm SHA256
+```sh
+sh ./install.sh --transport http
 ```
 
-确认哈希值与收到的 SHA-256 匹配后再继续。
-
-**运行设置。** 在同一文件夹，将命令内的索引占位值替换为收到的网址，然后运行：
-
-```powershell
-$env:MFT_TRADER_API_PACKAGE_INDEX = "<dependency index URL>"
-uvx --no-config --no-env-file --managed-python --python 3.12 `
-  --index $env:MFT_TRADER_API_PACKAGE_INDEX `
-  --default-index https://pypi.org/simple `
-  --from .\mft_trader_api_mcp-0.1.0-py3-none-any.whl trader-api-mcp-setup
-```
-
-按照设置程序显示的路径打开账户文件，填入步骤 1 的资料并保存。回到 PowerShell 按 Enter，选择 AI 客户端。程序会检查账户访问权限并输出对应的客户端配置。
+选择 Codex 或 Cursor，按屏幕提示输入账户设置。连接检查通过后，设置程序会在 `http://127.0.0.1:8765/mcp` 启动共享服务器。
 
 <details>
 <summary>账户文件字段</summary>
@@ -67,7 +54,13 @@ uvx --no-config --no-env-file --managed-python --python 3.12 `
 
 <span id="configure-mcp-client" className="mcpSectionAnchor" />
 
-以下各客户端的示例显示配置应粘贴的位置。请在 PowerShell 复制 **Merge this server entry into…** 下方输出的完整配置，保留路径、参数及超时设置。如果已有 `mft-trader-api`，只替换同名条目。
+- **Codex CLI**。让设置程序更新 Codex 的配置。执行屏幕提供的启动命令，并将 `CLIENT` 换成 Codex CLI 可执行文件。
+- **Cursor**。将生成的条目添加到工作区的 `.cursor/mcp.json`，完全退出 Cursor，再用设置程序提供的命令指定 Cursor 可执行文件启动。在工作区启用 `mft-trader-api`。
+
+<details>
+<summary>其他客户端的 stdio 配置</summary>
+
+执行相同的安装命令时省略 `--transport http`。选择客户端后应用生成的配置。如果已有 `mft-trader-api`，只替换同名条目。
 
 <Tabs className="mcpHostTabs" groupId="trader-mcp-host">
 <TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
@@ -116,6 +109,8 @@ uvx --no-config --no-env-file --managed-python --python 3.12 `
 
 其他本地 stdio 客户端可选择 `stdio`，使用生成的 `command` 和 `args`。
 
+</details>
+
 <span id="mcp-host-status" className="mcpSectionAnchor" />
 
 [客户端兼容性和验证记录](../mcp/authorization.mdx#mcp-host-status)
@@ -131,8 +126,7 @@ uvx --no-config --no-env-file --managed-python --python 3.12 `
 <details id="mcp-setup-troubleshooting">
 <summary>设置故障排查</summary>
 
-- 若设置失败，请检查 `uvx --version`、wheel 哈希值、依赖包索引及账户文件。
-- 若客户端无法启动 MCP，请检查生成的路径并重启客户端。移动 wheel 或账户文件后，请重新生成配置条目。
+- 如果设置失败，请核对 ZIP 的 SHA-256、账户配置和下载错误。如果 HTTP 客户端无法连接，请确认设置程序显示服务器已启动，再使用屏幕提供的命令启动客户端。
 - 候选版支持请使用随 wheel 提供的联系渠道。请将凭据和原始日志保留在本地。
 
 </details>

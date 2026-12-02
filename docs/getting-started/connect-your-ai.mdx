@@ -8,44 +8,31 @@ import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
 import McpConfigExample from '@site/src/components/McpConfigExample';
+import McpReviewDownload from '@site/src/components/McpReviewDownload';
 
-Connect your Trader account on Windows to check balances, positions and orders from your AI client. Local MCP starts in read-only mode.
+Connect your Trader account on Windows or Linux to check balances, positions, and orders. This internal trial uses read-only Local HTTP with Codex CLI or Cursor.
 
 [Choose your AI client](#configure-mcp-client)
 
 ## 1. Get your account settings
 
-In Trading Terminal, open **API Key Management** and create a key with **Read** permission. Keep the key and connection settings for the same account. Enter them only in the local file named by setup.
+In Trading Terminal, open **API Key Management** and create a key with **Read** permission. Keep the key and connection settings for the same account. Enter them in the wizard or the local account file it opens.
 
 ## 2. Install and connect
 
-**Install uv.** Run this in PowerShell.
+<McpReviewDownload label="Download the review ZIP" fallback="Get the internal review ZIP from the release owner." />
+
+Confirm the ZIP SHA-256 with the release owner, then extract it. Open a terminal in the extracted folder and run the command for your OS. The installer prepares uv and Python as needed.
 
 ```powershell
-winget install --id=astral-sh.uv -e
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 --transport http
 ```
 
-Open a new PowerShell window and run `uvx --version`. [Other ways to install uv](https://docs.astral.sh/uv/getting-started/installation/#installation-methods).
-
-**Verify the wheel.** Ask the release owner for the candidate `.whl` file, its SHA-256 and the dependency index URL. Keep the wheel in a permanent folder. Open that folder in PowerShell and run:
-
-```powershell
-Get-FileHash .\mft_trader_api_mcp-0.1.0-py3-none-any.whl -Algorithm SHA256
+```sh
+sh ./install.sh --transport http
 ```
 
-Continue only if the hash matches the supplied SHA-256.
-
-**Run setup.** In the same folder, replace the index placeholder with the supplied URL and run:
-
-```powershell
-$env:MFT_TRADER_API_PACKAGE_INDEX = "<dependency index URL>"
-uvx --no-config --no-env-file --managed-python --python 3.12 `
-  --index $env:MFT_TRADER_API_PACKAGE_INDEX `
-  --default-index https://pypi.org/simple `
-  --from .\mft_trader_api_mcp-0.1.0-py3-none-any.whl trader-api-mcp-setup
-```
-
-Open the account file at the path printed by setup, fill it with the settings from step 1 and save it. Press Enter in PowerShell, then choose your AI client. Setup checks account access and prints the configuration for your client.
+Choose Codex or Cursor and follow the wizard to enter your account settings. After the connection check succeeds, setup starts a shared server at `http://127.0.0.1:8765/mcp`.
 
 <details>
 <summary>Account file fields</summary>
@@ -67,7 +54,13 @@ Copy the URLs as issued, including their base paths. The Python snippet may omit
 
 <span id="configure-mcp-client" className="mcpSectionAnchor" />
 
-The examples show where each entry goes. In PowerShell, copy your complete configuration below **Merge this server entry into…**, including its paths, arguments and timeouts. If `mft-trader-api` already exists, replace only that entry.
+- **Codex CLI**. Let setup update your Codex configuration. Run the launch command printed by the wizard and replace `CLIENT` with the Codex CLI executable.
+- **Cursor**. Add the generated entry to your workspace's `.cursor/mcp.json`. Fully quit Cursor and use the wizard's launch command with the Cursor executable. Enable `mft-trader-api` in that workspace.
+
+<details>
+<summary>Stdio setup for other clients</summary>
+
+Run the same installer without `--transport http`. Choose your client and apply the generated entry. Replace only `mft-trader-api` if it already exists.
 
 <Tabs className="mcpHostTabs" groupId="trader-mcp-host">
 <TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
@@ -116,6 +109,8 @@ Add the generated `mcp_servers.mft-trader-api` entry to the active `config.yaml`
 
 Other local stdio clients can use the generated `command` and `args` from the `stdio` option.
 
+</details>
+
 <span id="mcp-host-status" className="mcpSectionAnchor" />
 
 [Client compatibility and verification](../mcp/authorization.mdx#mcp-host-status)
@@ -131,8 +126,7 @@ Ask in a new chat. The connection is working when the client calls an mFT Trader
 <details id="mcp-setup-troubleshooting">
 <summary>Troubleshoot setup</summary>
 
-- If setup fails, check `uvx --version`, the wheel hash and dependency index, and the account file.
-- If the client cannot start MCP, check the generated paths and restart the client. Regenerate the entry if you moved the wheel or account file.
+- If setup fails, check the ZIP checksum, account settings, and any download error. If the HTTP client cannot connect, check that the setup reported a running server and start the client using the wizard’s launch command.
 - For candidate support, use the channel supplied with the wheel. Keep credentials and raw logs out of chat.
 
 </details>

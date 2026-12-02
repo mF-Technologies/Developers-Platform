@@ -25,6 +25,12 @@ const config: Config = {
   projectName: 'developers-platform',
   onBrokenLinks: 'throw',
 
+  customFields: {
+    mcpReviewBundleUrl: process.env.NODE_ENV === 'development'
+      ? process.env.MFT_MCP_REVIEW_BUNDLE_URL ?? null
+      : null,
+  },
+
   i18n: {
     defaultLocale: 'en',
     locales: ['en', 'zh-Hant', 'zh-Hans'],
