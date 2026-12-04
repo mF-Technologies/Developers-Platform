@@ -224,7 +224,7 @@ export default function McpToolCatalog(): React.JSX.Element {
           </button>
         ))}
       </div>
-      <p className={styles.version}>{labels.version} · {catalog.version} · {catalog.transport}</p>
+      <p className={styles.version}>{labels.version} · {catalog.version}</p>
       {matching.length === 0 && <p role="status">{labels.empty}</p>}
       {groups.map(group => {
         const tools = matching.filter(tool => groupFor(tool) === group);

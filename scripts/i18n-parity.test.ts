@@ -162,7 +162,7 @@ describe('localized public documentation', () => {
   });
 
   test('MCP quick start exposes the same three steps and host selectors in every language', () => {
-    const expected = ['codex', 'claude-code', 'cursor', 'claude-desktop', 'openclaw', 'hermes'];
+    const expected = ['codex', 'cursor', 'claude-code'];
     const pages = [
       resolve(docsRoot, 'getting-started/connect-your-ai.mdx'),
       ...locales.map((locale) => resolve(repositoryRoot,
@@ -185,9 +185,11 @@ describe('localized public documentation', () => {
       const commands = [...contents.matchAll(/```powershell\n([\s\S]*?)\n```/g)]
         .map((match) => match[1]);
       expect(commands).toEqual([
-        'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1 --transport http',
+        'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1',
       ]);
-      expect(contents).toContain('```sh\nsh ./install.sh --transport http\n```');
+      expect(contents).toContain('```sh\nsh ./install.sh\n```');
+      expect(contents).not.toMatch(/\bstdio\b/i);
+      expect(contents).toContain('Streamable HTTP');
       expect(contents).toContain('<McpReviewDownload ');
       expect(contents).toContain('http://127.0.0.1:8765/mcp');
       expect(contents).not.toContain('uvx --no-config');
@@ -203,14 +205,10 @@ describe('localized public documentation', () => {
       const selectors = [...contents.matchAll(/<TabItem value="([^"]+)"/g)]
         .map((match) => match[1]);
       expect(selectors).toEqual(expected);
-      for (const [, host, panel] of contents.matchAll(/<TabItem value="([^"]+)"[^>]*>([\s\S]*?)<\/TabItem>/g)) {
-        expect(panel).toContain(`<McpConfigExample host="${host}"`);
-      }
       const iconClasses = [...contents.matchAll(/attributes=\{\{className: '(mcpHost\w+)'\}\}/g)]
         .map((match) => match[1]);
       expect(iconClasses).toEqual([
-        'mcpHostCodex', 'mcpHostClaudeCode', 'mcpHostCursor',
-        'mcpHostClaudeDesktop', 'mcpHostOpenClaw', 'mcpHostHermes',
+        'mcpHostCodex', 'mcpHostCursor', 'mcpHostClaudeCode',
       ]);
       expect([...contents.matchAll(/<CodeBlock className="mcpPrompt" language="text">/g)])
         .toHaveLength(1);

@@ -1,16 +1,15 @@
 ---
 title: 連接 AI 工具
 sidebar_label: 連接 AI 工具
-description: 透過本機 MCP server，將 Codex、Claude、Cursor、OpenClaw 或 Hermes 連接至 Trader 帳戶。
+description: 透過本機 HTTP，將 Codex、Cursor 或 Claude Code 連接至 Trader 帳戶。
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
-import McpConfigExample from '@site/src/components/McpConfigExample';
 import McpReviewDownload from '@site/src/components/McpReviewDownload';
 
-在 Windows 或 Linux 將 Trader 帳戶連接至 AI 用戶端，即可查看餘額、持倉及掛單。此內部試用以唯讀本機 HTTP 連接 Codex CLI 或 Cursor。
+在 Windows 或 Linux 將 Trader 帳戶連接至 AI 用戶端，即可查看餘額、持倉及掛單。本機 HTTP 預設以唯讀模式啟動。
 
 [選擇 AI 用戶端](#configure-mcp-client)
 
@@ -25,14 +24,14 @@ import McpReviewDownload from '@site/src/components/McpReviewDownload';
 向發佈負責人確認 ZIP 的 SHA-256 後解壓縮。在解壓縮的資料夾開啟終端，執行對應作業系統的指令。安裝程式會按需要準備 uv 和 Python。
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 --transport http
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 ```sh
-sh ./install.sh --transport http
+sh ./install.sh
 ```
 
-選擇 Codex 或 Cursor，依畫面提示輸入帳戶設定。連線檢查通過後，設定程式會在 `http://127.0.0.1:8765/mcp` 啟動共用伺服器。
+在設定精靈選擇 AI 用戶端並輸入帳戶設定。通過連線檢查後，設定程式會在 `http://127.0.0.1:8765/mcp` 啟動共用伺服器。
 
 <details>
 <summary>帳戶檔案欄位</summary>
@@ -54,62 +53,27 @@ sh ./install.sh --transport http
 
 <span id="configure-mcp-client" className="mcpSectionAnchor" />
 
-- **Codex CLI**。讓設定程式更新 Codex 的設定。執行畫面提供的啟動指令，並將 `CLIENT` 換成 Codex CLI 執行檔。
-- **Cursor**。將產生的項目加入工作區的 `.cursor/mcp.json`，完全退出 Cursor，再以設定程式提供的指令指定 Cursor 執行檔啟動。在工作區啟用 `mft-trader-api`。
-
-<details>
-<summary>其他用戶端的 stdio 設定</summary>
-
-執行相同的安裝指令時省略 `--transport http`。選擇用戶端後套用產生的設定。如果已有 `mft-trader-api`，只替換同名項目。
+套用精靈產生的設定，保留其他 MCP 項目。完全退出用戶端，再執行精靈提供的啟動指令，並將 `CLIENT` 換成該用戶端的執行檔。
 
 <Tabs className="mcpHostTabs" groupId="trader-mcp-host">
 <TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
 
-將產生的 `[mcp_servers.mft-trader-api]` 區塊加入 `%USERPROFILE%\.codex\config.toml`，然後重新啟動 Codex。
-
-<McpConfigExample host="codex" />
-
-</TabItem>
-<TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
-
-將產生的項目加入專案 `.mcp.json` 的 `mcpServers`，然後在該專案重新開啟 Claude Code。
-
-<McpConfigExample host="claude-code" />
+讓設定程式更新 `config.toml`，或自行加入產生的 `mcp_servers.mft-trader-api` 項目。啟動 Codex 後，確認 MCP 設定中有這個伺服器。CLI 用戶也可執行 `codex mcp list`。
 
 </TabItem>
 <TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>
 
-將產生的項目加入 `%USERPROFILE%\.cursor\mcp.json` 或工作區 `.cursor/mcp.json` 的 `mcpServers`，然後重新載入 Cursor。
-
-<McpConfigExample host="cursor" />
+將產生的項目加到工作區 `.cursor/mcp.json` 的 `mcpServers`。啟動 Cursor 後，在工作區的 MCP 設定啟用 `mft-trader-api`。
 
 </TabItem>
-<TabItem value="claude-desktop" label="Claude Desktop" attributes={{className: 'mcpHostClaudeDesktop'}}>
+<TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
 
-開啟 **Settings → Developer → Edit Config**，將產生的項目加入 `mcpServers`，然後關閉並重新開啟 Claude Desktop。
-
-<McpConfigExample host="claude-desktop" />
-
-</TabItem>
-<TabItem value="openclaw" label="OpenClaw" attributes={{className: 'mcpHostOpenClaw'}}>
-
-將產生的 `mcp.servers.mft-trader-api` 項目加入使用中的 `openclaw.json`，然後重新載入管理該設定的 Gateway。
-
-<McpConfigExample host="openclaw" />
-
-</TabItem>
-<TabItem value="hermes" label="Hermes" attributes={{className: 'mcpHostHermes'}}>
-
-將產生的 `mcp_servers.mft-trader-api` 項目加入使用中的 `config.yaml`，保留 `trust: untrusted`。重新啟動 Hermes，或在支援的介面執行 `/reload-mcp`。
-
-<McpConfigExample host="hermes" />
+將產生的項目加到專案 `.mcp.json` 的 `mcpServers`。在該專案啟動 Claude Code，按提示允許載入，再用 `/mcp` 檢查。
 
 </TabItem>
 </Tabs>
 
-其他本機 stdio 用戶端可選擇 `stdio`，使用產生的 `command` 和 `args`。
-
-</details>
+如使用其他用戶端，請確認它支援 localhost 上的 Streamable HTTP，並能傳送所需的 HTTP 標頭。
 
 <span id="mcp-host-status" className="mcpSectionAnchor" />
 

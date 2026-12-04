@@ -1,16 +1,15 @@
 ---
 title: Connect your AI tool
 sidebar_label: Connect your AI tool
-description: Connect Codex, Claude, Cursor, OpenClaw or Hermes to your Trader account with a local MCP server.
+description: Connect Codex, Cursor or Claude Code to your Trader account over Local HTTP.
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
-import McpConfigExample from '@site/src/components/McpConfigExample';
 import McpReviewDownload from '@site/src/components/McpReviewDownload';
 
-Connect your Trader account on Windows or Linux to check balances, positions, and orders. This internal trial uses read-only Local HTTP with Codex CLI or Cursor.
+Connect your Trader account on Windows or Linux to check balances, positions and orders. Local HTTP starts in read-only mode.
 
 [Choose your AI client](#configure-mcp-client)
 
@@ -25,14 +24,14 @@ In Trading Terminal, open **API Key Management** and create a key with **Read** 
 Confirm the ZIP SHA-256 with the release owner, then extract it. Open a terminal in the extracted folder and run the command for your OS. The installer prepares uv and Python as needed.
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1 --transport http
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
 ```sh
-sh ./install.sh --transport http
+sh ./install.sh
 ```
 
-Choose Codex or Cursor and follow the wizard to enter your account settings. After the connection check succeeds, setup starts a shared server at `http://127.0.0.1:8765/mcp`.
+Choose your AI client in the wizard and enter your account settings. After the connection check, setup starts the shared server at `http://127.0.0.1:8765/mcp`.
 
 <details>
 <summary>Account file fields</summary>
@@ -54,62 +53,27 @@ Copy the URLs as issued, including their base paths. The Python snippet may omit
 
 <span id="configure-mcp-client" className="mcpSectionAnchor" />
 
-- **Codex CLI**. Let setup update your Codex configuration. Run the launch command printed by the wizard and replace `CLIENT` with the Codex CLI executable.
-- **Cursor**. Add the generated entry to your workspace's `.cursor/mcp.json`. Fully quit Cursor and use the wizard's launch command with the Cursor executable. Enable `mft-trader-api` in that workspace.
-
-<details>
-<summary>Stdio setup for other clients</summary>
-
-Run the same installer without `--transport http`. Choose your client and apply the generated entry. Replace only `mft-trader-api` if it already exists.
+Apply the generated settings for your client. Keep other MCP entries. Fully quit the client, then run the launch command from setup with your client's executable in place of `CLIENT`.
 
 <Tabs className="mcpHostTabs" groupId="trader-mcp-host">
 <TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
 
-Paste the generated `[mcp_servers.mft-trader-api]` block into `%USERPROFILE%\.codex\config.toml` and restart Codex.
-
-<McpConfigExample host="codex" />
-
-</TabItem>
-<TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
-
-Add the generated entry to `mcpServers` in your project's `.mcp.json`, then reopen Claude Code in that project.
-
-<McpConfigExample host="claude-code" />
+Let setup update `config.toml`, or add the generated `mcp_servers.mft-trader-api` entry yourself. Launch Codex and check that the server appears in its MCP settings. In the CLI, you can also use `codex mcp list`.
 
 </TabItem>
 <TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>
 
-Add the generated entry to `mcpServers` in `%USERPROFILE%\.cursor\mcp.json` or your workspace's `.cursor/mcp.json`, then reload Cursor.
-
-<McpConfigExample host="cursor" />
+Add the generated entry under `mcpServers` in your workspace's `.cursor/mcp.json`. Launch Cursor, then enable `mft-trader-api` in the workspace's MCP settings.
 
 </TabItem>
-<TabItem value="claude-desktop" label="Claude Desktop" attributes={{className: 'mcpHostClaudeDesktop'}}>
+<TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
 
-Open **Settings → Developer → Edit Config**, add the generated entry to `mcpServers`, then quit and reopen Claude Desktop.
-
-<McpConfigExample host="claude-desktop" />
-
-</TabItem>
-<TabItem value="openclaw" label="OpenClaw" attributes={{className: 'mcpHostOpenClaw'}}>
-
-Add the generated `mcp.servers.mft-trader-api` entry to the active `openclaw.json`, then reload the Gateway that owns the configuration.
-
-<McpConfigExample host="openclaw" />
-
-</TabItem>
-<TabItem value="hermes" label="Hermes" attributes={{className: 'mcpHostHermes'}}>
-
-Add the generated `mcp_servers.mft-trader-api` entry to the active `config.yaml`, keep `trust: untrusted`, then restart Hermes or run `/reload-mcp` on a supported surface.
-
-<McpConfigExample host="hermes" />
+Add the generated entry under `mcpServers` in your project's `.mcp.json`. Launch Claude Code from that project, approve the entry if prompted, and check `/mcp`.
 
 </TabItem>
 </Tabs>
 
-Other local stdio clients can use the generated `command` and `args` from the `stdio` option.
-
-</details>
+For another client, check that it supports Streamable HTTP on localhost and can send the required headers.
 
 <span id="mcp-host-status" className="mcpSectionAnchor" />
 
