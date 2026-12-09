@@ -28,16 +28,15 @@ The development server is available at `http://localhost:3000` by default.
 
 The guides in `docs/` are curated for this developer platform and are not overwritten by content sync. Set `PLATFORM_NEXT_DOCUMENT_DIR` or `REALTIME_CHART_SERVER_DOCUMENT_DIR` to use different source checkouts. The synced files are committed so GitLab CI does not need access to the sibling repositories.
 
-`start`, `build`, `typecheck` and `test:i18n` generate API pages from these committed
-specifications automatically, applying the tag whitelist and component cleanup in
-`redocly.yaml` first. Pages, navigation and downloadable specs all use that filtered
-public specification. The original files in `openapi/` are left unchanged.
+`start`, `build`, `typecheck` and `test:i18n` bundle these committed specifications
+using the public tag allowlist in `redocly.yaml` and remove unused components.
+Reference pages, navigation and downloadable specs use the same filtered bundle.
 Run `bun run generate:api` after changing a spec while
 the dev server is running. Generated `docs/api/`, locale copies and navigation data
 are ignored; edit the source spec instead. Endpoint descriptions stay in canonical
-English; navigation and API controls use the selected site language. Legacy
-`/api/*` URLs for published operations and `/reference/*` bookmarks redirect to
-the matching docs. Service overviews still resolve Redoc operation and tag hashes.
+English; navigation and API controls use the selected site language. Published
+`/api/*` URLs and `/reference/*` bookmarks redirect to the matching docs, and the
+service overviews still resolve Redoc operation and tag hashes.
 The documentation does not submit API requests. A sample without a specified server
 uses the reserved `api.example.com` placeholder.
 Only code samples are mounted; the upstream executable request form is disabled.
@@ -73,24 +72,3 @@ The pipeline in `.gitlab-ci.yml` publishes `build/` when a commit reaches the de
 The workflow in `.github/workflows/github-pages.yml` validates pull requests and publishes `build/` after changes reach `main`. It uses the URL reported by GitHub Pages so Docusaurus generates correct links for both custom-domain and project-path deployments.
 
 Before the first deployment, set **Settings > Pages > Build and deployment > Source** to **GitHub Actions** in the GitHub repository.
-
-## Update `redocly.yaml` to control open api tags visibility
-
-```yaml
-plugins:
-  - ./redocly-plugins/tag-whitelist.cjs
-
-decorators:
-  tag-whitelist/only:
-    tags: # All tags are hidden by default. You need to add tags to make them visible.
-      - Authentication
-      - Configuration
-      - Account
-      - Trading
-      - Orders
-      - Positions
-      - Trade History
-      - Account Updates
-      - Chart Data
-  remove-unused-components: on
-```
