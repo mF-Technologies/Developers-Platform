@@ -5,11 +5,12 @@ import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 import {parse} from 'yaml';
 import {apiServices} from '../api-services';
-import {legacyAliases, resolveLegacyHash, type ApiOperation} from './api-navigation';
+import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation} from './api-navigation';
 import navigation from '../src/generated/api-navigation.json';
 import {groupSecuritySchemes} from '../src/theme/ApiDocMdx/authentication';
 import {sampleDefaults} from '../src/theme/ApiExplorer/sampleDefaults';
-import {requestSchemaForSamples} from '../src/theme/RequestSchema/requestSchema';
+import {requestBodyLayout, requestSchemaForSamples} from '../src/theme/RequestSchema/requestSchema';
+import {referenceResponses} from '../src/theme/StatusCodes/referenceResponse';
 import type {SchemaObject} from 'docusaurus-plugin-openapi-docs/src/openapi/types';
 import serverReducer, {setServer} from 'docusaurus-theme-openapi-docs/lib/theme/ApiExplorer/Server/slice';
 
@@ -128,6 +129,22 @@ describe('native API generation and bookmark compatibility', () => {
       }
     });
   }
+  test('published API page URLs resolve to the matching canonical pages', () => {
+    const redirects = legacyApiRedirects(apiServices, navigation);
+    const destinations = new Map(redirects.map(({path, destination}) => [path, destination]));
+    expect(destinations.size).toBe(redirects.length);
+    for (const service of apiServices) {
+      const overview = `/docs/${service.overview}`;
+      expect(destinations.get(`reference/${service.legacy}`)).toBe(overview);
+      expect(destinations.get(`api/${service.legacy}/${service.legacyIntro}`)).toBe(overview);
+      for (const {id} of navigation[service.specId].operations) {
+        expect(destinations.get(`api/${service.legacy}/${id}`)).toBe(`/docs/api/${service.id}/${id}`);
+      }
+    }
+    expect(destinations.has('api/webproxy/get-province')).toBe(false);
+    expect(destinations.has('api/webproxy/get-ae-tree')).toBe(false);
+    expect(destinations.has('api/realtime-chart-server/put-instrument-tick')).toBe(false);
+  });
   test('legacy links preserve JSON pointers, tag spelling and reject malformed hashes', () => {
     const operations: ApiOperation[] = [{id: 'quote', title: 'Quote', tags: ['Market Data'],
       path: '/a~b/{symbol}', method: 'get', operationId: 'getQuote'}];
@@ -176,6 +193,33 @@ describe('native API generation and bookmark compatibility', () => {
       }
     }
     expect(bodyCount).toBe(6);
+  });
+  test('reference keeps authored examples and generated examples with their own success statuses', () => {
+    const cases = referenceResponses({
+      '200': {description: 'Completed', content: {'application/json': {schema: {
+        type: 'object', properties: {orderNo: {type: 'string', example: '10001'}},
+      }}}},
+      '202': {description: 'Accepted', content: {'application/json': {example: {type: 'DELAY'}}}},
+    });
+    expect(cases.map(({status, examples}) => [status, JSON.parse(examples[0].text), examples[0].generated]))
+      .toEqual([['200', {orderNo: '10001'}, true], ['202', {type: 'DELAY'}, false]]);
+  });
+  test('reference omits bodyless, invalid, and non-success examples', () => {
+    expect(referenceResponses({
+      '200': {description: 'Completed'},
+      '202': {description: 'Incomplete', content: {'application/json': {schema: {
+        type: 'object', required: ['undeclared'], properties: {id: {type: 'string'}},
+      }}}},
+      '429': {description: 'Rate limited', content: {'text/plain': {example: 'Rate limited'}}},
+    })).toEqual([]);
+  });
+  test('body table handles nested fields and uses the full renderer for unsupported definitions', () => {
+    const body = (property: SchemaObject) => ({content: {'application/json': {schema: {
+      type: 'object' as const, properties: {name: property},
+    }}}});
+    expect(requestBodyLayout(body({type: 'string', enum: ['active']}))?.schema.properties?.name?.enum).toEqual(['active']);
+    expect(requestBodyLayout(body({type: 'object', properties: {key: {type: 'string'}}}))).toBeDefined();
+    expect(requestBodyLayout(body({oneOf: [{type: 'number'}, {type: 'string'}]}))).toBeUndefined();
   });
   test('request variants retain nested schema paths without changing source metadata', () => {
     const choice = {discriminator: {propertyName: 'mode'}, oneOf: [

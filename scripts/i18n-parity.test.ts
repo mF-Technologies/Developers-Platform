@@ -9,6 +9,7 @@ import {parse} from 'yaml';
 import sidebars from '../sidebars';
 import config from '../docusaurus.config';
 import {apiServices} from '../api-services';
+import navigation from '../src/generated/api-navigation.json';
 import catalog from '../src/mcp-catalog.json';
 import {toolDescriptions, toolLocales} from '../src/components/mcpToolDescriptions';
 
@@ -307,6 +308,14 @@ describe('localized public documentation', () => {
       expect(labels['theme.SearchBar.label'].message).toBeTruthy();
       expect(labels['apiReference.overview'].message).toBeTruthy();
       expect(labels['apiReference.services'].message).toBeTruthy();
+      const sidebarLabels = JSON.parse(readFileSync(resolve(
+        repositoryRoot, `i18n/${locale}/docusaurus-plugin-content-docs/current.json`,
+      ), 'utf8'));
+      for (const service of Object.values(navigation)) {
+        for (const {key} of service.groups) {
+          expect(sidebarLabels[`sidebar.mainSidebar.category.${key}`]?.message, `${locale}: ${key}`).toBeTruthy();
+        }
+      }
     }
   });
 });

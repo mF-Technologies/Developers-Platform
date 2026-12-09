@@ -1,7 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {themes as prismThemes} from 'prism-react-renderer';
 import {apiServices, openApiConfig} from './api-services';
+import {legacyApiRedirects} from './scripts/api-navigation';
 
 const siteUrl = new URL(
   process.env.CI_PAGES_URL ??
@@ -66,14 +69,18 @@ const config: Config = {
   plugins: [
     ['docusaurus-plugin-openapi-docs', {id: 'api', docsPluginId: 'classic', config: openApiConfig}],
     function legacyApiRoutes(context) {
+      const navigationPath = resolve(context.siteDir, 'src/generated/api-navigation.json');
       return {
         name: 'legacy-api-routes',
+        getPathsToWatch: () => [navigationPath],
         async contentLoaded({actions}) {
-          for (const service of apiServices) {
+          const navigation = JSON.parse(readFileSync(navigationPath, 'utf8'));
+          for (const {path, destination} of legacyApiRedirects(apiServices, navigation)) {
             actions.addRoute({
-              path: `${context.baseUrl}reference/${service.legacy}`,
+              path: `${context.baseUrl}${path}`,
               component: '@site/src/components/LegacyApiRoute.tsx',
               exact: true,
+              props: {destination},
             });
           }
         },

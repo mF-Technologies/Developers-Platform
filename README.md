@@ -35,8 +35,9 @@ public specification. The original files in `openapi/` are left unchanged.
 Run `bun run generate:api` after changing a spec while
 the dev server is running. Generated `docs/api/`, locale copies and navigation data
 are ignored; edit the source spec instead. Endpoint descriptions stay in canonical
-English; navigation and API controls use the selected site language. Existing API
-overview URLs, public Redoc operation/tag hashes and `/reference/*` bookmarks are retained.
+English; navigation and API controls use the selected site language. Legacy
+`/api/*` URLs for published operations and `/reference/*` bookmarks redirect to
+the matching docs. Service overviews still resolve Redoc operation and tag hashes.
 The documentation does not submit API requests. A sample without a specified server
 uses the reserved `api.example.com` placeholder.
 Only code samples are mounted; the upstream executable request form is disabled.
