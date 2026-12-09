@@ -151,6 +151,8 @@ describe('native API generation and bookmark compatibility', () => {
       }
     }
     expect(destinations.has('api/webproxy/get-province')).toBe(false);
+    expect(destinations.has('api/webproxy/register-demo')).toBe(false);
+    expect(destinations.has('api/webproxy/get-user-list-by-report-groups')).toBe(false);
     expect(destinations.has('api/webproxy/get-ae-tree')).toBe(false);
     expect(destinations.has('api/realtime-chart-server/put-instrument-tick')).toBe(false);
   });
@@ -202,6 +204,21 @@ describe('native API generation and bookmark compatibility', () => {
       }
     }
     expect(bodyCount).toBe(6);
+  });
+  test('the public FxServer event stream retains the working order details', () => {
+    const spec = parse(readFileSync(resolve(root, 'static/openapi/fxserver-trader.yaml'), 'utf8'));
+    const stream = spec.paths['/updateEventStream'].get.responses['200'].content['text/event-stream'];
+    const {SseUpdateEvent, WorkingOrderUpdate, WorkingOrder} = spec.components.schemas;
+    expect(stream.schema.$ref).toBe('#/components/schemas/SseUpdateEvent');
+    expect(SseUpdateEvent.properties.data.anyOf).toContainEqual({$ref: '#/components/schemas/WorkingOrderUpdate'});
+    expect(WorkingOrderUpdate.required).toEqual(expect.arrayContaining(['orderNos', 'orders']));
+    expect(WorkingOrderUpdate.properties.orders.items.$ref).toBe('#/components/schemas/WorkingOrder');
+    expect(WorkingOrder.properties.clientOrderId.type).toBe('integer');
+  });
+  test('public WebProxy authentication omits the Superadmin scheme', () => {
+    const spec = parse(readFileSync(resolve(root, 'static/openapi/webproxy.yml'), 'utf8'));
+    expect(spec.components.securitySchemes).not.toHaveProperty('superadmin');
+    expect(navigation['webproxy-openapi'].securitySchemes).not.toHaveProperty('superadmin');
   });
   test('reference keeps authored examples and generated examples with their own success statuses', () => {
     const cases = referenceResponses({

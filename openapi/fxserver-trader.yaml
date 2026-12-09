@@ -587,7 +587,7 @@ paths:
         - bearerAuth: []
       responses:
         '200':
-          description: Position / Order update Event Stream
+          description: Position and order updates. Parse the `data` field of each event as JSON.
           content:
             text/event-stream:
               schema:
@@ -1137,6 +1137,11 @@ components:
     OpenPositionV2:
       type: object
       properties:
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that opened this position,
+            null when the position was not opened with one.
         interest:
           type: number
           format: double
@@ -1257,21 +1262,17 @@ components:
 
     SseUpdateEvent:
       type: object
-      description:  Position / Order update Event (SSE)
+      description: A parsed SSE frame with the JSON payload corresponding to its event name.
       properties:
-        id:
-          type: string
         event:
           type: string
         data:
-          oneOf:
+          anyOf:
             - $ref: "#/components/schemas/PositionUpdate"
             - $ref: "#/components/schemas/WorkingOrderUpdate"
             - $ref: "#/components/schemas/ExecutedOrderUpdate"
             - $ref: "#/components/schemas/CancelledOrderUpdate"
             - $ref: "#/components/schemas/OrderExecuted"
-        retry:
-          type: integer
 
     PositionUpdate:
       type: object
@@ -1356,6 +1357,11 @@ components:
           type: string
         synNumber:
           type: string
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that opened this position,
+            null when the position was not opened with one.
         createdTime:
           type: string
           format: date-time
@@ -1366,11 +1372,33 @@ components:
     WorkingOrderUpdate:
       type: object
       description: "Event: WorkingOrderUpdate"
+      required:
+        - orderNos
+        - orders
       properties:
         orderNos:
           type: array
           items:
             type: string
+        orders:
+          type: array
+          description: Working orders in the same order as orderNos.
+          items:
+            $ref: "#/components/schemas/WorkingOrder"
+
+    WorkingOrder:
+      type: object
+      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+      required:
+        - orderNo
+      properties:
+        orderNo:
+          type: string
+        clientOrderId:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
 
     ExecutedOrderUpdate:
       type: object

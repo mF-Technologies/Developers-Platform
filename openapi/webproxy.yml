@@ -25,6 +25,15 @@ components:
             type: string
           example: Rate limit exceeded
   securitySchemes:
+    superadmin:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: >-
+        Server-to-server token issued out of band, subject `Superadmin` and issuer `MF`. It speaks for
+        an operator-level principal that is neither a trader nor a dealer, so it carries no `roles`
+        claim and is rejected by every trader endpoint. See section 2.4 of General REST API
+        Information.
     trader:
       type: http
       scheme: bearer
@@ -90,6 +99,37 @@ components:
       required: true
       description: authentication token of fts user
   schemas:
+    UserListResponse:
+      type: object
+      properties:
+        reportGroup:
+          type: string
+        aeList:
+          type: array
+          items:
+            type: string
+        userList:
+          type: array
+          items:
+            type: string
+      required:
+        - reportGroup
+        - aeList
+        - userList
+    AETreeResponse:
+      type: object
+      properties:
+        directAE:
+          type: string
+          nullable: true
+          description: Direct account executive for the requested account or AE
+        aeList:
+          type: array
+          items:
+            type: string
+          description: Account executive hierarchy from the requested user upward
+      required:
+        - aeList
     contractSummary:
       type: object
       properties:
@@ -98,6 +138,9 @@ components:
           description: Contract code
         enabled:
           type: boolean
+        interestPageVisible:
+          type: boolean
+          description: Whether to display the contract on the floating interest page.
         contractSize:
           type: number
           description: AKA lot size
@@ -164,9 +207,15 @@ components:
         bidAdjust:
           type: number
           description: Adjust of Bid Price
+        lastTradingDay:
+          type: string
+          description: Last trading day for future contract
+          format: YYYY-MM-DD HH:MM
+          nullable: true
       required:
         - market
         - enabled
+        - interestPageVisible
         - contractSize
         - decimalPlace
         - productName
@@ -270,6 +319,11 @@ components:
         maxNetOpenPositionLot:
           type: number
           description: Max Net Position Lot
+        lastTradingDay:
+          type: string
+          description: Last trading day for future contract
+          format: YYYY-MM-DD HH:MM
+          nullable: true
       required:
         - market
         - enabled
@@ -456,6 +510,11 @@ components:
           type: number
           format: double
           description: Accumulated profit/loss
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that opened this position.
+            Omitted from the JSON when the position was opened without one.
         tranDate:
           type: string
           format: date-time
@@ -489,6 +548,11 @@ components:
           type: number
           format: double
           description: Order amount
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that created this order.
+            Omitted from the JSON when the order was created without one.
         tranDate:
           type: string
           format: date-time
@@ -562,6 +626,11 @@ components:
         ae:
           type: string
           description: "Account Executive (InputAE)"
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that created this order.
+            Omitted from the JSON when the order was created without one.
         execDate:
           type: string
           format: date-time
@@ -684,6 +753,11 @@ components:
         ae:
           type: string
           description: "Account Executive (EditAE)"
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that created this order.
+            Omitted from the JSON when the order was created without one.
         execDate:
           type: string
           format: date-time
@@ -807,6 +881,11 @@ components:
         ae:
           type: string
           description: "Account Executive (DeleteAE)"
+        clientOrderId:
+          type: integer
+          description: >
+            clientOrderId supplied on the request that created this order.
+            Omitted from the JSON when the order was created without one.
         execDate:
           type: string
           format: date-time
@@ -914,6 +993,16 @@ components:
           type: number
           format: double
           description: Accumulated profit/loss
+        liqClientOrderId:
+          type: integer
+          description: >
+            clientOrderId of the liquidating deal (liqRef).
+            Omitted from the JSON when that deal carried none.
+        origClientOrderId:
+          type: integer
+          description: >
+            clientOrderId of the original deal being closed (origRef).
+            Omitted from the JSON when that deal carried none.
         tranDate:
           type: string
           format: date-time
@@ -965,6 +1054,11 @@ components:
         buyOrderNo:
           type: string
           description: Buy order reference number
+        buyClientOrderId:
+          type: integer
+          description: >
+            clientOrderId of the deal behind buyOrderNo.
+            Omitted from the JSON when that deal carried none.
         buyExecutedTime:
           type: string
           format: date-time
@@ -979,6 +1073,11 @@ components:
         sellOrderNo:
           type: string
           description: Sell order reference number
+        sellClientOrderId:
+          type: integer
+          description: >
+            clientOrderId of the deal behind sellOrderNo.
+            Omitted from the JSON when that deal carried none.
         sellExecutedTime:
           type: string
           format: date-time
@@ -1140,7 +1239,12 @@ paths:
       tags:
         - Demo Account
       summary: Register Demo Account
-      description: Post request that allow guest to register demo account
+      description: >-
+        Register a demo account using captcha or AppGateway authentication. When either
+        challengeToken or verificationCode is supplied (including an empty string), both
+        fields are required and captcha is validated. When both fields are omitted or
+        null, a valid Superadmin JWT is required. Invalid or incomplete captcha never
+        falls back to token authentication.
       operationId: registerDemo
       responses:
         "200":
@@ -1177,10 +1281,13 @@ paths:
                     description: Error code
                 required:
                   - description
+        "401":
+          description: Captcha omitted and AppGateway token missing or invalid
         "403":
           description: Captcha verification fail
       security:
         - guest: []
+        - superadmin: []
       requestBody:
         content:
           multipart/form-data:
@@ -1226,10 +1333,12 @@ paths:
                       description: Applicant email address
                     verificationCode:
                       type: string
-                      description: Verification code from user
+                      nullable: true
+                      description: Captcha answer. Omit or set null together with challengeToken for AppGateway authentication.
                     challengeToken:
                       type: string
-                      description: A token representing challenge
+                      nullable: true
+                      description: Captcha challenge token. Omit or set null together with verificationCode for AppGateway authentication.
                     lang:
                       type: string
                       description: Email language
@@ -1246,8 +1355,6 @@ paths:
                     - region
                     - phoneNumber
                     - emailAddress
-                    - verificationCode
-                    - challengeToken
                     - lang
                     - companyCode
               required:
@@ -2707,3 +2814,87 @@ paths:
           $ref: '#/components/responses/RateLimitedResponse'
         '500':
           description: Internal Server Error
+  /api/userList:
+    get:
+      summary: Get user and AE list by report groups
+      operationId: getUserListByReportGroups
+      security:
+        - superadmin: []
+      tags:
+        - Superadmin
+      parameters:
+        - in: query
+          name: reportGroup
+          required: true
+          style: form
+          explode: false
+          schema:
+            type: array
+            minItems: 1
+            maxItems: 100
+            items:
+              type: string
+          description: >-
+            Report groups, serialized comma-separated: reportGroup=G1,G2,G3. Blank entries are
+            ignored and a group repeated in the list is returned once. More than 100 distinct
+            groups is rejected with 400.
+      responses:
+        "200":
+          description: >-
+            One entry per distinct requested report group, in the order requested.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserListResponse'
+        "400":
+          description: reportGroup is missing, or carries more than 100 distinct groups
+        "401":
+          description: Unauthorized
+        "404":
+          description: Not Found
+        "429":
+          description: Rate limit exceeded
+        "500":
+          description: Error fetching user list
+  /api/aeTree:
+    get:
+      summary: Get the account executive hierarchy for a user
+      operationId: getAETree
+      security:
+        - superadmin: []
+      tags:
+        - Superadmin
+      parameters:
+        - in: query
+          name: user
+          required: true
+          schema:
+            type: string
+          description: Account number when type is 0, or AE code when type is 1
+        - in: query
+          name: type
+          required: false
+          schema:
+            type: integer
+            enum: [0, 1]
+            default: 1
+          description: User kind; 0 for account and 1 for account executive
+      responses:
+        "200":
+          description: Account executive hierarchy
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AETreeResponse'
+        "400":
+          description: Missing user or invalid type
+        "401":
+          description: Unauthorized
+        "404":
+          description: User Not Found
+        "429":
+          $ref: '#/components/responses/RateLimitedResponse'
+        "500":
+          description: Error fetching AE tree
