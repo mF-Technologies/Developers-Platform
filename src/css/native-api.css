@@ -38,11 +38,8 @@
   font-size: var(--type-control);
 }
 
-@media (min-width: 1200px) {
-  main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
-    margin-inline: auto;
-    max-width: var(--api-reading-width);
-  }
+main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
+  max-width: var(--api-reading-width);
 }
 
 .api-overview-actions {
