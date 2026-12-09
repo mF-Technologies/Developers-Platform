@@ -2,7 +2,7 @@
 title: Authorization
 ---
 
-import McpHostStatus from '@site/src/components/McpHostStatus';
+import Link from '@docusaurus/Link';
 
 Create an API key with **Read** permission in Trading Terminal under **API Key Management**. Keep the issued settings in the local account file used by your client. [Set up your client](../getting-started/connect-your-ai.mdx).
 
@@ -14,6 +14,8 @@ Enable trading only for the account you intend to use. It requires Read and Trad
 
 Remove or disable the MCP server entry to disconnect the client. Revoke the API key in API Key Management to withdraw access at the account level. Keep the journal for any unresolved execution.
 
-## Client verification {/* #mcp-host-status */}
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
 
-<McpHostStatus />
+## Client verification
+
+Check the tested operating systems and workflows for your installed version in the release notes. Record read-only use and human trade approval separately when testing a client. [v0.1.0 release notes](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0#verification)

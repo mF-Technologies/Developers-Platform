@@ -7,7 +7,7 @@ description: 透過本機 HTTP，將 Codex、Cursor 或 Claude Code 連接至 Tr
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
-import McpReviewDownload from '@site/src/components/McpReviewDownload';
+import Link from '@docusaurus/Link';
 
 在 Windows 或 Linux 將 Trader 帳戶連接至 AI 用戶端，即可查看餘額、持倉及掛單。本機 HTTP 預設以唯讀模式啟動。
 
@@ -19,9 +19,9 @@ import McpReviewDownload from '@site/src/components/McpReviewDownload';
 
 ## 2. 安裝並連接
 
-<McpReviewDownload label="下載試用 ZIP" fallback="向發佈負責人索取內部試用 ZIP。" />
+從 [GitHub Release](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0) 下載安裝 ZIP。
 
-向發佈負責人確認 ZIP 的 SHA-256 後解壓縮。在解壓縮的資料夾開啟終端，執行對應作業系統的指令。安裝程式會按需要準備 uv 和 Python。
+使用同一版本的 `SHA256SUMS.txt` 核對 ZIP 的 SHA-256，再解壓縮。在解壓縮的資料夾開啟終端，執行對應作業系統的指令。安裝程式會按需要準備 uv 和 Python。
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
@@ -51,7 +51,7 @@ sh ./install.sh
 
 </details>
 
-<span id="configure-mcp-client" className="mcpSectionAnchor" />
+<Link id="configure-mcp-client" className="mcpSectionAnchor" />
 
 套用精靈產生的設定，保留其他 MCP 項目。完全退出用戶端，再執行精靈提供的啟動指令，並將 `CLIENT` 換成該用戶端的執行檔。
 
@@ -75,7 +75,7 @@ sh ./install.sh
 
 如使用其他用戶端，請確認它支援 localhost 上的 Streamable HTTP，並能傳送所需的 HTTP 標頭。
 
-<span id="mcp-host-status" className="mcpSectionAnchor" />
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
 
 [用戶端相容性及驗證記錄](../mcp/authorization.mdx#mcp-host-status)
 
@@ -90,7 +90,8 @@ sh ./install.sh
 <details id="mcp-setup-troubleshooting">
 <summary>設定疑難排解</summary>
 
+- 使用 `v0.1.0` 時，重新啟動電腦後先執行 `trader-api-mcp-http start`。如果設定精靈顯示了 `--env-file` 或 `--port` 參數，請一併帶上，再用設定精靈提供的指令開啟 AI 用戶端。
 - 若設定失敗，請核對 ZIP 的 SHA-256、帳戶設定及下載錯誤。若 HTTP 用戶端無法連線，請確認設定程式顯示伺服器已啟動，再使用畫面提供的指令啟動用戶端。
-- 候選版支援請使用隨 wheel 提供的聯絡管道。請將憑證和原始記錄保留在本機。
+- 請參閱 [MCP 設定疑難排解](https://github.com/mF-Technologies/mft-trader-api-mcp/blob/v0.1.0/SUPPORT.md#setup-troubleshooting)，並將憑證及原始記錄保留在本機。
 
 </details>

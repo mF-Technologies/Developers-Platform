@@ -180,8 +180,8 @@ describe('localized public documentation', () => {
       expect(contents).toContain('id="mcp-setup-troubleshooting"');
       expect(contents).not.toContain('github.com/mF-Technologies/trader-api-mcp/blob/');
       const authorization = readFileSync(resolve(dirname(page), '../mcp/authorization.mdx'), 'utf8');
-      expect(authorization).toContain('{/* #mcp-host-status */}');
-      expect(authorization).toContain('<McpHostStatus />');
+      expect(authorization).toContain('id="mcp-host-status"');
+      expect(authorization).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0#verification');
       const commands = [...contents.matchAll(/```powershell\n([\s\S]*?)\n```/g)]
         .map((match) => match[1]);
       expect(commands).toEqual([
@@ -190,7 +190,11 @@ describe('localized public documentation', () => {
       expect(contents).toContain('```sh\nsh ./install.sh\n```');
       expect(contents).not.toMatch(/\bstdio\b/i);
       expect(contents).toContain('Streamable HTTP');
-      expect(contents).toContain('<McpReviewDownload ');
+      expect(contents).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0');
+      expect(contents).toContain('`SHA256SUMS.txt`');
+      const restart = contents.split('\n').find(line => line.includes('`trader-api-mcp-http start`'));
+      expect(restart).toContain('`--env-file`');
+      expect(restart).toContain('`--port`');
       expect(contents).toContain('http://127.0.0.1:8765/mcp');
       expect(contents).not.toContain('uvx --no-config');
       expect(contents).not.toMatch(/https?:\/\/192\.168\./);
@@ -200,7 +204,7 @@ describe('localized public documentation', () => {
         contents.indexOf('## 2.'),
       );
       expect(contents.indexOf('</Tabs>')).toBeLessThan(contents.indexOf('## 3.'));
-      expect(contents).not.toContain('McpHostStatus');
+      expect(contents).not.toMatch(/McpHostStatus|McpReviewDownload/);
       expect(contents).not.toMatch(/^### /m);
       const selectors = [...contents.matchAll(/<TabItem value="([^"]+)"/g)]
         .map((match) => match[1]);
@@ -260,7 +264,7 @@ describe('localized public documentation', () => {
       const tradingPage = readFileSync(resolve(repositoryRoot, root, 'mcp/trading.mdx'), 'utf8');
       expect(toolsPage).toContain('id="edit-pending-order"');
       expect(toolsPage).toContain('./trading.mdx#edit-pending-order');
-      expect(tradingPage).toContain('{/* #edit-pending-order */}');
+      expect(tradingPage).toContain('{/*#edit-pending-order*/}');
       expect(tradingPage).toContain('../api/fxserver/edit-an-existing-order.api.mdx');
       const requests = fencedCodeBlocks(tradingPage).map(
         block => JSON.parse(block.slice('```json\n'.length, -3)),

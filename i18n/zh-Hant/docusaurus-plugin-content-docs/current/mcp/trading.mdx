@@ -8,7 +8,7 @@ title: 使用 AI 交易
 
 先查詢結餘、持倉及掛單。用 `get_contract_settings` 核對正確合約代碼和數量限制。設定價格前先查看最新報價。以下編號、價位和數量只供示範。
 
-## 市價單 {/* #market-order-workflow */}
+## 市價單 {/*#market-order-workflow*/}
 
 用 `submit_order` 並設定 `order_type=MARKET`。成交價由伺服器決定。數量以合約單位表示。 [`POST /addDeal`](../api/fxserver/add-a-deal.api.mdx)
 
@@ -39,7 +39,7 @@ title: 使用 AI 交易
 }
 ```
 
-### 查詢結果 {/* #confirm-and-check-the-result */}
+### 查詢結果 {/*#confirm-and-check-the-result*/}
 
 結果為 `UNKNOWN` 時，以原本的 `client_order_id` 呼叫 `get_execution_status`，並保留原有帳戶設定及本機紀錄。掛單的 `EXECUTED` 代表提交已確認，可用 `get_order_detail` 查詢成交。
 
@@ -49,7 +49,7 @@ title: 使用 AI 交易
 }
 ```
 
-## 掛單 {/* #pending-order-workflow */}
+## 掛單 {/*#pending-order-workflow*/}
 
 用同一工具建立 `LIMIT` 或 `STOP` 掛單，並提供絕對入場價。`good_till=1` 表示有效至取消，仍受帳戶交易規則限制。 [`POST /addOrder`](../api/fxserver/add-a-new-order.api.mdx)
 
@@ -67,7 +67,7 @@ title: 使用 AI 交易
 }
 ```
 
-## 修改現有掛單 {/* #edit-pending-order */}
+## 修改現有掛單 {/*#edit-pending-order*/}
 
 用 `edit_pending_order` 提供掛單編號及要修改的欄位。預覽會同時顯示原有訂單及修改內容。 [`POST /editOrder`](../api/fxserver/edit-an-existing-order.api.mdx)
 
@@ -81,7 +81,7 @@ title: 使用 AI 交易
 }
 ```
 
-## 取消掛單 {/* #cancel-pending-order */}
+## 取消掛單 {/*#cancel-pending-order*/}
 
 [`POST /cancelOrder`](../api/fxserver/cancel-an-order.api.mdx) 接受掛單編號及備註。撤單 API 目前沒有 `clientOrderId` 欄位。
 
@@ -102,7 +102,7 @@ title: 使用 AI 交易
 
 </details>
 
-## 平倉 {/* #close-position */}
+## 平倉 {/*#close-position*/}
 
 用 `close_position` 提供持倉編號及要平掉的合約單位數量。輸入目前完整數量以全數平倉。預覽會顯示預計餘量。 [`POST /liquidate`](../api/fxserver/liquidate-a-position.api.mdx)
 
@@ -116,7 +116,7 @@ title: 使用 AI 交易
 }
 ```
 
-## 設定持倉保護 {/* #set-position-protection */}
+## 設定持倉保護 {/*#set-position-protection*/}
 
 用 `set_position_protection` 設定一組完整的絕對止盈及止損價格。保留一邊時須在完整配對中提供現有條款。目前不支援移除單邊。 [`POST /editDealOcoPair`](../api/fxserver/edit-oco-pair-for-a-deal.api.mdx)
 

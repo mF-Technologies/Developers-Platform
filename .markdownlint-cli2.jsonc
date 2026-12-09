@@ -4,7 +4,7 @@
     "default": true,
     "MD013": false,
     "MD033": {
-      "allowed_elements": ["ApiDocMdx", "details", "summary", "Tabs", "TabItem", "CodeBlock"]
+      "allowed_elements": ["ApiDocMdx", "details", "summary", "Tabs", "TabItem", "CodeBlock", "Link", "McpToolCatalog", "span"]
     }
   }
 }

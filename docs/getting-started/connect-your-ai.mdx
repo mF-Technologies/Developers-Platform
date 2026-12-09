@@ -7,7 +7,7 @@ description: Connect Codex, Cursor or Claude Code to your Trader account over Lo
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import CodeBlock from '@theme/CodeBlock';
-import McpReviewDownload from '@site/src/components/McpReviewDownload';
+import Link from '@docusaurus/Link';
 
 Connect your Trader account on Windows or Linux to check balances, positions and orders. Local HTTP starts in read-only mode.
 
@@ -19,9 +19,9 @@ In Trading Terminal, open **API Key Management** and create a key with **Read** 
 
 ## 2. Install and connect
 
-<McpReviewDownload label="Download the review ZIP" fallback="Get the internal review ZIP from the release owner." />
+Download the installer ZIP from the [GitHub Release](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0).
 
-Confirm the ZIP SHA-256 with the release owner, then extract it. Open a terminal in the extracted folder and run the command for your OS. The installer prepares uv and Python as needed.
+Compare the ZIP's SHA-256 with `SHA256SUMS.txt` from the same release, then extract it. Open a terminal in the extracted folder and run the command for your OS. The installer prepares uv and Python as needed.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
@@ -51,7 +51,7 @@ Copy the URLs as issued, including their base paths. The Python snippet may omit
 
 </details>
 
-<span id="configure-mcp-client" className="mcpSectionAnchor" />
+<Link id="configure-mcp-client" className="mcpSectionAnchor" />
 
 Apply the generated settings for your client. Keep other MCP entries. Fully quit the client, then run the launch command from setup with your client's executable in place of `CLIENT`.
 
@@ -75,7 +75,7 @@ Add the generated entry under `mcpServers` in your project's `.mcp.json`. Launch
 
 For another client, check that it supports Streamable HTTP on localhost and can send the required headers.
 
-<span id="mcp-host-status" className="mcpSectionAnchor" />
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
 
 [Client compatibility and verification](../mcp/authorization.mdx#mcp-host-status)
 
@@ -90,7 +90,8 @@ Ask in a new chat. The connection is working when the client calls an mFT Trader
 <details id="mcp-setup-troubleshooting">
 <summary>Troubleshoot setup</summary>
 
+- After restarting your computer with `v0.1.0`, run `trader-api-mcp-http start` with any `--env-file` and `--port` arguments shown by setup. Then open your AI client with the launch command from setup.
 - If setup fails, check the ZIP checksum, account settings, and any download error. If the HTTP client cannot connect, check that the setup reported a running server and start the client using the wizard’s launch command.
-- For candidate support, use the channel supplied with the wheel. Keep credentials and raw logs out of chat.
+- See the [MCP setup troubleshooting guide](https://github.com/mF-Technologies/mft-trader-api-mcp/blob/v0.1.0/SUPPORT.md#setup-troubleshooting). Keep credentials and raw logs local.
 
 </details>
