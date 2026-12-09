@@ -35,10 +35,10 @@ export default function ApiCodeBlockString({
   return (
     <Container as="div" className={clsx('api-code-sample', blockClassName,
       language && !blockClassName.includes(`language-${language}`) && `language-${language}`)}>
-      {title && <div className="openapi-explorer__code-block-title">{title}</div>}
       <div className="openapi-explorer__code-block-content">
         <div className="openapi-explorer__code-block-btn-group api-code-toolbar"
           role="group" aria-label={translate({id: 'api.code.tools', message: 'Code sample tools'})}>
+          {title && <span className="api-code-title">{title}</span>}
           <WordWrapButton className="openapi-explorer__code-block-code-btn"
             isEnabled={wrapped} onClick={() => setWrapped(value => !value)} />
           <CopyButton className="openapi-explorer__code-block-code-btn" code={code} />

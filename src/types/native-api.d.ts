@@ -16,3 +16,20 @@ declare module '@theme/ApiExplorer/ApiCodeBlock/WordWrapButton' {
 declare module '@theme/utils/codeBlockUtils' {
   export * from 'docusaurus-theme-openapi-docs/lib/theme/utils/codeBlockUtils';
 }
+declare module '@theme/Markdown' {
+  export {default} from 'docusaurus-theme-openapi-docs/lib/theme/Markdown';
+}
+
+declare module '@theme/Schema' {
+  export {default} from 'docusaurus-theme-openapi-docs/lib/theme/Schema';
+}
+
+declare module '@theme/ResponseHeaders' {
+  export {default} from 'docusaurus-theme-openapi-docs/lib/theme/ResponseHeaders';
+}
+declare module 'react-dom' {
+  export function createPortal(
+    children: import('react').ReactNode,
+    container: Element | DocumentFragment,
+  ): import('react').ReactPortal;
+}

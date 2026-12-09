@@ -1,3 +1,5 @@
+import {createApiPageMD} from 'docusaurus-plugin-openapi-docs/lib/markdown';
+
 export const apiServices = [
   {id: 'fxserver', label: 'FxServer Trader API', spec: 'openapi/fxserver-trader.yaml',
     overview: 'fx-server/openapi-trader', legacy: 'fxserver-trader', specId: 'fxserver-trader-openapi'},
@@ -12,5 +14,14 @@ export const openApiConfig = Object.fromEntries(apiServices.map(service => [serv
   outputDir: `docs/api/${service.id}`,
   hideSendButton: true,
   externalJsonProps: false,
+  markdownGenerators: {
+    createApiPageMD: (page: Parameters<typeof createApiPageMD>[0]) => createApiPageMD({
+      ...page,
+      api: {
+        ...page.api,
+        description: page.api.description?.trim() === page.title.trim() ? undefined : page.api.description,
+      },
+    }),
+  },
   sidebarOptions: {groupPathsBy: 'tag'},
 }]));

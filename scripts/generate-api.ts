@@ -7,11 +7,12 @@ import {parse, stringify} from 'yaml';
 import {bundle, loadConfig} from '@redocly/openapi-core';
 import {apiServices} from '../api-services';
 import {legacyAliases, type ApiOperation} from './api-navigation';
+import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCodes/referenceResponse';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const locales = ['zh-Hant', 'zh-Hans'];
 const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
-// Filter once before generating any public pages, navigation or downloadable specs.
+// Bundle the specs once for the downloads and generated reference pages.
 const publicSpecs = await Promise.all(apiServices.map(async service => {
   const result = await bundle({ref: resolve(root, service.spec), config});
   const errors = result.problems.filter(problem => problem.severity === 'error');
@@ -30,6 +31,7 @@ const result = spawnSync(process.execPath, ['node_modules/@docusaurus/core/bin/d
 if (result.status !== 0) throw new Error('OpenAPI page generation failed.');
 
 const navigation: Record<string, unknown> = {};
+const responseExamples: Record<string, ReferenceResponse[]> = {};
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
 for (const service of apiServices) {
   const directory = resolve(root, `docs/api/${service.id}`);
@@ -48,6 +50,8 @@ for (const service of apiServices) {
       `---\n${stringify(front, {lineWidth: 0})}---`));
     if (!file.endsWith('.api.mdx')) continue;
     const api = JSON.parse(inflateSync(Buffer.from(front.api, 'base64')).toString('utf8'));
+    const examples = referenceResponses(api.responses ?? {});
+    if (examples.length) responseExamples[`api/${service.id}/${front.id}`] = examples;
     operations.push({id: front.id, method: api.method, path: api.path,
       title: front.title, tags: api.tags ?? [], operationId: api.operationId});
   }
@@ -84,4 +88,5 @@ for (const service of apiServices) {
 const generated = resolve(root, 'src/generated');
 mkdirSync(generated, {recursive: true});
 writeFileSync(resolve(generated, 'api-navigation.json'), JSON.stringify(navigation, null, 2) + '\n');
+writeFileSync(resolve(generated, 'api-response-examples.json'), JSON.stringify(responseExamples, null, 2) + '\n');
 console.info(`Generated ${Object.values(navigation).length} API services in three locales.`);
