@@ -25,6 +25,15 @@ function operationKeys(spec: any): string[] {
 }
 
 describe('native API generation and bookmark compatibility', () => {
+  for (const service of apiServices) {
+    test(`${service.id} download omits Jackson annotations and retains servers`, () => {
+      const source = parse(readFileSync(resolve(root, service.spec), 'utf8'));
+      const download = readFileSync(resolve(root, 'static', service.spec), 'utf8');
+      expect(download.match(/^[ \t]*x-(?:class|field)-extra-annotation:/gm)).toBeNull();
+      expect(parse(download).servers).toEqual(source.servers);
+    });
+  }
+
   test('overview groups identical scheme metadata without dropping scheme names', () => {
     const schemes = {
       trader: {type: 'http', scheme: 'bearer', bearerFormat: 'JWT'},
