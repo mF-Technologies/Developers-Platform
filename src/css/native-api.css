@@ -1,5 +1,6 @@
 /* Shared native API reference presentation; standard guides retain their own layout. */
 :root {
+  --api-reading-width: 52rem;
   --api-sample-font-size: 0.8125rem;
   --api-method-text: #fff;
   --api-put-text: #302500;
@@ -35,6 +36,13 @@
 .api-overview-version {
   color: var(--ifm-color-emphasis-700);
   font-size: var(--type-control);
+}
+
+@media (min-width: 1200px) {
+  main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
+    margin-inline: auto;
+    max-width: var(--api-reading-width);
+  }
 }
 
 .api-overview-actions {
