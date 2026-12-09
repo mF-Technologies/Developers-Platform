@@ -9,6 +9,7 @@ import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation}
 import navigation from '../src/generated/api-navigation.json';
 import {groupSecuritySchemes} from '../src/theme/ApiDocMdx/authentication';
 import {sampleDefaults} from '../src/theme/ApiExplorer/sampleDefaults';
+import {multipartSamples} from '../src/theme/ApiExplorer/multipartSamples';
 import {requestBodyLayout, requestSchemaForSamples} from '../src/theme/RequestSchema/requestSchema';
 import {referenceResponses} from '../src/theme/StatusCodes/referenceResponse';
 import type {SchemaObject} from 'docusaurus-plugin-openapi-docs/src/openapi/types';
@@ -19,9 +20,11 @@ const methods = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'tr
 const visibility = parse(readFileSync(resolve(root, 'redocly.yaml'), 'utf8'));
 const allowedTags = new Set<string>(visibility.decorators['tag-whitelist/only'].tags);
 
-function operationKeys(spec: any): string[] {
-  return Object.entries(spec.paths).flatMap(([path, item]) => Object.keys(item as object)
-    .filter(method => methods.includes(method)).map(method => `${method} ${path}`)).sort();
+function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
+  return Object.entries(spec.paths).flatMap(([path, item]) => Object.entries(item as Record<string, any>)
+    .filter(([method, operation]) => methods.includes(method) &&
+      (!includeTags || operation.tags?.some((tag: string) => includeTags.has(tag))))
+    .map(([method]) => `${method} ${path}`)).sort();
 }
 
 describe('native API generation and bookmark compatibility', () => {
@@ -88,13 +91,9 @@ describe('native API generation and bookmark compatibility', () => {
         }
       }
     });
-    test(`${service.id} only publishes allowed operations in pages, navigation and downloads`, () => {
+    test(`${service.id} publishes only eligible operations in pages, navigation and downloads`, () => {
       const source = parse(readFileSync(resolve(root, service.spec), 'utf8'));
-      const expected = Object.entries(source.paths).flatMap(([path, item]) =>
-        Object.entries(item as Record<string, any>)
-          .filter(([method, operation]) => methods.includes(method) &&
-            operation.tags?.some((tag: string) => allowedTags.has(tag)))
-          .map(([method]) => `${method} ${path}`)).sort();
+      const expected = operationKeys(source, allowedTags);
       const generated = navigation[service.specId];
       expect(generated.operations.map(op => `${op.method} ${op.path}`).sort()).toEqual(expected);
       const download = parse(readFileSync(resolve(root, 'static', service.spec), 'utf8'));
@@ -112,21 +111,22 @@ describe('native API generation and bookmark compatibility', () => {
       }
     });
     test(`${service.id} covers every public operation and old link`, () => {
-      const spec = parse(readFileSync(resolve(fileURLToPath(new URL('..', import.meta.url)), service.spec), 'utf8'));
+      const spec = parse(readFileSync(resolve(root, service.spec), 'utf8'));
       const generated = navigation[service.specId];
       for (const [path, item] of Object.entries(spec.paths)) {
         for (const [method, operation] of Object.entries(item as Record<string, any>)) {
           if (!methods.includes(method)) continue;
           const target = generated.operations.find(op => op.path === path && op.method === method);
+          const pointer = path.replaceAll('~', '~0').replaceAll('/', '~1');
           if (!operation.tags?.some((tag: string) => allowedTags.has(tag))) {
             expect(target).toBeUndefined();
+            expect(resolveLegacyHash(generated.aliases, `#/paths/${pointer}/${method}`)).toBeUndefined();
             if (operation.operationId) {
               expect(resolveLegacyHash(generated.aliases, `#operation/${operation.operationId}`)).toBeUndefined();
             }
             continue;
           }
           expect(target).toBeDefined();
-          const pointer = path.replaceAll('~', '~0').replaceAll('/', '~1');
           expect(resolveLegacyHash(generated.aliases, `#/paths/${pointer}/${method}`)).toBe(target!.id);
           if (operation.operationId) {
             expect(resolveLegacyHash(generated.aliases, `#operation/${operation.operationId}`)).toBe(target!.id);
@@ -229,6 +229,35 @@ describe('native API generation and bookmark compatibility', () => {
     expect(requestBodyLayout(body({type: 'string', enum: ['active']}))?.schema.properties?.name?.enum).toEqual(['active']);
     expect(requestBodyLayout(body({type: 'object', properties: {key: {type: 'string'}}}))).toBeDefined();
     expect(requestBodyLayout(body({oneOf: [{type: 'number'}, {type: 'string'}]}))).toBeUndefined();
+  });
+  test('multipart samples serialize the request object as a JSON part', () => {
+    const api: Parameters<typeof sampleDefaults>[0] = {
+      method: 'post',
+      path: '/example',
+      info: {title: 'Example API', version: '1'},
+      responses: {'200': {description: 'OK'}},
+      jsonRequestBodyExample: '',
+      requestBody: {content: {'multipart/form-data': {schema: {
+        type: 'object', properties: {
+          request: {type: 'object', properties: {name: {type: 'string', example: 'Example'}}},
+        },
+      }}}},
+    };
+    const defaults = sampleDefaults(api, 'multipart/form-data', {});
+    expect(defaults.form).toEqual([{
+      key: 'request', value: '{"name":"Example"}', contentType: 'application/json',
+    }]);
+    const samples = multipartSamples(api, defaults.form!);
+    expect(samples.curl).toContain("--form 'request=");
+    expect(samples.curl).toContain(';type=application/json');
+    expect(samples.python).toContain('"request": (None, ');
+    expect(samples.python).toContain('"application/json"),');
+    expect(samples.javascript).toContain('form.append("request", new Blob(');
+    expect(samples.javascript).toContain('{type: "application/json"}');
+    for (const sample of Object.values(samples)) {
+      expect(sample).toContain(api.path);
+      expect(sample).not.toContain('Content-Type');
+    }
   });
   test('request variants retain nested schema paths without changing source metadata', () => {
     const choice = {discriminator: {propertyName: 'mode'}, oneOf: [
