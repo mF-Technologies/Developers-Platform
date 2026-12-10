@@ -5,18 +5,13 @@ title: 平台概览
 description: 了解 Trader APIs，并按建议流程完成集成。
 ---
 
+Trader OpenAPI 让应用程序及 AI 助手访问交易账户与市场数据。
+
 ## 选择接入方式
 
-- **使用 AI 助手：** [通过 MCP 连接 AI 工具](./getting-started/connect-your-ai)，以对话查询账户、报价及市场数据。先以只读方式开始；demo 交易需要独立批准。
-- **自行编写程序：** 按[完成第一笔交易](./getting-started/first-trade)使用 REST，或使用 [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit) 的可执行示例及算法。
-
-以下 REST 集成将身份验证、交易及图表数据分由三组 API 处理。MCP adapter 会为你处理这些连接。
-
-| 服务 | 用途 |
-| --- | --- |
-| **WebProxy API** | 创建会话、管理 API keys 及 access tokens，并读取账户及合约数据。 |
-| **FxServer Trader API** | 提交市价交易、管理挂单、平仓、读取账户状态及接收实时更新。 |
-| **Realtime Chart Server API** | 使用 FxServer `/chartCode` 返回的 chart code 读取 OHLC K 线、开盘价及市场统计。 |
+- [**连接 AI 工具**](./getting-started/connect-your-ai)，通过 MCP 查询账户及市场数据。设置完成后以只读模式开始。
+- [**完成第一笔交易**](./getting-started/first-trade)，使用 REST 验证身份、提交测试交易并核对结果。
+- [**浏览 API 参考**](./api-reference)，查阅端点、数据结构及请求示例。
 
 ## 集成流程
 
@@ -30,9 +25,7 @@ description: 了解 Trader APIs，并按建议流程完成集成。
 6. 使用 FxServer REST API 提交市价交易或挂单。
 7. 连接 `GET /updateEventStream`，将异步更新与交易状态对账。
 
-第一阶段的集成方式将价格及交易责任分开：Python 客户端提供实时价格，ChartServer 提供历史 K 线，FxServer REST 端点负责交易操作。
-
-按 [完成第一笔交易](./getting-started/first-trade) 了解 REST 请求流程；阅读 [获取实时价格](./getting-started/get-prices) 使用 Python 价格客户端；阅读 [Realtime Chart Server](./realtime-chart-server/overview) 获取历史 K 线。有关身份验证、响应处理、`amount` 计算及价格模式，请参阅 [REST API 基础](./fx-server/general-rest-api-information)。
+参阅 [获取实时价格](./getting-started/get-prices) 了解 Python 价格客户端，或通过 [Realtime Chart Server](./realtime-chart-server/overview) 获取历史 K 线。[REST API 基础](./fx-server/general-rest-api-information) 涵盖请求处理及价格模式。[Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit) 提供可执行示例。
 
 ## 交易前检查
 
@@ -46,6 +39,6 @@ description: 了解 Trader APIs，并按建议流程完成集成。
 
 ## 选择参考文档
 
-- [FxServer Trader API](./fx-server/openapi-trader) 用于交易及实时状态。
-- [WebProxy API](./web-proxy/openapi) 用于会话、tokens、账户数据及合约设置。
-- [Realtime Chart Server](./realtime-chart-server/overview) 用于图表数据及周期类型。
+- [FxServer Trader API](./fx-server/openapi-trader) 涵盖成交、挂单、持仓、账户状态及实时更新。
+- [WebProxy API](./web-proxy/openapi) 涵盖会话、API keys、access tokens、账户数据及合约设置。
+- [Realtime Chart Server API](./realtime-chart-server/openapi) 涵盖 OHLC K 线、开盘价及市场统计。使用 FxServer `/chartCode` 查询图表品种代码。

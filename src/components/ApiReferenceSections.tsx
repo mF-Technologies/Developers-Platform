@@ -1,7 +1,6 @@
 import React from 'react';
-import Translate, {translate} from '@docusaurus/Translate';
-import TOC from '@theme/TOC';
-import TOCItems from '@theme/TOCItems';
+import {translate} from '@docusaurus/Translate';
+import PageContents from './PageContents';
 
 export const requestSampleSlot = 'api-request-sample';
 export const mobileContentsSlot = 'api-mobile-contents-slot';
@@ -28,13 +27,5 @@ export function ApiReferenceContents({headings, compact = false}: {
   const sections = referenceSections();
   const toc = headings.flatMap(({id, level}) => Object.hasOwn(sections, id)
     ? [{id, level, value: sections[id as keyof typeof sections]}] : []);
-  const label = <Translate id="api.reference.onThisPage">On this page</Translate>;
-  if (compact) return <details className="api-reference-contents-mobile">
-    <summary>{label}</summary>
-    <TOCItems toc={toc} minHeadingLevel={2} maxHeadingLevel={3} />
-  </details>;
-  return <aside className="api-reference-contents">
-    <p>{label}</p>
-    <TOC toc={toc} minHeadingLevel={2} maxHeadingLevel={3} />
-  </aside>;
+  return <PageContents toc={toc} minHeadingLevel={2} maxHeadingLevel={3} compact={compact} />;
 }

@@ -7,9 +7,9 @@
     "message": "mF Technologies",
     "description": "The alt text of navbar logo"
   },
-  "item.label.Guides": {
-    "message": "指南",
-    "description": "Navbar item with label Guides"
+  "item.label.Docs": {
+    "message": "文件",
+    "description": "Navbar item with label Docs"
   },
   "item.label.API reference": {
     "message": "API 參考",

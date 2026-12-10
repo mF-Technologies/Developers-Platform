@@ -69,6 +69,26 @@ describe('localized public documentation', () => {
     }
   });
 
+  test('Docs opens the overview and highlights guides without marking MCP or API pages active', () => {
+    const items = (config.themeConfig as ThemeConfig).navbar!.items!;
+    const docs = items.find(item => item.label === 'Docs');
+    expect(docs?.to).toBe('/docs/intro');
+    expect(items.find(item => item.label === 'Start building')?.to).toBe('/docs/getting-started/first-trade');
+
+    const activeDocs = new RegExp(String(docs?.activeBaseRegex));
+    for (const path of ['/docs/intro', '/docs/guides', '/docs/getting-started/first-trade',
+      '/docs/getting-started/get-prices', '/docs/business-logic/contract-overview']) {
+      expect(activeDocs.test(path), path).toBe(true);
+    }
+    for (const path of ['/docs/mcp/overview', '/docs/getting-started/connect-your-ai',
+      '/docs/api-reference', '/docs/api/fxserver/add-a-new-order']) {
+      expect(activeDocs.test(path), path).toBe(false);
+    }
+    for (const locale of locales) {
+      expect(translationKeys(locale, 'docusaurus-theme-classic/navbar.json')).toContain('item.label.Docs');
+    }
+  });
+
   test('navbar offers each API directly and keeps the owning service active on endpoints', () => {
     const items = (config.themeConfig as ThemeConfig).navbar!.items!;
     const reference = items.find(item => item.label === 'API reference');

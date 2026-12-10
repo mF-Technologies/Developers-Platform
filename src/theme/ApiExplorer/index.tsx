@@ -50,7 +50,7 @@ export default function ApiExplorer(props: React.ComponentProps<typeof Explorer>
         ? {id: 'request-example', level: sampleLevel}
         : {id: node.id, level: Number(node.tagName[1])},
     );
-    const contentsSlot = article.querySelector<HTMLElement>(`#${mobileContentsSlot}`);
+    const contentsSlot = document.getElementById(mobileContentsSlot);
     setLayout({docId: metadata.id, sampleSlot, contentsSlot, headings, sampleLevel});
   }, [metadata.id]);
 

@@ -1,6 +1,7 @@
 import React, {useState} from 'react';
 import Link from '@docusaurus/Link';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import Heading from '@theme/Heading';
 import catalog from '../mcp-catalog.json';
 import styles from './McpToolCatalog.module.css';
 import {
@@ -15,7 +16,7 @@ const copy = {
     trade: 'Approval required', inputs: 'Input schema', outputs: 'Output schema',
     required: 'Required', optional: 'Optional', parameters: 'Parameters',
     version: 'MCP version', workflow: 'View workflow',
-    either: 'Choose one', all: 'All tools', categories: 'Tool categories',
+    either: 'Choose one', all: 'All tools', categories: 'Tool categories', sections: 'Catalog sections',
     compatibility: 'Local compatibility tools', responseExample: 'Example response excerpt',
   },
   'zh-Hant': {
@@ -25,7 +26,7 @@ const copy = {
     trade: '須確認', inputs: '輸入結構', outputs: '輸出結構',
     required: '必填', optional: '選填', parameters: '參數',
     version: 'MCP 版本', workflow: '查看交易流程',
-    either: '二選一', all: '全部工具', categories: '工具分類',
+    either: '二選一', all: '全部工具', categories: '工具分類', sections: '目錄章節',
     compatibility: '本機相容工具', responseExample: '回應範例節錄',
   },
   'zh-Hans': {
@@ -35,7 +36,7 @@ const copy = {
     trade: '须确认', inputs: '输入结构', outputs: '输出结构',
     required: '必填', optional: '选填', parameters: '参数',
     version: 'MCP 版本', workflow: '查看交易流程',
-    either: '二选一', all: '全部工具', categories: '工具分类',
+    either: '二选一', all: '全部工具', categories: '工具分类', sections: '目录章节',
     compatibility: '本地兼容工具', responseExample: '响应示例节选',
   },
 };
@@ -199,6 +200,7 @@ export default function McpToolCatalog(): React.JSX.Element {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<(typeof groups)[number] | 'all'>('all');
   const isSearching = query.trim().length > 0;
+  const showCatalogSections = !isSearching && category === 'all';
   const searchTerms = query.toLowerCase().trim().split(/\s+/);
   const matching = catalog.tools.filter(tool => {
     if (category !== 'all' && groupFor(tool) !== category) return false;
@@ -224,6 +226,12 @@ export default function McpToolCatalog(): React.JSX.Element {
           </button>
         ))}
       </div>
+      {showCatalogSections && (
+        <nav className={styles.sectionLinks} aria-label={labels.sections}>
+          <Link to="#prompts">{labels.prompts}</Link>
+          <Link to="#resources">{labels.resources}</Link>
+        </nav>
+      )}
       <p className={styles.version}>{labels.version} · {catalog.version}</p>
       {matching.length === 0 && <p role="status">{labels.empty}</p>}
       {groups.map(group => {
@@ -249,10 +257,10 @@ export default function McpToolCatalog(): React.JSX.Element {
           </section>
         );
       })}
-      {!isSearching && category === 'all' && (
+      {showCatalogSections && (
       <>
       <section>
-        <h2>{labels.prompts}</h2>
+        <Heading as="h2" id="prompts">{labels.prompts}</Heading>
         <dl>{catalog.prompts.map(prompt => (
           <React.Fragment key={prompt.name}>
             <dt><code>{prompt.name}</code></dt>
@@ -261,7 +269,7 @@ export default function McpToolCatalog(): React.JSX.Element {
         ))}</dl>
       </section>
       <section>
-        <h2>{labels.resources}</h2>
+        <Heading as="h2" id="resources">{labels.resources}</Heading>
         <dl>{catalog.resources.map(resource => (
           <React.Fragment key={resource.uri}>
             <dt><code>{resource.uri}</code></dt>

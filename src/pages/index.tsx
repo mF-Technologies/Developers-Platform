@@ -107,7 +107,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
       eyebrow: 'THE API SURFACE',
       title: 'Three services. One connected platform.',
       openReference: 'Open reference',
-      readGuide: 'Read the guide',
+      readGuide: 'Read the Chart Server guide',
       webProxyTag: 'IDENTITY + CONTEXT',
       webProxyBody: 'Sessions, API keys, accounts, contract settings, statements, and history.',
       fxServerTag: 'EXECUTION + STATE',
@@ -153,7 +153,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     },
     surfaces: {
       eyebrow: 'API 服務', title: '三項服務，連成一個平台。',
-      openReference: '開啟參考文件', readGuide: '閱讀指南', webProxyTag: '身份 + 資料',
+      openReference: '開啟參考文件', readGuide: '閱讀圖表伺服器指南', webProxyTag: '身份 + 資料',
       webProxyBody: 'Session、API keys、帳戶、合約設定、結單及歷史記錄。',
       fxServerTag: '執行 + 狀態', fxServerBody: '掛單、交易、平倉、餘額、持倉及 SSE 更新。',
       chartServerTag: '市場數據 + K 線', chartServerBody: '產品對應、OHLC 歷史、最新 K 線、開市價及即時市場統計。',
@@ -190,7 +190,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     },
     surfaces: {
       eyebrow: 'API 服务', title: '三项服务，连接成一个平台。',
-      openReference: '打开参考文档', readGuide: '阅读指南', webProxyTag: '身份 + 数据',
+      openReference: '打开参考文档', readGuide: '阅读图表服务器指南', webProxyTag: '身份 + 数据',
       webProxyBody: '会话、API keys、账户、合约设置、报表及历史记录。',
       fxServerTag: '执行 + 状态', fxServerBody: '挂单、交易、平仓、余额、持仓及 SSE 更新。',
       chartServerTag: '市场数据 + K 线', chartServerBody: '产品映射、OHLC 历史、最新 K 线、开盘价及实时市场统计。',
@@ -290,7 +290,7 @@ function ApiSurfaces({copy}: {copy: HomeCopy['surfaces']}): ReactNode {
   const surfaces = [
     {number: 'A / 01', tag: copy.webProxyTag, title: 'WebProxy API', body: copy.webProxyBody, footer: copy.openReference, to: '/docs/web-proxy/openapi', className: styles.surfaceCard},
     {number: 'A / 02', tag: copy.fxServerTag, title: 'FxServer Trader', body: copy.fxServerBody, footer: copy.openReference, to: '/docs/fx-server/openapi-trader', className: `${styles.surfaceCard} ${styles.surfaceCardTrader}`},
-    {number: 'A / 03', tag: copy.chartServerTag, title: 'Realtime Chart Server', body: copy.chartServerBody, footer: copy.readGuide, to: '/docs/realtime-chart-server/overview', className: `${styles.surfaceCard} ${styles.surfaceCardChart}`},
+    {number: 'A / 03', tag: copy.chartServerTag, title: 'Realtime Chart Server', body: copy.chartServerBody, footer: copy.openReference, to: '/docs/realtime-chart-server/openapi', className: `${styles.surfaceCard} ${styles.surfaceCardChart}`},
   ];
   return (
     <section className={styles.surfaces}>
@@ -304,6 +304,7 @@ function ApiSurfaces({copy}: {copy: HomeCopy['surfaces']}): ReactNode {
           </Link>
         ))}
       </div>
+      <Link className={styles.surfaceGuide} to="/docs/realtime-chart-server/overview">{copy.readGuide}</Link>
     </section>
   );
 }

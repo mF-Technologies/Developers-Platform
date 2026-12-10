@@ -499,6 +499,12 @@
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
+.surfaceGuide {
+  display: inline-block;
+  font-size: var(--type-control);
+  margin-block-start: 1rem;
+}
+
 .surfaceCard {
   background: var(--surface-panel);
   border: 1px solid var(--ifm-color-emphasis-300);

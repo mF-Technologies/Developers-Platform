@@ -2,6 +2,13 @@
   margin-block: 1.5rem 2rem;
 }
 
+.sectionLinks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  font-size: var(--type-control);
+}
+
 .version {
   color: var(--ifm-color-emphasis-700);
   font-size: var(--type-meta);

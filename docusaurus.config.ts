@@ -118,14 +118,16 @@ const config: Config = {
       },
       items: [
         {
-          to: '/docs/guides',
+          to: '/docs/intro',
           position: 'left',
-          label: 'Guides',
-          activeBaseRegex: '/docs/(guides|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
+          label: 'Docs',
+          className: 'navbar__section-link',
+          activeBaseRegex: '/docs/(intro|guides|getting-started/(first-trade|get-prices)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
         },
         {
           type: 'dropdown',
           label: 'API reference',
+          className: 'navbar__section-link',
           position: 'left',
           activeBaseRegex: '/docs/(api/.*|api-reference|fx-server/openapi-trader|web-proxy/openapi|realtime-chart-server/openapi)/?$',
           items: [
@@ -141,6 +143,7 @@ const config: Config = {
           to: '/docs/mcp/overview',
           label: 'MCP',
           position: 'left',
+          className: 'navbar__section-link',
           activeBaseRegex: '/docs/(mcp/[^/]+|getting-started/connect-your-ai)/?$',
         },
         {
@@ -150,14 +153,18 @@ const config: Config = {
           target: '_blank',
         },
         {
-          to: '/docs/intro',
-          label: 'Start building',
+          type: 'search',
           position: 'right',
-          className: 'navbar__start-link',
         },
         {
           type: 'localeDropdown',
           position: 'right',
+        },
+        {
+          to: '/docs/getting-started/first-trade',
+          label: 'Start building',
+          position: 'right',
+          className: 'navbar__start-link',
         },
       ],
     },

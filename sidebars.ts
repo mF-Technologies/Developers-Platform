@@ -13,7 +13,7 @@ const sidebars = {
     {
       type: 'category',
       label: 'Get started',
-      collapsed: true,
+      collapsed: false,
       items: [
         'getting-started/first-trade',
         'getting-started/get-prices',
