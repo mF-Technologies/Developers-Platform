@@ -11,7 +11,7 @@ import {groupSecuritySchemes} from '../src/theme/ApiDocMdx/authentication';
 import {sampleDefaults} from '../src/theme/ApiExplorer/sampleDefaults';
 import {multipartSamples} from '../src/theme/ApiExplorer/multipartSamples';
 import {requestBodyLayout, requestSchemaForSamples} from '../src/theme/RequestSchema/requestSchema';
-import {referenceResponses} from '../src/theme/StatusCodes/referenceResponse';
+import {matchesExampleSchema, referenceResponses} from '../src/theme/StatusCodes/referenceResponse';
 import type {SchemaObject} from 'docusaurus-plugin-openapi-docs/src/openapi/types';
 import serverReducer, {setServer} from 'docusaurus-theme-openapi-docs/lib/theme/ApiExplorer/Server/slice';
 
@@ -186,19 +186,34 @@ describe('native API generation and bookmark compatibility', () => {
         expect(!defaults.server || serverState.value?.url === defaults.server.url).toBe(true);
         if (api.requestBody) {
           bodyCount++;
+          const schema = api.requestBody.content[contentType!].schema;
           const payload = JSON.parse(defaults.body!);
           expect(Object.keys(payload).length).toBeGreaterThan(0);
+          expect({path: api.path, valid: matchesExampleSchema(schema, payload)})
+            .toEqual({path: api.path, valid: true});
+          if (api.path === '/addOrder') {
+            expect(payload).toMatchObject({contractCode: 'EURUSD', close: false, limitOrStop: true});
+            expect(payload).not.toHaveProperty('refOrder');
+            expect(payload).not.toHaveProperty('takeProfitPrice');
+          }
+          if (api.path === '/addDeal' || api.path === '/liquidate') {
+            expect(payload.priceMode).toBe(1);
+            expect(payload).not.toHaveProperty('price');
+            expect(payload).not.toHaveProperty('priceTag');
+            const quoted = JSON.parse(sampleDefaults(api, contentType, {requestBody: 1}).body!);
+            expect(quoted.priceMode).toBe(2);
+            expect(matchesExampleSchema(schema.oneOf[1], quoted)).toBe(true);
+            expect(quoted.priceTag).toBe(`<CURRENT_QUOTE_TAG>;${quoted.price}`);
+          }
           if (api.path === '/addDeal') {
-            const originalSchema = structuredClone(api.requestBody.content[contentType!].schema);
+            const originalSchema = structuredClone(schema);
             const rendered = requestSchemaForSamples(originalSchema);
             expect(rendered.discriminator).toBeUndefined();
             expect(rendered.oneOf?.map(branch => branch.title)).toEqual(['1', '2']);
             expect(originalSchema.discriminator).toBeDefined();
             expect(rendered.oneOf?.[1].required).toContain('price');
-            expect(payload.priceMode).toBe(1);
             expect(typeof payload.amount).toBe('number');
             expect(typeof payload.contractCode).toBe('string');
-            expect(JSON.parse(sampleDefaults(api, contentType, {requestBody: 1}).body!).priceMode).toBe(2);
           }
         } else expect(defaults.body).toBeUndefined();
       }
