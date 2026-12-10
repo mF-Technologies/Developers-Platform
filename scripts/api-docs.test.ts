@@ -19,6 +19,11 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const methods = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'trace'];
 const visibility = parse(readFileSync(resolve(root, 'redocly.yaml'), 'utf8'));
 const allowedTags = new Set<string>(visibility.decorators['tag-whitelist/only'].tags);
+const expectedPublicServers = {
+  fxserver: ['https://fxserver.example.com'],
+  webproxy: ['https://webproxy.example.com'],
+  chart: undefined,
+};
 
 function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
   return Object.entries(spec.paths).flatMap(([path, item]) => Object.entries(item as Record<string, any>)
@@ -29,11 +34,11 @@ function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
 
 describe('native API generation and bookmark compatibility', () => {
   for (const service of apiServices) {
-    test(`${service.id} download omits Jackson annotations and retains servers`, () => {
-      const source = parse(readFileSync(resolve(root, service.spec), 'utf8'));
+    test(`${service.id} download uses public server settings and omits Jackson annotations`, () => {
       const download = readFileSync(resolve(root, 'static', service.spec), 'utf8');
       expect(download.match(/^[ \t]*x-(?:class|field)-extra-annotation:/gm)).toBeNull();
-      expect(parse(download).servers).toEqual(source.servers);
+      expect(parse(download).servers?.map((server: {url: string}) => server.url))
+        .toEqual(expectedPublicServers[service.id]);
     });
   }
 
@@ -70,6 +75,11 @@ describe('native API generation and bookmark compatibility', () => {
     });
     test(`${service.id} has one sidebar position per endpoint`, () => {
       const generated = navigation[service.specId];
+      const orderPages = new Set([
+        'api/fxserver/add-a-new-order',
+        'api/fxserver/edit-an-existing-order',
+        'api/fxserver/cancel-an-order',
+      ]);
       const ids = generated.groups.flatMap(group => group.items.map(item => item.id));
       expect(new Set(ids).size).toBe(ids.length);
       expect([...ids].sort()).toEqual(generated.operations.map(op => `api/${service.id}/${op.id}`).sort());
@@ -77,7 +87,7 @@ describe('native API generation and bookmark compatibility', () => {
         expect(group.items.length).toBeGreaterThan(0);
         for (const item of group.items) {
           const operation = generated.operations.find(op => `api/${service.id}/${op.id}` === item.id)!;
-          expect(group.label).toBe(operation.tags[0] ?? 'Endpoints');
+          expect(group.label).toBe(orderPages.has(item.id) ? 'Orders' : (operation.tags[0] ?? 'Endpoints'));
         }
       }
     });
@@ -180,6 +190,8 @@ describe('native API generation and bookmark compatibility', () => {
         const api = JSON.parse(inflateSync(Buffer.from(front.api, 'base64')).toString());
         const contentType = Object.keys(api.requestBody?.content ?? {})[0];
         const defaults = sampleDefaults(api, contentType, {});
+        expect(api.servers?.map((server: {url: string}) => server.url) ?? [])
+          .toEqual(expectedPublicServers[service.id] ?? []);
         expect(defaults.server).toEqual(api.servers?.[0]);
         let serverState: ReturnType<typeof serverReducer> = {options: api.servers ?? [], value: undefined};
         if (defaults.server) serverState = serverReducer(serverState, setServer(JSON.stringify(defaults.server)));
@@ -229,6 +241,17 @@ describe('native API generation and bookmark compatibility', () => {
     expect(WorkingOrderUpdate.required).toEqual(expect.arrayContaining(['orderNos', 'orders']));
     expect(WorkingOrderUpdate.properties.orders.items.$ref).toBe('#/components/schemas/WorkingOrder');
     expect(WorkingOrder.properties.clientOrderId.type).toBe('integer');
+  });
+  test('generated chart pages carry the documented path parameters in their request examples', () => {
+    const file = resolve(root, 'docs/api/chart/get-last-bar.api.mdx');
+    const source = readFileSync(file, 'utf8');
+    const front = parse(source.split(/^---\s*$/m)[1]);
+    const api = JSON.parse(inflateSync(Buffer.from(front.api, 'base64')).toString('utf8'));
+    expect(api.parameters).toMatchObject([
+      {name: 'instrument', in: 'path', required: true, schema: {example: 'EURUSDUSD'}},
+      {name: 'periodType', in: 'path', required: true, schema: {example: 6}},
+    ]);
+    expect(source).toContain('<ParamsDetails');
   });
   test('public WebProxy authentication omits the Superadmin scheme', () => {
     const spec = parse(readFileSync(resolve(root, 'static/openapi/webproxy.yml'), 'utf8'));

@@ -46,7 +46,8 @@ URLs and legacy Authentication bookmarks redirect there, retaining the shared si
 Previous/Next navigation follows `mainSidebar` in `sidebars.ts`, including category
 overview pages and API endpoints in their tag order. Keep pagination frontmatter
 unset so changing the sidebar updates page navigation in all three locales.
-Each endpoint appears once under its first tag; other spec tags remain intact.
+Each endpoint appears once in the sidebar. FxServer order endpoints are grouped
+under Orders, and other endpoints are grouped under their first tag.
 External links are sidebar destinations, not pages in the reading sequence.
 
 The MCP Tools page reads the checked-in `src/mcp-catalog.json` snapshot. From

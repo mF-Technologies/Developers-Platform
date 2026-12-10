@@ -1,4 +1,7 @@
 {
+  "sidebar.mainSidebar.category.fxserver.Orders": {
+    "message": "订单"
+  },
   "sidebar.mainSidebar.category.fxserver.Trading": {
     "message": "交易"
   },

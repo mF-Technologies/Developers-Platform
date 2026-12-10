@@ -12,12 +12,28 @@ import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCod
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const locales = ['zh-Hant', 'zh-Hans'];
 const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
+const publicServerUrls: Partial<Record<(typeof apiServices)[number]['id'], string>> = {
+  fxserver: 'https://fxserver.example.com',
+  webproxy: 'https://webproxy.example.com',
+};
 // Bundle the specs once for the downloads and generated reference pages.
 const publicSpecs = await Promise.all(apiServices.map(async service => {
   const result = await bundle({ref: resolve(root, service.spec), config});
   const errors = result.problems.filter(problem => problem.severity === 'error');
   if (errors.length) throw new Error(`${service.id}: public specification failed: ${errors.map(error => error.message).join('; ')}`);
-  return {path: resolve(root, 'static', service.spec), contents: stringify(result.bundle.parsed, {lineWidth: 0})};
+  const spec = result.bundle.parsed;
+  if (typeof spec !== 'object' || spec === null || !('openapi' in spec)) {
+    throw new Error(`${service.id}: expected an OpenAPI document from the public bundle.`);
+  }
+  const publicServerUrl = publicServerUrls[service.id];
+  const publicSpec = publicServerUrl ? {
+    ...spec,
+    servers: [{
+      url: publicServerUrl,
+      description: 'Replace this placeholder with the REST URL issued for your account, including its base path.',
+    }],
+  } : spec;
+  return {path: resolve(root, 'static', service.spec), contents: stringify(publicSpec, {lineWidth: 0})};
 }));
 rmSync(resolve(root, 'static/openapi'), {recursive: true, force: true});
 mkdirSync(resolve(root, 'static/openapi'), {recursive: true});
@@ -33,6 +49,7 @@ if (result.status !== 0) throw new Error('OpenAPI page generation failed.');
 const navigation: Record<string, unknown> = {};
 const responseExamples: Record<string, ReferenceResponse[]> = {};
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
+const fxserverOrderOperations = new Set(['post /addOrder', 'post /editOrder', 'post /cancelOrder']);
 for (const service of apiServices) {
   const directory = resolve(root, `docs/api/${service.id}`);
   const operations: ApiOperation[] = [];
@@ -64,14 +81,20 @@ for (const service of apiServices) {
   const order = Object.entries(spec.paths).flatMap(([path, item]) => Object.keys(item as object)
     .filter(method => methods.has(method)).map(method => `${method} ${path}`));
   operations.sort((a, b) => order.indexOf(`${a.method} ${a.path}`) - order.indexOf(`${b.method} ${b.path}`));
-  const groups = [...new Set(operations.flatMap(op => op.tags.length ? op.tags : ['Endpoints']))]
-    .map(tag => ({type: 'category', label: tag, key: `${service.id}.${tag}`, collapsed: true,
-      // A page needs one sidebar position so Previous/Next cannot loop over it.
-      items: operations.filter(op => (op.tags[0] ?? 'Endpoints') === tag)
-        .map(op => ({type: 'doc', id: `api/${service.id}/${op.id}`, label: op.title,
-          key: `${service.id}.${tag}.${op.id}`,
-          className: `${op.method} api-method`}))}))
-    .filter(group => group.items.length > 0);
+  const sidebarGroups = new Map<string, ApiOperation[]>();
+  for (const operation of operations) {
+    const isFxserverOrder = service.id === 'fxserver'
+      && fxserverOrderOperations.has(`${operation.method} ${operation.path}`);
+    const label = isFxserverOrder ? 'Orders' : (operation.tags[0] ?? 'Endpoints');
+    const entries = sidebarGroups.get(label);
+    if (entries) entries.push(operation);
+    else sidebarGroups.set(label, [operation]);
+  }
+  const groups = Array.from(sidebarGroups, ([label, entries]) => ({
+    type: 'category', label, key: `${service.id}.${label}`, collapsed: true,
+    items: entries.map(op => ({type: 'doc', id: `api/${service.id}/${op.id}`, label: op.title,
+      key: `${service.id}.${label}.${op.id}`, className: `${op.method} api-method`})),
+  }));
   const securitySchemes = spec.components?.securitySchemes ?? {};
   const aliases = legacyAliases(operations);
   if (Object.keys(securitySchemes).length) aliases['section/Authentication'] = '#authentication';
