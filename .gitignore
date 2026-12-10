@@ -4,6 +4,7 @@
 # Docusaurus output
 /.docusaurus
 /generated/api
+/generated/openapi
 /build
 /.cache-loader
 

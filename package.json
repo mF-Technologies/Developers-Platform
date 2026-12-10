@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "pregen-api-docs": "node -e \"require('fs').mkdirSync('generated/api', {recursive: true})\"",
+    "pregen-api-docs": "bun scripts/prepare-api-specs.mjs",
     "gen-api-docs": "docusaurus clean-api-docs all && docusaurus gen-api-docs all",
     "test:api-docs": "bun run gen-api-docs && bun test tests/api-docs.test.js",
     "prestart": "bun run gen-api-docs",

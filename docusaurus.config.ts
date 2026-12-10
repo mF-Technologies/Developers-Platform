@@ -76,7 +76,7 @@ const config: Config = {
         id: 'openapi',
         docsPluginId: 'api',
         config: Object.fromEntries(apis.map(({id, spec}) => [id, {
-          specPath: `openapi/${spec}`,
+          specPath: `generated/openapi/${spec}`,
           outputDir: `generated/api/${id}`,
           sidebarOptions: {groupPathsBy: 'tag'},
         }])),
