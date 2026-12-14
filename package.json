@@ -18,6 +18,7 @@
     "sync:content": "bun scripts/sync-content.ts"
   },
   "dependencies": {
+    "@apidevtools/json-schema-ref-parser": "15.5.2",
     "@docusaurus/core": "3.10.2",
     "@docusaurus/faster": "3.10.2",
     "@docusaurus/plugin-client-redirects": "3.10.2",
