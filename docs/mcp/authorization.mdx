@@ -8,7 +8,13 @@ Create an API key with **Read** permission in Trading Terminal under **API Key M
 
 ## Trading access
 
-Enable trading only for the account you intend to use. It requires Read and Trade permissions, local opt-in and a supported human approval form. The local account fingerprint binds the preview to that credential configuration. Verify the account type independently. [Host status](#mcp-host-status) · [Trade with AI](./trading.mdx)
+| Task | Read | Read + Trade |
+| --- | --- | --- |
+| Check balances, positions and orders | Yes | Yes |
+| View quotes and price history | Yes | Yes |
+| Place, edit or cancel orders | No | Local opt-in and approval required |
+
+Market data depends on your account. Confirm the account is demo or live before enabling trading. Each trade requires a supported approval form. [Trade with AI](./trading.mdx)
 
 ## Remove access
 
@@ -18,4 +24,4 @@ Remove or disable the MCP server entry to disconnect the client. Revoke the API 
 
 ## Client verification
 
-Check the tested operating systems and workflows for your installed version in the release notes. Record read-only use and human trade approval separately when testing a client. [v0.1.0 release notes](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0#verification)
+The [latest release notes](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest) list the checks for that version. Automated installation tests do not verify a specific AI client or human trade approval.

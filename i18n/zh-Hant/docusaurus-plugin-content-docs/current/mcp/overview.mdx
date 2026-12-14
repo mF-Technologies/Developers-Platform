@@ -2,10 +2,20 @@
 title: MCP 概覽
 ---
 
+import CodeBlock from '@theme/CodeBlock';
+
 mFT Trader API MCP 透過本機 HTTP 將 AI 用戶端連接至交易帳戶，預設以唯讀模式啟動。
 
-- 查詢結餘、持倉、掛單及交易紀錄。
-- 查看即時買賣報價、已完成 K 線和支援的指標。
-- 在相容的用戶端預覽交易，並透過真人表單確認確切條款。
+[連接 AI 用戶端](../getting-started/connect-your-ai.mdx)後，試試以下問題。
 
-先[連接 AI 工具](../getting-started/connect-your-ai.mdx)，再查詢帳戶結餘及未平倉持倉。交易須另外啟用，並受帳戶權限限制。參閱[授權](./authorization.mdx)及 [MCP 工具目錄](./tools.mdx)。
+## 可以問什麼？
+
+<CodeBlock className="mcpPrompt" language="text">{"顯示我的帳戶結餘和持倉。"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"USDJPY 最新的買入價和賣出價是多少？"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"顯示我過去七天的交易紀錄。"}</CodeBlock>
+
+請使用帳戶支援的合約代碼。更多功能請參閱 [MCP 工具](./tools.mdx)。
+
+[交易](./trading.mdx)需要 [Trade 權限](./authorization.mdx)，並須在本機啟用及逐筆確認。

@@ -8,7 +8,13 @@ import Link from '@docusaurus/Link';
 
 ## 交易權限
 
-只為預期使用的帳戶啟用交易。交易須具備 Read 及 Trade 權限、明確啟用本機交易，以及使用支援真人表單的用戶端。本機帳戶指紋將預覽綁定至該憑證設定。請獨立核對帳戶類型。[用戶端狀態](#mcp-host-status) · [使用 AI 交易](./trading.mdx)
+| 操作 | Read | Read + Trade |
+| --- | --- | --- |
+| 查看結餘、持倉和訂單 | 可以 | 可以 |
+| 查看報價和歷史價格 | 可以 | 可以 |
+| 提交、修改或取消訂單 | 不可以 | 須在本機啟用並逐筆確認 |
+
+可用行情視乎帳戶權限。啟用交易前請核對是模擬還是真實帳戶。每筆交易都須在支援的確認表單中核准。[使用 AI 交易](./trading.mdx)
 
 ## 移除存取
 
@@ -18,4 +24,4 @@ import Link from '@docusaurus/Link';
 
 ## 用戶端驗證
 
-請在發佈說明查閱所安裝版本已驗證的作業系統和流程。測試用戶端時，分別記錄唯讀使用及真人交易確認。 [v0.1.0 發佈說明](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0#verification)
+[最新版本說明](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest) 列出該版本的驗證範圍。自動安裝測試不代表已驗證特定 AI 用戶端或真人交易確認。

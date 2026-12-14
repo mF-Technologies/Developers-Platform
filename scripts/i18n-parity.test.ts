@@ -182,7 +182,7 @@ describe('localized public documentation', () => {
     expect(homepage).toContain("'zh-Hans': {");
   });
 
-  test('MCP quick start exposes the same three steps and host selectors in every language', () => {
+  test('MCP quick start exposes the same four steps and host selectors in every language', () => {
     const expected = ['codex', 'cursor', 'claude-code'];
     const pages = [
       resolve(docsRoot, 'getting-started/connect-your-ai.mdx'),
@@ -193,17 +193,26 @@ describe('localized public documentation', () => {
     for (const page of pages) {
       const contents = readFileSync(page, 'utf8');
       const steps = [...contents.matchAll(/^## (\d)\. /gm)].map((match) => match[1]);
-      expect(steps).toEqual(['1', '2', '3']);
+      expect(steps).toEqual(['1', '2', '3', '4']);
+      const sections = contents.split(/^## \d\. /m);
+      expect(sections[1]).toContain('<details id="account-settings">');
+      expect(sections[2]).toContain('<details id="verify-download">');
+      expect(sections[3]).toContain('Codex CLI');
+      expect(sections[3]).toContain('Codex Desktop');
+      expect(sections[3]).toContain('`CLIENT`');
       expect(contents).toContain('](#configure-mcp-client)');
-      expect(contents).toContain('id="configure-mcp-client"');
+      expect(contents).toContain('{/*#configure-mcp-client*/}');
       expect(contents).toContain('id="mcp-host-status"');
       expect(contents).toContain('../mcp/authorization.mdx#mcp-host-status');
       expect(contents).toContain('id="mcp-setup-troubleshooting"');
       expect(contents).not.toContain('github.com/mF-Technologies/trader-api-mcp/blob/');
       const authorization = readFileSync(resolve(dirname(page), '../mcp/authorization.mdx'), 'utf8');
       expect(authorization).toContain('id="mcp-host-status"');
-      expect(authorization).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0#verification');
-      const commands = [...contents.matchAll(/```powershell\n([\s\S]*?)\n```/g)]
+      expect(authorization).toContain('| Read | Read + Trade |');
+      const overview = readFileSync(resolve(dirname(page), '../mcp/overview.mdx'), 'utf8');
+      expect(overview.match(/<CodeBlock className="mcpPrompt"/g)).toHaveLength(3);
+      expect(authorization).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest');
+      const commands = [...sections[2].matchAll(/```powershell\n([\s\S]*?)\n```/g)]
         .map((match) => match[1]);
       expect(commands).toEqual([
         'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1',
@@ -211,9 +220,23 @@ describe('localized public documentation', () => {
       expect(contents).toContain('```sh\nsh ./install.sh\n```');
       expect(contents).not.toMatch(/\bstdio\b/i);
       expect(contents).toContain('Streamable HTTP');
-      expect(contents).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0');
+      expect(contents).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest');
       expect(contents).toContain('`SHA256SUMS.txt`');
-      const restart = contents.split('\n').find(line => line.includes('`trader-api-mcp-http start`'));
+      expect(catalog.transport).toBe('streamable-http');
+      expect(contents).toContain('~/.mft-trader-api/.env');
+      expect(contents).toContain('trader-api-mcp-http doctor');
+      expect(contents.match(/<Tabs groupId="mcp-install-os">/g)).toHaveLength(4);
+      const hosts = sections[3].split(/<TabItem value="(?:codex|cursor|claude-code)"/).slice(1);
+      for (const [index, command] of ['codex', 'cursor', 'claude'].entries()) {
+        const args = command === 'cursor' ? ' .' : '';
+        const [windows, linux] = hosts[index].split('<TabItem value="linux"');
+        expect(windows).toContain(`Get-Command ${command}.exe,${command}.cmd -CommandType Application`);
+        expect(windows).toContain('Select-Object -First 1');
+        expect(windows).toContain('if (!$client)');
+        expect(windows).toContain('trader-api-mcp-http launch -- $client.Source' + args + '\n');
+        expect(linux).toContain('trader-api-mcp-http launch -- ' + command + args + '\n');
+      }
+      const restart = contents.split('\n').find(line => line.includes('trader-api-mcp-http doctor'));
       expect(restart).toContain('`--env-file`');
       expect(restart).toContain('`--port`');
       expect(contents).toContain('http://127.0.0.1:8765/mcp');
@@ -222,14 +245,14 @@ describe('localized public documentation', () => {
       expect(contents).not.toContain('docs/local-host-setup.md#install-and-configure');
       expect(contents).toContain('../mcp/trading.mdx');
       expect(contents.indexOf('<Tabs className="mcpHostTabs"')).toBeGreaterThan(
-        contents.indexOf('## 2.'),
+        contents.indexOf('## 3.'),
       );
-      expect(contents.indexOf('</Tabs>')).toBeLessThan(contents.indexOf('## 3.'));
+      expect(contents.lastIndexOf('</Tabs>')).toBeLessThan(contents.indexOf('## 4.'));
       expect(contents).not.toMatch(/McpHostStatus|McpReviewDownload/);
       expect(contents).not.toMatch(/^### /m);
       const selectors = [...contents.matchAll(/<TabItem value="([^"]+)"/g)]
         .map((match) => match[1]);
-      expect(selectors).toEqual(expected);
+      expect(selectors).toEqual(['windows', 'linux', ...expected.flatMap(host => [host, 'windows', 'linux'])]);
       const iconClasses = [...contents.matchAll(/attributes=\{\{className: '(mcpHost\w+)'\}\}/g)]
         .map((match) => match[1]);
       expect(iconClasses).toEqual([

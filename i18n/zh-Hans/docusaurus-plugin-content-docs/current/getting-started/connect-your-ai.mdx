@@ -13,62 +13,146 @@ import Link from '@docusaurus/Link';
 
 [选择 AI 客户端](#configure-mcp-client)
 
-## 1. 获取账户设置
+## 1. 获取 API 密钥
 
-在交易终端打开 **API Key Management**，创建具有 **Read** 权限的密钥。请使用同一账户的密钥和连接设置，填入设置向导或它打开的本地账户文件。
+在交易终端打开 **API Key Management**，创建具有 **Read** 权限的密钥。请使用同一账户的资料，切勿将密钥粘贴到 AI 对话中。
 
-## 2. 安装并连接
-
-从 [GitHub Release](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/tag/v0.1.0) 下载安装 ZIP。
-
-使用同一版本的 `SHA256SUMS.txt` 核对 ZIP 的 SHA-256，再解压。在解压后的文件夹打开终端，执行对应操作系统的命令。安装程序会按需准备 uv 和 Python。
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
-```
-
-```sh
-sh ./install.sh
-```
-
-在设置向导选择 AI 客户端并输入账户设置。通过连接检查后，设置程序会在 `http://127.0.0.1:8765/mcp` 启动共享服务器。
-
-<details>
-<summary>账户文件字段</summary>
+<details id="account-settings">
+<summary>在哪里找到账户设置</summary>
 
 | 字段 | API Key Management 来源 |
 | --- | --- |
 | `TRADER_API_KEY` | 具有 Read 权限的 API key |
-| `TRADER_API_USERNAME` | `username` |
-| `TRADER_API_TRADE_KEY` | `trade_key` |
+| `TRADER_API_USERNAME` | 账户用户名，请用实际值替换 `<USERNAME>`。 |
+| `TRADER_API_TRADE_KEY` | Python API Key Configuration → `trade_key` |
 | `TRADER_API_WEB_PROXY_URL` | WebProxy REST (`webproxy_endpoint`) |
 | `TRADER_API_FXSERVER_REST_URL` | FxServer REST |
 | `TRADER_API_FXSERVER_WS_URL` | FxServer WebSocket (`endpoint`) |
 | `TRADER_API_PRICE_AGENT_WS_URL` | Price Agent WebSocket (`price_agent_endpoint`) |
 | `TRADER_API_CHART_SERVER_URL` | ChartServer REST |
 
-请复制收到的完整网址，包括原有路径。Python 示例可能没有列出 REST 网址，请查看终端的连接设置。如有必填值缺失，请联系账户支持。
+从 **Connection Settings** 复制五个完整网址，保留路径。Python 示例中的 `<VALID_GENERATED_TOKEN>` 代表你创建的 Read API Key。
 
 </details>
 
-<Link id="configure-mcp-client" className="mcpSectionAnchor" />
+## 2. 安装 Trader API MCP
 
-应用向导生成的配置，保留其他 MCP 条目。完全退出客户端，再执行向导提供的启动命令，并将 `CLIENT` 换成该客户端的可执行文件。
+从 [GitHub Releases](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest) 的 **Assets** 下载以 `mft-trader-api-mcp-` 开头的安装 ZIP 和 `SHA256SUMS.txt`。
+
+<details id="verify-download">
+<summary>解压前验证 ZIP</summary>
+
+在下载文件夹用 PowerShell 运行 `Get-FileHash .\mft-trader-api-mcp-*.zip`，或在 Linux 运行 `sha256sum mft-trader-api-mcp-*.zip`。确认该 ZIP 的 SHA-256 与 `SHA256SUMS.txt` 一致后再继续。
+
+</details>
+
+解压后，在安装文件夹打开终端。安装程序会按需准备 uv 和 Python。
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+sh ./install.sh
+```
+
+</TabItem>
+</Tabs>
+
+在向导中选择客户端并输入账户信息。设置默认保存在 `~/.mft-trader-api/.env`。账户验证成功后，本地服务器会启动，默认地址为 `http://127.0.0.1:8765/mcp`。
+
+## 3. 连接 AI 客户端 {/*#configure-mcp-client*/}
+
+保留其他 MCP 条目。完成设置后，完全退出客户端，并**打开新的终端窗口**。每次连接都请使用启动命令，并保留向导提供的 `--env-file` 和 `--port` 选项。
 
 <Tabs className="mcpHostTabs" groupId="trader-mcp-host">
 <TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
 
-让设置程序更新 `config.toml`，或自行添加生成的 `mcp_servers.mft-trader-api` 条目。启动 Codex 后，确认 MCP 设置中有这个服务器。CLI 用户也可执行 `codex mcp list`。
+在向导中选择 **Update config.toml**，添加 `mcp_servers.mft-trader-api`。
+
+**Codex CLI**
+
+如已将 `codex` 加入 PATH，运行以下命令。可用 `codex mcp list` 检查配置。
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command codex.exe,codex.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "codex not found on PATH" }
+trader-api-mcp-http launch -- $client.Source
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- codex
+```
+
+</TabItem>
+</Tabs>
+
+**Codex Desktop**
+
+将向导启动命令中的 `CLIENT` 替换为用引号括起来的桌面应用程序完整路径。上方的 `codex` 命令会启动 CLI。请在 MCP 设置中确认 `mft-trader-api` 已连接。v0.1.1 尚未验证 Desktop 连接。
 
 </TabItem>
 <TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>
 
-将生成的条目添加到工作区 `.cursor/mcp.json` 的 `mcpServers`。启动 Cursor 后，在工作区的 MCP 设置中启用 `mft-trader-api`。
+选择 `~/.cursor/mcp.json` 或工作区的 `.cursor/mcp.json`，将生成的条目加入 `mcpServers`。从工作区文件夹启动 Cursor，在 MCP 设置中启用 `mft-trader-api`。
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command cursor.exe,cursor.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "cursor not found on PATH" }
+trader-api-mcp-http launch -- $client.Source .
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- cursor .
+```
+
+</TabItem>
+</Tabs>
 
 </TabItem>
 <TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
 
 将生成的条目添加到项目 `.mcp.json` 的 `mcpServers`。在该项目启动 Claude Code，按提示允许加载，再用 `/mcp` 检查。
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command claude.exe,claude.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "claude not found on PATH" }
+trader-api-mcp-http launch -- $client.Source
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- claude
+```
+
+</TabItem>
+</Tabs>
 
 </TabItem>
 </Tabs>
@@ -79,9 +163,9 @@ sh ./install.sh
 
 [客户端兼容性和验证记录](../mcp/authorization.mdx#mcp-host-status)
 
-## 3. 确认连接
+## 4. 尝试首次查询
 
-<CodeBlock className="mcpPrompt" language="text">{"显示我的账户余额、持仓及挂单，不要下单。"}</CodeBlock>
+<CodeBlock className="mcpPrompt" language="text">{"显示我的账户余额，请勿下单。"}</CodeBlock>
 
 在新对话中提出以上问题。客户端调用 mFT Trader API MCP 工具并返回账户数据，即表示连接成功。
 
@@ -90,8 +174,8 @@ sh ./install.sh
 <details id="mcp-setup-troubleshooting">
 <summary>设置故障排查</summary>
 
-- 使用 `v0.1.0` 时，重新启动电脑后先运行 `trader-api-mcp-http start`。如果设置向导显示了 `--env-file` 或 `--port` 参数，请一并带上，再用设置向导提供的命令打开 AI 客户端。
+- 重启后，只读启动命令会自动启动或复用服务器。执行 `trader-api-mcp-http doctor` 检查服务器和账户连接。请保留向导提供的 `--env-file` 和 `--port` 选项。
 - 如果设置失败，请核对 ZIP 的 SHA-256、账户配置和下载错误。如果 HTTP 客户端无法连接，请确认设置程序显示服务器已启动，再使用屏幕提供的命令启动客户端。
-- 请参阅 [MCP 设置故障排查](https://github.com/mF-Technologies/mft-trader-api-mcp/blob/v0.1.0/SUPPORT.md#setup-troubleshooting)，并将凭据及原始日志保留在本地。
+- 如果找不到命令，请关闭并重新打开终端应用程序。如果客户端无法连接，请完全退出，再用向导提供的命令启动。
 
 </details>

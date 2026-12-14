@@ -13248,6 +13248,6 @@
       }
     }
   ],
-  "transport": "stdio",
-  "version": "0.1.0"
+  "transport": "streamable-http",
+  "version": "0.1.1"
 }

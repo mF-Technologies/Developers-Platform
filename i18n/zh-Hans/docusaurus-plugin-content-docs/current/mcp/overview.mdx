@@ -2,10 +2,20 @@
 title: MCP 概览
 ---
 
+import CodeBlock from '@theme/CodeBlock';
+
 mFT Trader API MCP 通过本地 HTTP 将 AI 客户端连接至交易账户，默认以只读模式启动。
 
-- 查询余额、持仓、挂单及交易记录。
-- 查看实时报价、已完成 K 线和支持的指标。
-- 在兼容的客户端预览交易，并通过人工表单确认确切条款。
+[连接 AI 客户端](../getting-started/connect-your-ai.mdx)后，试试以下问题。
 
-先[连接 AI 工具](../getting-started/connect-your-ai.mdx)，再查询账户余额及未平仓持仓。交易须另外启用，并受账户权限限制。参阅[授权](./authorization.mdx)及 [MCP 工具目录](./tools.mdx)。
+## 可以问什么？
+
+<CodeBlock className="mcpPrompt" language="text">{"显示我的账户余额和持仓。"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"USDJPY 最新的买入价和卖出价是多少？"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"显示我过去七天的交易记录。"}</CodeBlock>
+
+请使用账户支持的合约代码。更多功能请参阅 [MCP 工具](./tools.mdx)。
+
+[交易](./trading.mdx)需要 [Trade 权限](./authorization.mdx)，并须在本地启用及逐笔确认。
