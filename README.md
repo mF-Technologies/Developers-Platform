@@ -20,6 +20,8 @@ The development server is available at `http://localhost:3000` by default.
 
 ## Content sources
 
+Use the [English and Chinese terminology guide](TERMINOLOGY.md) when writing API descriptions, guides and UI labels.
+
 `bun run sync:content` refreshes OpenAPI specifications from the sibling service repositories:
 
 - `openapi/fxserver-trader.yaml`

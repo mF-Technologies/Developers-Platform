@@ -148,6 +148,24 @@ describe('localized public documentation', () => {
   });
 
   for (const locale of locales) {
+    test(`${locale} uses consistent API credential and response terms`, () => {
+      const root = resolve(repositoryRoot, 'i18n', locale);
+      const labels = JSON.parse(readFileSync(resolve(root, 'code.json'), 'utf8'));
+      const sidebar = readFileSync(resolve(root, 'docusaurus-plugin-content-docs/current.json'), 'utf8');
+      const inconsistent = /權杖|令牌|API 金鑰|API 密钥|響應|身分驗證/;
+      expect(sidebar).not.toMatch(inconsistent);
+      expect(JSON.stringify(labels)).not.toMatch(inconsistent);
+      expect(labels['api.reference.response'].message).toBe(locale === 'zh-Hant' ? '回應' : '响应');
+      const docs = resolve(root, 'docusaurus-plugin-content-docs/current');
+      for (const file of sourceDocs) {
+        const content = readFileSync(resolve(docs, file), 'utf8');
+        const prose = file.startsWith('api/')
+          ? content.match(/<\/MethodEndpoint>\s*([^\n]+)/)?.[1] ?? ''
+          : content.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+        expect(prose, file).not.toMatch(inconsistent);
+      }
+    });
+
     test(`${locale} has a translation for every public page`, () => {
       const localeRoot = resolve(
         repositoryRoot,

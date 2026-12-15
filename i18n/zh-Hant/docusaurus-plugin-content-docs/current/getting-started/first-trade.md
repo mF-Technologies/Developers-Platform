@@ -1,20 +1,20 @@
 ---
 sidebar_position: 1
 title: 完成第一筆交易
-description: 使用 API Key Management 建立的 API key，讀取合約設定並提交市價交易。
+description: 使用 API Key Management 建立的 API Key，讀取合約設定並提交市價交易。
 ---
 
-本指南由 API Key Management 頁面開始：取得 API key 及連線設定，交換成 access token，再向 FxServer 提交市價交易。
+從 API Key Management 取得 API Key 及連線設定後，用 API Key 換取 Access Token，再向 FxServer 提交市價交易。
 
 :::warning
 請使用模擬帳戶。提交市價交易可能在真實帳戶建立持倉。若只需測試連線，請先[執行唯讀請求](./first-request.md)。
 :::
 
-## 1. 建立並複製 API key
+## 1. 建立並複製 API Key
 
-登入 Trading Terminal，開啟 API Key Management 頁面。建立同時具有 `read` 及 `trade` 權限的 API key，然後複製系統為這個帳戶提供的 API key、WebProxy 及 FxServer REST 端點。
+登入 Trading Terminal，開啟 API Key Management 頁面。建立同時具有 `read` 及 `trade` 權限的 API Key，然後複製系統為這個帳戶提供的 API Key、WebProxy 及 FxServer REST 網址。
 
-API key 只會在建立時顯示一次。請安全儲存，不要放入用戶端程式碼、日誌或版本控制系統。
+API Key 只會在建立時顯示一次。請安全儲存，不要放入用戶端程式碼、日誌或版本控制系統。
 
 使用 Bash、cURL 和 `jq`。在終端機 A 設定模擬帳戶的完整 REST 網址。以下範例使用 Prod Demo。
 
@@ -23,9 +23,9 @@ WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
 FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 ```
 
-## 2. 交換 API key
+## 2. 交換 API Key
 
-按提示輸入金鑰，輸入內容會隱藏。看到 `Authenticated` 才繼續。
+按提示輸入 API Key，輸入內容會隱藏。看到 `Authenticated` 才繼續。
 
 ```bash
 {
@@ -40,11 +40,11 @@ FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 }
 ```
 
-`expires_in` 以分鐘為單位。Access token 過期後，再次使用原有 API key 交換即可。
+`expires_in` 以分鐘為單位。Access Token 過期後，重複第 2 步即可。
 
 ## 3. 讀取合約設定
 
-這個端點會回傳所有可用合約的設定。找出 `market` 與你要交易的合約相符的記錄：
+這個 API Endpoint 會回傳所有可用合約的設定。找出 `market` 與你要交易的合約相符的記錄：
 
 ```bash
 printf 'Authorization: Bearer %s\n' "$token" |
@@ -106,6 +106,6 @@ printf 'Authorization: Bearer %s\n' "$token" |
 
 - 閱讀 [取得即時價格](./get-prices)，安裝 `fxserverclientpython` 並取得即時價格。
 - 閱讀 [REST API 基礎](../fx-server/general-rest-api-information)，了解回應處理、重試及報價模式。
-- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的請求及事件 schema。
-- 查看 [WebProxy API](../web-proxy/openapi) 的帳戶資料、合約設定及 token 交換流程。
+- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的請求及事件資料結構。
+- 查看 [WebProxy API](../web-proxy/openapi) 的帳戶資料、合約設定及 Token 交換流程。
 - 開啟 [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit)，參考可執行的 REST、市場數據及 algo 流程。

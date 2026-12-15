@@ -33,7 +33,7 @@ curl "$FXSERVER_URL/chartCode"
 
 例如，读取 `EURUSD` 合约的图表数据时，将 `EURUSDUSD` 用作 `{instrument}`。不要假设 contract code 与 chart code 相同。FxServer 会缓存这项对应 30 分钟，因此对应变更最多需要 30 分钟才会显示。
 
-返回 schema 请参阅 FxServer Trader API 的 [`GET /chartCode`](../fx-server/openapi-trader)。
+返回数据结构请参阅 FxServer Trader API 的 [`GET /chartCode`](../fx-server/openapi-trader)。
 
 ## 可用数据
 
@@ -44,7 +44,7 @@ curl "$FXSERVER_URL/chartCode"
 | `GET /api/instrument/{instrument}/live-statistics` | 返回受支持统计周期的 open、high 及 low。 |
 | `GET /api/instrument/{instrument}/open-price` | 返回服务定义的交易产品开盘价。 |
 
-有关请求及响应 schema，请参阅 [Realtime Chart Server API](./openapi)。
+有关请求及响应结构，请参阅 [Realtime Chart Server API](./openapi)。
 
 ## 读取 K 线
 

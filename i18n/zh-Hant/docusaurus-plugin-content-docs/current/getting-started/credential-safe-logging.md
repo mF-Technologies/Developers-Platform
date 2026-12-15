@@ -62,7 +62,7 @@ handler.removeFilter(secret_filter)
 
 | 層級 | 程式庫輸出 |
 | --- | --- |
-| `INFO` | 連線事件包含端點主機及路徑。 |
+| `INFO` | 連線事件包含主機名稱及路徑。 |
 | `ERROR` | 連線失敗及 JavaScript 失敗包含簡短摘要。其他失敗包含追蹤資訊，如下所述。 |
 | `DEBUG` | 輸出包含完整 WebSocket URI、JavaScript 主控台詳細資料及 JSON 回應資料。連線失敗及交握失敗包含追蹤資訊。 |
 

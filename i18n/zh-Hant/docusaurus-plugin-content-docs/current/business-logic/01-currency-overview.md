@@ -37,7 +37,7 @@ FxServer 以平台系統貨幣計算保證金。計算方法及換算輸入值�
 
 ## 換算方式
 
-某些 WebProxy 帳戶回應包含 `convRate` 及 `convOp`，用於換算顯示值。只按該端點回應 schema 的說明使用這些欄位。
+某些 WebProxy 帳戶回應包含 `convRate` 及 `convOp`，用於換算顯示值。只按該 API Endpoint 的回應結構使用這些欄位。
 
 所有由伺服器計算的金融數值都應視為權威結果。不要從貨幣對名稱或公開 API 欄位推斷保證金或結算計算方式。
 
@@ -45,4 +45,4 @@ FxServer 以平台系統貨幣計算保證金。計算方法及換算輸入值�
 
 - 閱讀 [合約概念](./contract-overview) 了解合約設定及交易數量計算方式。
 - 閱讀 [價格概念](./price-concept) 選擇市價或報價模式。
-- 參閱 [WebProxy API](../web-proxy/openapi) 的帳戶資料及合約設定 schema。
+- 參閱 [WebProxy API](../web-proxy/openapi) 的帳戶資料及合約設定資料結構。

@@ -434,7 +434,7 @@
   "api.reference.parameters": {"message": "参数"},
   "api.reference.pathParameters": {"message": "路径参数"},
   "api.reference.queryParameters": {"message": "查询参数"},
-  "api.reference.headerParameters": {"message": "请求头参数"},
+  "api.reference.headerParameters": {"message": "Header 参数"},
   "api.reference.cookieParameters": {"message": "Cookie 参数"},
   "theme.openapi.schemaItem.possibleValues": {"message": "可用值："},
   "api.reference.requestExample": {"message": "请求示例"},
@@ -464,10 +464,10 @@
     "message": "响应"
   },
   "theme.openapi.statusCodes.schemaTitle": {
-    "message": "结构"
+    "message": "数据结构"
   },
   "theme.openapi.statusCodes.responseHeaders": {
-    "message": "响应头"
+    "message": "响应 Header"
   },
   "theme.openapi.responseExamples.example": {
     "message": "示例"
@@ -557,10 +557,10 @@
     "message": "OpenAPI 规范"
   },
   "theme.openapi.auth.apiKey": {
-    "message": "API key"
+    "message": "API Key"
   },
   "theme.openapi.auth.bearerToken": {
-    "message": "Bearer token"
+    "message": "Bearer Token"
   },
   "theme.openapi.paramOptions.hideOptional": {
     "message": "隐藏可选参数"
@@ -569,15 +569,15 @@
     "message": "显示可选参数"
   },
   "api.overview.fxserver.description": { "message": "通过 FxServer Trader REST API 提交及管理交易、查询持仓与账户余额，以及接收账户更新。" },
-  "api.overview.webproxy.description": { "message": "通过 WebProxy REST API 将 API key 交换为 access token，并查询账户、合约设置及交易记录。" },
+  "api.overview.webproxy.description": {"message": "通过 WebProxy REST API 用 API Key 换取 Access Token，并查询账户、合约设置及交易记录。" },
   "api.overview.chart.description": { "message": "通过 Realtime Chart Server REST API 查询支持品种的历史 K 线、开盘价及实时统计数据。" },
   "api.overview.version": { "message": "API 版本" },
   "api.authentication": { "message": "身份验证" },
   "api.overview.chart.guide": { "message": "有关 chart code 映射、支持周期及 K 线请求，请参阅" },
   "api.overview.chart.guideLabel": { "message": "Realtime Chart Server 指南" },
-  "api.overview.auth.guide": { "message": "有关身份验证、access token 及通用请求规则，请参阅" },
+  "api.overview.auth.guide": {"message": "有关身份验证、Access Token 及通用请求规则，请参阅" },
   "api.overview.auth.guideLabel": { "message": "REST API 基础" },
-  "api.overview.auth.bearer": { "message": "需要身份验证的 endpoint 使用 Authorization header 发送 Bearer credential。" },
-  "api.overview.auth.requirements": { "message": "请使用各 endpoint 的身份验证方案所要求的 credential。即使 header 格式相同，也不代表不同方案的 credential 可以互换。" },
+  "api.overview.auth.bearer": { "message": "在 Authorization Header 中按 API 端点的要求传入 Bearer 凭证。" },
+  "api.overview.auth.requirements": { "message": "请先确认该 API 端点需要 API Key 还是 Access Token。两者使用相同的 Header 格式，但不能互换。" },
   "api.overview.auth.details": { "message": "OpenAPI 身份验证方案" }
 }

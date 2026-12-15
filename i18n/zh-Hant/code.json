@@ -48,7 +48,7 @@
     "message": "Token 管理"
   },
   "api.group.Authentication": {
-    "message": "身分驗證"
+    "message": "身份驗證"
   },
   "api.group.Chart Maintenance": {
     "message": "圖表維護"
@@ -434,7 +434,7 @@
   "api.reference.parameters": {"message": "參數"},
   "api.reference.pathParameters": {"message": "路徑參數"},
   "api.reference.queryParameters": {"message": "查詢參數"},
-  "api.reference.headerParameters": {"message": "標頭參數"},
+  "api.reference.headerParameters": {"message": "Header 參數"},
   "api.reference.cookieParameters": {"message": "Cookie 參數"},
   "theme.openapi.schemaItem.possibleValues": {"message": "可用值："},
   "api.reference.requestExample": {"message": "請求範例"},
@@ -464,10 +464,10 @@
     "message": "回應"
   },
   "theme.openapi.statusCodes.schemaTitle": {
-    "message": "結構"
+    "message": "資料結構"
   },
   "theme.openapi.statusCodes.responseHeaders": {
-    "message": "回應標頭"
+    "message": "回應 Header"
   },
   "theme.openapi.responseExamples.example": {
     "message": "範例"
@@ -521,7 +521,7 @@
     "message": "深度 {depth}"
   },
   "theme.openapi.request.body.title": {
-    "message": "請求內容"
+    "message": "Request Body"
   },
   "theme.openapi.paramsDetails.parametersTitle": {
     "message": "{type} 參數"
@@ -557,10 +557,10 @@
     "message": "OpenAPI 規格"
   },
   "theme.openapi.auth.apiKey": {
-    "message": "API key"
+    "message": "API Key"
   },
   "theme.openapi.auth.bearerToken": {
-    "message": "Bearer token"
+    "message": "Bearer Token"
   },
   "theme.openapi.paramOptions.hideOptional": {
     "message": "隱藏選填參數"
@@ -569,15 +569,15 @@
     "message": "顯示選填參數"
   },
   "api.overview.fxserver.description": { "message": "透過 FxServer Trader REST API 提交及管理交易、查詢持倉與帳戶結餘，以及接收帳戶更新。" },
-  "api.overview.webproxy.description": { "message": "透過 WebProxy REST API 將 API key 交換為 access token，並查詢帳戶、合約設定及交易紀錄。" },
+  "api.overview.webproxy.description": {"message": "透過 WebProxy REST API 用 API Key 換取 Access Token，並查詢帳戶、合約設定及交易紀錄。" },
   "api.overview.chart.description": { "message": "透過 Realtime Chart Server REST API 查詢支援商品的歷史 K 線、開市價及即時統計資料。" },
   "api.overview.version": { "message": "API 版本" },
   "api.authentication": { "message": "身份驗證" },
   "api.overview.chart.guide": { "message": "有關 chart code 對應、支援週期及 K 線請求，請參閱" },
   "api.overview.chart.guideLabel": { "message": "Realtime Chart Server 指南" },
-  "api.overview.auth.guide": { "message": "有關身份驗證、access token 及共用請求規則，請參閱" },
+  "api.overview.auth.guide": {"message": "有關身份驗證、Access Token 及共用請求規則，請參閱" },
   "api.overview.auth.guideLabel": { "message": "REST API 基礎" },
-  "api.overview.auth.bearer": { "message": "需要身份驗證的 endpoint 使用 Authorization header 傳送 Bearer credential。" },
-  "api.overview.auth.requirements": { "message": "請使用各 endpoint 的身份驗證方案所要求的 credential。即使 header 格式相同，也不代表不同方案的 credential 可以互換。" },
+  "api.overview.auth.bearer": { "message": "按 API Endpoint 的要求，在 Authorization Header 傳送 Bearer 憑證。" },
+  "api.overview.auth.requirements": { "message": "請先確認該 API Endpoint 需要 API Key 還是 Access Token。兩者使用相同的 Header 格式，但不能互換。" },
   "api.overview.auth.details": { "message": "OpenAPI 身份驗證方案" }
 }

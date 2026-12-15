@@ -5,15 +5,15 @@ title: 首次 API 請求
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-使用具備 **Read** 權限的 API 金鑰查詢合約設定。此請求不會下單。
+使用具備 **Read** 權限的 API Key 查詢合約設定。此請求不會下單。
 
 ## 1. 取得連線資料
 
-登入模擬帳戶，在交易終端的 **API Key Management** 建立唯讀金鑰並妥善保存。複製完整的 **WebProxy REST** 網址，包括路徑。
+登入模擬帳戶，在交易終端的 **API Key Management** 建立唯讀 API Key 並妥善保存。複製完整的 **WebProxy REST** 網址，包括路徑。
 
 ## 2. 驗證身份並查詢合約
 
-按提示輸入 WebProxy REST 網址及唯讀金鑰。各範例先透過 `POST /api/tokens/auth` 換取短期存取權杖，再呼叫 `GET /api/contractSetting`。
+按提示輸入 WebProxy REST 網址及唯讀 API Key。範例先呼叫 `POST /api/tokens/auth` 取得短期 Access Token，再呼叫 `GET /api/contractSetting` 查詢合約設定。
 
 <Tabs>
 <TabItem value="curl" label="cURL" default>
@@ -93,6 +93,6 @@ print(json.dumps([{k: item[k] for k in ("market", "contractSize")}
 ]
 ```
 
-如收到 `401`，請確認網址及金鑰來自同一帳戶。
+如收到 `401`，請確認網址及 API Key 來自同一帳戶。
 
 [範例](../examples.md) · [取得即時報價](./get-prices.md)

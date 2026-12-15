@@ -1,7 +1,7 @@
 ---
 sidebar_position: 2
 title: 获取实时价格
-description: 安装 fxserverclientpython，使用 API key 连接并获取合约的最新价格。
+description: 安装 fxserverclientpython，使用 API Key 连接并获取合约的最新价格。
 ---
 
 本指南说明如何安装 `fxserverclientpython` 库、登录账户及获取实时价格。
@@ -21,9 +21,9 @@ python -m pip install fxserverclientpython --extra-index-url https://mf-technolo
 
 ## 2. 获取连接设置
 
-在 Trading Terminal 的 **API Key Management** 创建 **Read** 密钥，获取同一账户的 Python 设置。在 `quickstart.py` 填入两个 WebSocket 地址、WebProxy REST 完整地址（包含路径）及用户名。示例中的 WebProxy 地址来自 Prod Demo。
+在 Trading Terminal 的 **API Key Management** 创建 **Read** API Key，获取同一账户的 Python 设置。在 `quickstart.py` 填入两个 WebSocket 地址、WebProxy REST 完整地址（包含路径）及用户名。示例中的 WebProxy 地址来自 Prod Demo。
 
-运行时按提示输入 `trade_key` 和 Read API key。SDK 会用 `valid_generated_token`（API key）自动交换访问令牌。合约代码请使用[首次 API 请求](./first-request.md)返回的 `market`。
+运行时按提示输入 `trade_key` 和只读 API Key。SDK 会使用 `valid_generated_token` 中的 API Key 自动获取 Access Token。合约代码请使用[首次 API 请求](./first-request.md)返回的 `market`。
 
 ## 3. 运行 `quickstart.py`
 
@@ -82,7 +82,7 @@ if __name__ == "__main__":
 python quickstart.py
 ```
 
-登录失败时请检查密钥和连接设置。若 10 秒内未收到报价，请核对合约代码和报价连接。
+登录失败时请检查 API Key 和连接设置。若 10 秒内未收到报价，请核对合约代码和报价连接。
 
 ## 后续步骤
 

@@ -3,7 +3,7 @@ title: REST API 基础
 description: 验证请求、理解常见响应、计算有效 amount 并选择价格模式。
 ---
 
-本指南介绍 Trader API 流程共用的行为。端点参数、请求内容及响应 schema 请参阅 [FxServer Trader API](./openapi-trader) 及 [WebProxy API](../web-proxy/openapi)。
+本指南介绍 Trader API 流程共用的行为。端点参数、请求体及响应结构请参阅 [FxServer Trader API](./openapi-trader) 及 [WebProxy API](../web-proxy/openapi)。
 
 ## HTTP 响应
 
@@ -12,7 +12,7 @@ description: 验证请求、理解常见响应、计算有效 amount 并选择�
 | 状态码 | 意义 | 处理方式 |
 | --- | --- | --- |
 | `200 OK` | 请求已成功完成。 | 处理响应内容。 |
-| `201 Created` | API key 等资源已创建。 | 安全存储返回的资源。 |
+| `201 Created` | API Key 等资源已创建。 | 安全存储返回的资源。 |
 | `202 Accepted` | 交易请求已接受并进入异步处理。 | 不要视为已完成；对账最终状态。 |
 | `400 Bad Request` | 请求未通过验证或业务规则。 | 检查响应内容，包括可能出现的 `msg`。 |
 | `401 Unauthorized` | 身份验证数据缺失、无效或已过期。 | 更换或更新端点需要的凭证。 |
@@ -25,13 +25,13 @@ description: 验证请求、理解常见响应、计算有效 amount 并选择�
 
 ## 身份验证
 
-建议从 Trading Terminal 的 **API Key Management** 开始：创建 API key，再[交换成 access token](#交换-api-key)。
+建议从 Trading Terminal 的 **API Key Management** 开始：创建 API Key，再[换取 Access Token](#交换-api-key)。
 
-请按各端点要求提供 Bearer 凭据。FxServer `GET /chartCode` 等公开端点无需 access token。
+请按各端点要求提供 Bearer 凭据。FxServer `GET /chartCode` 等公开端点无需 Access Token。
 
-### 交换 API key
+### 交换 API Key
 
-调用 `POST /api/tokens/auth`，提供 `Authorization: Bearer <apiKey>`，不要传送请求内容。响应包含 access token 及以分钟为单位的有效期：
+调用 `POST /api/tokens/auth`，提供 `Authorization: Bearer <apiKey>`，不要传送请求体。响应包含 Access Token 及以分钟为单位的有效期：
 
 ```json
 {
@@ -40,7 +40,7 @@ description: 验证请求、理解常见响应、计算有效 amount 并选择�
 }
 ```
 
-将 access token 以 `Authorization: Bearer <accessToken>` 传给需要 bearer token 身份验证的端点。Access token 过期后，再次交换同一 API key。
+调用需要 Access Token 的 API 时，请使用 `Authorization: Bearer <accessToken>`。Access Token 过期后，用原来的 API Key 重新获取。
 
 ## 计算有效 amount
 

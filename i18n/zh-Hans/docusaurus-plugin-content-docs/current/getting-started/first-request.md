@@ -5,15 +5,15 @@ title: 首次 API 请求
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-使用具有 **Read** 权限的 API 密钥查询合约设置。此请求不会下单。
+使用具有 **Read** 权限的 API Key 查询合约设置。此请求不会下单。
 
 ## 1. 获取连接信息
 
-登录模拟账户，在交易终端的 **API Key Management** 创建只读密钥并妥善保存。复制完整的 **WebProxy REST** 网址，包括路径。
+登录模拟账户，在交易终端的 **API Key Management** 创建只读 API Key 并妥善保存。复制完整的 **WebProxy REST** 网址，包括路径。
 
 ## 2. 验证身份并查询合约
 
-按提示输入 WebProxy REST 地址及只读密钥。各示例先通过 `POST /api/tokens/auth` 换取短期访问令牌，再调用 `GET /api/contractSetting`。
+按提示输入 WebProxy REST 地址和只读 API Key。示例先调用 `POST /api/tokens/auth` 获取短期 Access Token，再调用 `GET /api/contractSetting` 查询合约设置。
 
 <Tabs>
 <TabItem value="curl" label="cURL" default>
@@ -93,6 +93,6 @@ print(json.dumps([{k: item[k] for k in ("market", "contractSize")}
 ]
 ```
 
-如收到 `401`，请确认地址及密钥来自同一账户。
+如收到 `401`，请确认地址及 API Key 来自同一账户。
 
 [示例](../examples.md) · [获取实时报价](./get-prices.md)

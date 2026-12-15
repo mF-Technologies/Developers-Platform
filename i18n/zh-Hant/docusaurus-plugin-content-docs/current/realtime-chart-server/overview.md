@@ -21,7 +21,7 @@ Realtime Chart Server 需要在 `{instrument}` 路徑參數使用 chart code。�
 curl "$FXSERVER_URL/chartCode"
 ```
 
-這個端點不需要身份驗證，並回傳 contract code 至 chart code 的對應：
+這個 API Endpoint 不需要身份驗證，並回傳 contract code 至 chart code 的對應：
 
 ```json
 {
@@ -33,7 +33,7 @@ curl "$FXSERVER_URL/chartCode"
 
 例如，讀取 `EURUSD` 合約的圖表數據時，將 `EURUSDUSD` 用作 `{instrument}`。不要假設 contract code 與 chart code 相同。FxServer 會快取這項對應 30 分鐘，因此對應變更最多需要 30 分鐘才會顯示。
 
-回傳 schema 請參閱 FxServer Trader API 的 [`GET /chartCode`](../fx-server/openapi-trader)。
+回傳資料結構請參閱 FxServer Trader API 的 [`GET /chartCode`](../fx-server/openapi-trader)。
 
 ## 可用數據
 
@@ -44,7 +44,7 @@ curl "$FXSERVER_URL/chartCode"
 | `GET /api/instrument/{instrument}/live-statistics` | 回傳受支援統計週期的 open、high 及 low。 |
 | `GET /api/instrument/{instrument}/open-price` | 回傳服務定義的交易產品開市價。 |
 
-有關請求及回應 schema，請參閱 [Realtime Chart Server API](./openapi)。
+有關請求及回應結構，請參閱 [Realtime Chart Server API](./openapi)。
 
 ## 讀取 K 線
 

@@ -56,4 +56,4 @@ FxServer 可以用 `msg: "710"` 拒絕過期或無效的 `priceTag`。價格驗�
 
 - 閱讀 [即時價格串流](../fx-server/price-steaming) 了解報價模式使用的欄位。
 - 閱讀 [REST API 基礎](../fx-server/general-rest-api-information) 了解回應處理及重複請求保護。
-- 參閱 [FxServer Trader API](../fx-server/openapi-trader) 查看完整請求 schema。
+- 參閱 [FxServer Trader API](../fx-server/openapi-trader) 查看完整請求資料結構。

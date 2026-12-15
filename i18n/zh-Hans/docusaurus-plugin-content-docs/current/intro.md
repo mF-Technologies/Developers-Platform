@@ -17,9 +17,9 @@ Trader OpenAPI 让应用程序及 AI 助手访问交易账户与市场数据。
 
 由 Trading Terminal 内的 API Key Management 页面开始：
 
-1. 创建 API key：获取实时价格需要 `read` 权限；进行交易需要 `trade` 权限。
-2. 复制 API key 及系统为账户提供的连接设置。
-3. 使用 WebProxy `POST /api/tokens/auth` 将 API key 交换成短期 access token。
+1. 创建 API Key：获取实时价格需要 `read` 权限；进行交易需要 `trade` 权限。
+2. 复制 API Key 及系统为账户提供的连接设置。
+3. 使用 WebProxy `POST /api/tokens/auth`，用 API Key 换取短期 Access Token。
 4. 读取选择的合约的设置，并计算有效 `amount`。
 5. 算法策略使用 `fxserverclientpython` 获取实时价格，并由 Realtime Chart Server 读取历史 K 线。
 6. 连接 `GET /updateEventStream`，等待事件流建立。
@@ -31,7 +31,7 @@ Trader OpenAPI 让应用程序及 AI 助手访问交易账户与市场数据。
 
 > **警告：** 交易请求可能创建真实金融持仓。请先在测试环境操作。提交正式环境请求前，必须核对环境、账户、合约、方向及数量。
 
-- 将 API keys 及 access tokens 存储在服务器端秘密管理工具，不要放入客户端代码、日志或版本控制系统。
+- 将 API Key 及 Access Token 存储在服务器端秘密管理工具，不要放入客户端代码、日志或版本控制系统。
 - `amount` 使用合约单位，不是手数。请根据选择的合约设置计算。
 - `202 Accepted` 表示系统仍在异步处理，不代表交易已完成。
 - 如请求支持 `clientOrderId`，每个逻辑请求应使用唯一 ID。重复检查仅适用于同一账户及同一交易日。
@@ -40,5 +40,5 @@ Trader OpenAPI 让应用程序及 AI 助手访问交易账户与市场数据。
 ## 选择参考文档
 
 - [FxServer Trader API](./fx-server/openapi-trader) 涵盖成交、挂单、持仓、账户状态及实时更新。
-- [WebProxy API](./web-proxy/openapi) 涵盖Token 交换、账户数据及合约设置。
+- [WebProxy API](./web-proxy/openapi) 涵盖 Token 交换、账户数据及合约设置。
 - [Realtime Chart Server API](./realtime-chart-server/openapi) 涵盖 OHLC K 线、开盘价及市场统计。使用 FxServer `/chartCode` 查询图表品种代码。

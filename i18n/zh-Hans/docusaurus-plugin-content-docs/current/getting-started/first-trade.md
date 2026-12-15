@@ -1,20 +1,20 @@
 ---
 sidebar_position: 1
 title: 完成第一笔交易
-description: 使用 API Key Management 创建的 API key，读取合约设置并提交市价交易。
+description: 使用 API Key Management 创建的 API Key，读取合约设置并提交市价交易。
 ---
 
-本指南由 API Key Management 页面开始：获取 API key 及连接设置，交换成 access token，再向 FxServer 提交市价交易。
+从 API Key Management 获取 API Key 和连接设置后，用 API Key 换取 Access Token，再向 FxServer 提交市价交易。
 
 :::warning
 请使用模拟账户。提交市价交易可能在真实账户建立持仓。若只需测试连接，请先[执行只读请求](./first-request.md)。
 :::
 
-## 1. 创建并复制 API key
+## 1. 创建并复制 API Key
 
-登录 Trading Terminal，打开 API Key Management 页面。创建同时具有 `read` 及 `trade` 权限的 API key，然后复制系统为这个账户提供的 API key、WebProxy 及 FxServer REST 端点。
+登录 Trading Terminal，打开 API Key Management 页面。创建同时具有 `read` 及 `trade` 权限的 API Key，然后复制系统为这个账户提供的 API Key、WebProxy 及 FxServer REST 地址。
 
-API key 只会在创建时显示一次。请安全存储，不要放入客户端代码、日志或版本控制系统。
+API Key 只会在创建时显示一次。请安全存储，不要放入客户端代码、日志或版本控制系统。
 
 使用 Bash、cURL 和 `jq`。在终端 A 设置模拟账户的完整 REST 地址。以下示例使用 Prod Demo。
 
@@ -23,9 +23,9 @@ WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
 FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 ```
 
-## 2. 交换 API key
+## 2. 交换 API Key
 
-按提示输入密钥，输入内容会隐藏。看到 `Authenticated` 才继续。
+按提示输入 API Key，输入内容会隐藏。看到 `Authenticated` 才继续。
 
 ```bash
 {
@@ -40,7 +40,7 @@ FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 }
 ```
 
-`expires_in` 以分钟为单位。Access token 过期后，再次使用原有 API key 交换即可。
+`expires_in` 的单位是分钟。Access Token 过期后，重复第 2 步即可。
 
 ## 3. 读取合约设置
 
@@ -106,6 +106,6 @@ printf 'Authorization: Bearer %s\n' "$token" |
 
 - 阅读 [获取实时价格](./get-prices)，安装 `fxserverclientpython` 并获取实时价格。
 - 阅读 [REST API 基础](../fx-server/general-rest-api-information)，了解响应处理、重试及报价模式。
-- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的请求及事件 schema。
-- 查看 [WebProxy API](../web-proxy/openapi) 的账户数据、合约设置及 token 交换流程。
+- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的请求及事件数据结构。
+- 查看 [WebProxy API](../web-proxy/openapi) 的账户数据、合约设置及 Token 交换流程。
 - 打开 [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit)，参考可运行的 REST、市场数据及 algo 流程。

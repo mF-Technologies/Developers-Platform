@@ -13,16 +13,16 @@ import Link from '@docusaurus/Link';
 
 <Link to="#configure-mcp-client">選擇 AI 用戶端</Link>
 
-## 1. 取得 API 金鑰
+## 1. 取得 API Key
 
-在交易終端開啟 **API Key Management**，建立具備 **Read** 權限的金鑰。請使用同一帳戶的資料，切勿將金鑰貼入 AI 對話。
+在交易終端開啟 **API Key Management**，建立具備 **Read** 權限的 API Key。請使用同一帳戶的資料，切勿將 API Key 貼入 AI 對話。
 
 <details id="account-settings">
 <summary>在哪裡找到帳戶設定</summary>
 
 | 欄位 | API Key Management 來源 |
 | --- | --- |
-| `TRADER_API_KEY` | 具備 Read 權限的 API key |
+| `TRADER_API_KEY` | 具備 Read 權限的 API Key |
 | `TRADER_API_USERNAME` | 帳戶使用者名稱，請以實際值取代 `<USERNAME>`。 |
 | `TRADER_API_TRADE_KEY` | Python API Key Configuration → `trade_key` |
 | `TRADER_API_WEB_PROXY_URL` | WebProxy REST (`webproxy_endpoint`) |
@@ -153,7 +153,7 @@ trader-api-mcp-http launch -- claude
 </TabItem>
 </Tabs>
 
-如使用其他用戶端，請確認它支援 localhost 上的 Streamable HTTP，並能傳送所需的 HTTP 標頭。
+如使用其他用戶端，請確認它支援 localhost 上的 Streamable HTTP，並能傳送所需的 HTTP Header。
 
 <Link id="mcp-host-status" className="mcpSectionAnchor" />
 

@@ -18,4 +18,4 @@ description: 按需要完成的任务，选择 Trader 平台接入指南。
 ## 了解请求
 
 - [REST API 基础](./fx-server/general-rest-api-information.md)：身份验证、请求惯例及错误处理。
-- [API 参考](./api-reference.md)：各个端点及 schema。
+- [API 参考](./api-reference.md)：各个端点及数据结构。

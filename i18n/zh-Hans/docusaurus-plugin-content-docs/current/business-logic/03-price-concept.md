@@ -56,4 +56,4 @@ FxServer 可以用 `msg: "710"` 拒绝过期或无效的 `priceTag`。价格验�
 
 - 阅读 [实时价格数据流](../fx-server/price-steaming) 了解报价模式使用的字段。
 - 阅读 [REST API 基础](../fx-server/general-rest-api-information) 了解响应处理及重复请求保护。
-- 参阅 [FxServer Trader API](../fx-server/openapi-trader) 查看完整请求 schema。
+- 参阅 [FxServer Trader API](../fx-server/openapi-trader) 查看完整请求数据结构。

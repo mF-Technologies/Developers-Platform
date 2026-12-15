@@ -21,8 +21,8 @@ const help: Record<string, Help> = {
   'fxserver/add-a-new-order': {
     summary: [
       'Place a limit or stop order at a specified price. Set `amount` in contract units. The order waits for its price condition to be met.',
-      '以指定價格掛限價單或止損單，等候價格符合條件。請以合約單位填寫 `amount`。',
-      '以指定价格挂限价单或止损单，等待价格符合条件。请以合约单位填写 `amount`。',
+      '以指定價格掛限價單或止損掛單，等候價格符合條件。請以合約單位填寫 `amount`。',
+      '以指定价格挂限价单或止损挂单，等待价格符合条件。请以合约单位填写 `amount`。',
     ],
     related: ['fxserver/add-a-deal', 'fxserver/edit-an-existing-order', 'fxserver/cancel-an-order', 'webproxy/trader-get-order-today', 'fxserver/get-position-order-update-event-stream-sse'],
     guides: ['contract', 'rest'],
@@ -192,8 +192,8 @@ const help: Record<string, Help> = {
   'webproxy/exchange-token': {
     summary: [
       'Exchange an API key for a short-lived access token. Use the token as the bearer credential for authenticated requests.',
-      '用 API key 換取短期存取權杖，再以該權杖作為 Bearer 憑證發出請求。',
-      '用 API key 换取短期访问令牌，再以该令牌作为 Bearer 凭证发出请求。',
+      '用 API Key 換取短期 Access Token，然後在需要身份驗證的請求中以 Bearer 格式傳送 Access Token。',
+      '用 API Key 换取短期 Access Token，然后在需要身份验证的请求中以 Bearer 格式传入 Access Token。',
     ],
     related: ['webproxy/get-contract-setting', 'webproxy/get-trade-config'],
     guides: ['first', 'rest'],
