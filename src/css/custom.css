@@ -2,6 +2,7 @@
 @import './native-api.css';
 
 :root {
+  --site-content-width: min(1240px, 90%);
   --font-display: 'Roboto Condensed', sans-serif;
   --font-serif: 'Open Sans', sans-serif;
   --font-mono: 'Cascadia Mono', 'SFMono-Regular', Consolas, monospace;
@@ -254,8 +255,14 @@ html[lang='zh-Hans'] .theme-doc-markdown h2 {
 }
 
 .footer {
+  padding-inline: 0;
   border-top: 1px solid var(--ifm-color-emphasis-300);
   font-family: var(--ifm-font-family-base);
+}
+
+.footer > .container {
+  max-width: var(--site-content-width);
+  padding-inline: 0;
 }
 
 .footer__title {
