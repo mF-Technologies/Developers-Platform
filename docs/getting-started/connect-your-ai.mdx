@@ -11,7 +11,7 @@ import Link from '@docusaurus/Link';
 
 Connect your Trader account on Windows or Linux to check balances, positions and orders. Local HTTP starts in read-only mode.
 
-[Choose your AI client](#configure-mcp-client)
+<Link to="#configure-mcp-client">Choose your AI client</Link>
 
 ## 1. Get your API key
 
@@ -76,9 +76,7 @@ Keep your other MCP entries. After setup, fully quit the client and **open a new
 
 Choose **Update config.toml** in setup to add `mcp_servers.mft-trader-api`.
 
-**Codex CLI**
-
-Run this command if `codex` is on your PATH. Check the entry with `codex mcp list`.
+**Codex CLI** Run this command if `codex` is on your PATH. Check the entry with `codex mcp list`.
 
 <Tabs groupId="mcp-install-os">
 <TabItem value="windows" label="Windows (PowerShell)" default>
@@ -100,9 +98,7 @@ trader-api-mcp-http launch -- codex
 </TabItem>
 </Tabs>
 
-**Codex Desktop**
-
-In the launch command from setup, replace `CLIENT` with the full path to the desktop app in quotes. The `codex` command above opens the CLI. Check that `mft-trader-api` connects in MCP settings. Desktop was not verified for v0.1.1.
+**Codex Desktop** In the launch command from setup, replace `CLIENT` with the full path to the desktop app in quotes. The `codex` command above opens the CLI. Check that `mft-trader-api` connects in MCP settings. Desktop was not verified for v0.1.1.
 
 </TabItem>
 <TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>

@@ -51,7 +51,7 @@ curl "$FXSERVER_URL/chartCode"
 以下请求假设 `/chartCode` 已将 `EURUSD` 合约对应到 `EURUSDUSD`，并读取 200 根 5 分钟 K 线。周期类型 `6` 代表 5 分钟。
 
 ```bash
-curl "https://chart.example.com/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
+curl "https://algomfv22.mfplatform.net/capi/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
 ```
 
 K 线数据在 `symbol` 提供 chart code，并包含以毫秒为单位的 Unix 时间戳及 OHLC 数值：
@@ -69,7 +69,7 @@ K 线数据在 `symbol` 提供 chart code，并包含以毫秒为单位的 Unix 
 ]
 ```
 
-将 `chart.example.com` 替换为目标环境的 Realtime Chart Server 主机。
+此示例使用 Prod Demo。如使用其他环境，请将 `https://algomfv22.mfplatform.net/capi` 替换为 API Key Management 提供的完整 ChartServer REST 地址。
 
 ## 周期类型对应
 

@@ -224,7 +224,7 @@ describe('localized public documentation', () => {
       expect(sections[3]).toContain('Codex CLI');
       expect(sections[3]).toContain('Codex Desktop');
       expect(sections[3]).toContain('`CLIENT`');
-      expect(contents).toContain('](#configure-mcp-client)');
+      expect(contents).toContain('<Link to="#configure-mcp-client">');
       expect(contents).toContain('{/*#configure-mcp-client*/}');
       expect(contents).toContain('id="mcp-host-status"');
       expect(contents).toContain('../mcp/authorization.mdx#mcp-host-status');

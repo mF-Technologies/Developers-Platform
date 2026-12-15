@@ -51,7 +51,7 @@ See the [Realtime Chart Server API reference](./openapi.mdx) for request and res
 This request asks for 200 five-minute bars after `/chartCode` maps the `EURUSD` contract to `EURUSDUSD`. Period type `6` represents five minutes.
 
 ```bash
-curl "https://chart.example.com/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
+curl "https://algomfv22.mfplatform.net/capi/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
 ```
 
 Chart bars contain the chart code in `symbol`, a Unix timestamp in milliseconds, and OHLC values:
@@ -69,7 +69,7 @@ Chart bars contain the chart code in `symbol`, a Unix timestamp in milliseconds,
 ]
 ```
 
-Replace `chart.example.com` with the Realtime Chart Server host for your environment.
+This example uses Prod Demo. For another environment, replace `https://algomfv22.mfplatform.net/capi` with the full ChartServer REST URL from API Key Management.
 
 ## Period-type mapping
 

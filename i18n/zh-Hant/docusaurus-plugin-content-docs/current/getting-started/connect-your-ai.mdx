@@ -11,7 +11,7 @@ import Link from '@docusaurus/Link';
 
 在 Windows 或 Linux 將 Trader 帳戶連接至 AI 用戶端，即可查看餘額、持倉及掛單。本機 HTTP 預設以唯讀模式啟動。
 
-[選擇 AI 用戶端](#configure-mcp-client)
+<Link to="#configure-mcp-client">選擇 AI 用戶端</Link>
 
 ## 1. 取得 API 金鑰
 
@@ -76,9 +76,7 @@ sh ./install.sh
 
 在精靈選擇 **Update config.toml**，加入 `mcp_servers.mft-trader-api`。
 
-**Codex CLI**
-
-如已將 `codex` 加入 PATH，執行以下指令。可用 `codex mcp list` 檢查設定。
+**Codex CLI** 如已將 `codex` 加入 PATH，執行以下指令。可用 `codex mcp list` 檢查設定。
 
 <Tabs groupId="mcp-install-os">
 <TabItem value="windows" label="Windows (PowerShell)" default>
@@ -100,9 +98,7 @@ trader-api-mcp-http launch -- codex
 </TabItem>
 </Tabs>
 
-**Codex Desktop**
-
-將精靈啟動指令中的 `CLIENT` 換成以引號括起的桌面應用程式完整路徑。上方的 `codex` 指令會啟動 CLI。請在 MCP 設定確認 `mft-trader-api` 已連線。v0.1.1 尚未驗證 Desktop 連線。
+**Codex Desktop** 將精靈啟動指令中的 `CLIENT` 換成以引號括起的桌面應用程式完整路徑。上方的 `codex` 指令會啟動 CLI。請在 MCP 設定確認 `mft-trader-api` 已連線。v0.1.1 尚未驗證 Desktop 連線。
 
 </TabItem>
 <TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>
