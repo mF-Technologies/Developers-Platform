@@ -16,27 +16,28 @@ description: 使用 API Key Management 建立的 API key，讀取合約設定並
 
 API key 只會在建立時顯示一次。請安全儲存，不要放入用戶端程式碼、日誌或版本控制系統。
 
-以下為 Prod Demo 範例。請使用模擬帳戶在 API Key Management 顯示的完整網址，保留路徑。
+使用 Bash、cURL 和 `jq`。在終端機 A 設定模擬帳戶的完整 REST 網址。以下範例使用 Prod Demo。
 
 ```bash
-export WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
-export FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
-export API_KEY="api-key-copied-from-api-key-management"
+WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
+FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 ```
-
-正式環境應由伺服器端秘密管理工具讀取這些資料。
 
 ## 2. 交換 API key
 
-```bash
-curl --request POST "$WEB_PROXY_URL/api/tokens/auth" \
-  --header "Authorization: Bearer $API_KEY"
-```
-
-由回應取得 `access_token`，供後續請求使用：
+按提示輸入金鑰，輸入內容會隱藏。看到 `Authenticated` 才繼續。
 
 ```bash
-export ACCESS_TOKEN="access-token-from-the-token-exchange-response"
+{
+  set +x
+  read -rsp "Demo API key: " key
+  echo
+  token=$(printf 'Authorization: Bearer %s\n' "$key" |
+    curl -fsS -X POST -H @- "$WEB_PROXY_URL/api/tokens/auth" |
+    jq -er '.access_token // empty')
+  unset key
+  [[ -n $token ]] && echo "Authenticated" || echo "Authentication failed. Stop here."
+}
 ```
 
 `expires_in` 以分鐘為單位。Access token 過期後，再次使用原有 API key 交換即可。
@@ -46,8 +47,8 @@ export ACCESS_TOKEN="access-token-from-the-token-exchange-response"
 這個端點會回傳所有可用合約的設定。找出 `market` 與你要交易的合約相符的記錄：
 
 ```bash
-curl "$WEB_PROXY_URL/api/contractSetting" \
-  --header "Authorization: Bearer $ACCESS_TOKEN"
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -fsS -H @- "$WEB_PROXY_URL/api/contractSetting"
 ```
 
 `amount` 使用合約單位，計算方式如下：
@@ -62,13 +63,20 @@ incrementAmount = minLotIncrementUnit × contractSize
 
 ## 4. 提交市價交易
 
-提交前，使用存取權杖另開連線至 FxServer `GET /updateEventStream`。等候事件串流建立後才提交，以免錯過即時更新。
+另開終端機 B，使用同一模擬帳戶重做步驟 1 和 2，再啟動帳戶事件串流。
+
+```bash
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -iN -H @- -H 'Accept: text/event-stream' "$FXSERVER_URL/updateEventStream"
+```
+
+等候 HTTP `200` 和 `text/event-stream`。保持 B 連線，回到終端機 A 核對合約、數量和方向，再提交模擬交易。
 
 市價模式會使用 FxServer 的最新報價。將 `priceMode` 設為 `1`，並省略 `price` 及 `priceTag`。請將 `123456` 替換為這個邏輯請求的唯一整數。
 
 ```bash
-curl --request POST "$FXSERVER_URL/addDeal" \
-  --header "Authorization: Bearer $ACCESS_TOKEN" \
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -sS -H @- -w '\nHTTP %{http_code}\n' "$FXSERVER_URL/addDeal" \
   --header 'Content-Type: application/json' \
   --data '{
     "clientOrderId": 123456,
@@ -90,7 +98,9 @@ curl --request POST "$FXSERVER_URL/addDeal" \
 - `409 Conflict` 表示伺服器已接受相同 `clientOrderId`。
 - `429 Too Many Requests` 表示請求已超出速率限制。
 
-儲存回傳的參考編號，並將持倉、掛單、執行及取消事件與最新持倉及掛單狀態核對。
+收到 `200` 時，記下 `dealRef`，淨額結算時則記下 `liquidateRef`。收到 `202` 時，留意終端機 B。若有新持倉，核對 `PositionUpdate` 的 `data.added[]` 中的 `clientOrderId` 是否與請求相符。
+
+淨額結算可能只改變現有持倉。若串流中斷或找不到相符事件，請在 Trading Terminal 核對持倉和交易紀錄。結果未明時切勿重新提交。完成後按 `Ctrl+C` 停止串流，並在兩個終端機執行 `unset token`。
 
 ## 後續步驟
 

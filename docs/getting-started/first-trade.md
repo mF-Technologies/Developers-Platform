@@ -16,38 +16,39 @@ Log in to the Trading Terminal and open the API Key Management page. Create an A
 
 The API key is shown only when it is generated. Store it securely and do not expose it in client-side code, logs, or version control.
 
-The URLs below are for Prod Demo. Use the full URLs from API Key Management for your demo account, including the paths.
+Use Bash with cURL and `jq`. In terminal A, set the full REST URLs from your demo account. These examples use Prod Demo.
 
 ```bash
-export WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
-export FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
-export API_KEY="api-key-copied-from-api-key-management"
+WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
+FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 ```
-
-In production, load these values from a server-side secret manager.
 
 ## 2. Exchange the API key
 
-```bash
-curl --request POST "$WEB_PROXY_URL/api/tokens/auth" \
-  --header "Authorization: Bearer $API_KEY"
-```
-
-Store `access_token` from the response for the remaining requests:
+Enter the key at the hidden prompt. Continue only after you see `Authenticated`.
 
 ```bash
-export ACCESS_TOKEN="access-token-from-the-token-exchange-response"
+{
+  set +x
+  read -rsp "Demo API key: " key
+  echo
+  token=$(printf 'Authorization: Bearer %s\n' "$key" |
+    curl -fsS -X POST -H @- "$WEB_PROXY_URL/api/tokens/auth" |
+    jq -er '.access_token // empty')
+  unset key
+  [[ -n $token ]] && echo "Authenticated" || echo "Authentication failed. Stop here."
+}
 ```
 
-The `expires_in` value is measured in minutes. Exchange the existing API key again when the access token expires.
+The `expires_in` value is measured in minutes. Repeat step 2 when the access token expires.
 
 ## 3. Retrieve the contract settings
 
 This endpoint returns settings for all available contracts. Find the record whose `market` matches the contract you plan to trade:
 
 ```bash
-curl "$WEB_PROXY_URL/api/contractSetting" \
-  --header "Authorization: Bearer $ACCESS_TOKEN"
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -fsS -H @- "$WEB_PROXY_URL/api/contractSetting"
 ```
 
 Calculate `amount` in contract units:
@@ -62,13 +63,20 @@ Send an amount that is at least `minimumAmount` and is a multiple of `incrementA
 
 ## 4. Submit a market deal
 
-Before submitting, open `GET /updateEventStream` on FxServer with your access token in a separate connection. Wait for the stream to open so you can capture immediate updates.
+In terminal B, repeat steps 1 and 2 with the same demo account. Start the account event stream.
+
+```bash
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -iN -H @- -H 'Accept: text/event-stream' "$FXSERVER_URL/updateEventStream"
+```
+
+Wait for HTTP `200` and `text/event-stream`. Leave B running. In terminal A, check the contract, amount and direction before sending the demo trade.
 
 Market mode uses FxServer's latest quote. Set `priceMode` to `1`, and omit `price` and `priceTag`. Replace `123456` with an integer that is unique for this logical request.
 
 ```bash
-curl --request POST "$FXSERVER_URL/addDeal" \
-  --header "Authorization: Bearer $ACCESS_TOKEN" \
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -sS -H @- -w '\nHTTP %{http_code}\n' "$FXSERVER_URL/addDeal" \
   --header 'Content-Type: application/json' \
   --data '{
     "clientOrderId": 123456,
@@ -90,7 +98,9 @@ Use one `clientOrderId` per logical request. If the outcome is unclear, check th
 - `409 Conflict` means the server already accepted the `clientOrderId` for the account and trade date.
 - `429 Too Many Requests` means the request was rate limited.
 
-Save the returned references. Compare position, order, execution and cancellation events with current positions and orders.
+For `200`, save `dealRef` or, for netting, `liquidateRef`. For `202`, watch terminal B. When a new position opens, match `clientOrderId` in `PositionUpdate` → `data.added[]` with your request.
+
+Netting can change an existing position without opening a new one. If the stream disconnects or no event matches, check positions and trade history in Trading Terminal. Do not resubmit while the outcome is unclear. Stop the stream with `Ctrl+C` and run `unset token` in both terminals.
 
 ## Next steps
 

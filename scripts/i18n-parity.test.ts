@@ -191,10 +191,34 @@ describe('localized public documentation', () => {
 
   test('the first request only reads contracts and keeps the API key out of code', () => {
     const page = readFileSync(resolve(docsRoot, 'getting-started/first-request.md'), 'utf8');
+    const tabs = [...page.matchAll(/<TabItem value="([^"]+)"[^>]*>([\s\S]*?)<\/TabItem>/g)];
+    expect(tabs.map(match => match[1])).toEqual(['curl', 'python', 'powershell']);
+    for (const [, , sample] of tabs) {
+      expect(sample).toContain('/api/tokens/auth');
+      expect(sample).toContain('/api/contractSetting');
+    }
+    expect(page).toContain('read -rsp');
+    expect(page).toContain('getpass(');
     expect(page).toContain('-AsSecureString');
-    expect(page).toContain('/api/tokens/auth');
-    expect(page).toContain('/api/contractSetting');
     expect(page).not.toMatch(/addDeal|addOrder/);
+  });
+
+  test('the demo trade guide opens the stream before submitting and displays HTTP status', () => {
+    const guide = readFileSync(resolve(docsRoot, 'getting-started/first-trade.md'), 'utf8');
+    const commands = fencedCodeBlocks(guide).join('\n');
+    expect(commands).toContain('read -rsp');
+    expect(commands).not.toMatch(/export (API_KEY|ACCESS_TOKEN)=/);
+    expect(commands).toMatch(/updateEventStream[\s\S]*%\{http_code\}.*\/addDeal/);
+    expect(guide).toContain('PositionUpdate');
+  });
+
+  test('one price example covers login and lookup without embedding keys', () => {
+    const guide = readFileSync(resolve(docsRoot, 'getting-started/get-prices.md'), 'utf8');
+    const samples = fencedCodeBlocks(guide).filter(block => block.startsWith('```python'));
+    expect(samples).toHaveLength(1);
+    expect(samples[0]).toMatch(/login\(\)[\s\S]*get_price_info\(contract_code\)/);
+    expect(samples[0]).toContain('"trade_key": getpass(');
+    expect(samples[0]).toContain('"valid_generated_token": getpass(');
   });
 
   test('homepage has copy for both Chinese locales', () => {
