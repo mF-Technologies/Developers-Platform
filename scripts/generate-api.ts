@@ -12,6 +12,13 @@ import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCod
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const locales = ['zh-Hant', 'zh-Hans'];
+// Local search ranks page keywords ahead of matches in the guide text.
+const orderKeywords: Record<string, string[]> = {
+  'add-a-new-order': ['submit order', 'place order', 'pending order', '掛單', '挂单', '下單', '下单'],
+  'add-a-deal': ['market order', 'market deal', '市價單', '市价单', '開倉', '开仓'],
+  'edit-an-existing-order': ['modify order', 'replace order', '改單', '改单', '修改掛單', '修改挂单'],
+  'liquidate-a-position': ['close position', '平倉', '平仓'],
+};
 const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
 const prodDemo = 'https://algomfv22.mfplatform.net';
 const publicServerUrls: Record<(typeof apiServices)[number]['id'], string> = {
@@ -62,6 +69,9 @@ for (const service of apiServices) {
       front.unlisted = true;
     } else {
       front.info_path = `docs/${service.overview}`;
+      if (service.id === 'fxserver' && Object.hasOwn(orderKeywords, front.id)) {
+        front.keywords = [...(front.keywords ?? []), ...orderKeywords[front.id]];
+      }
     }
     writeFileSync(resolve(directory, file), contents.replace(/^---\r?\n[\s\S]*?\r?\n---/,
       `---\n${stringify(front, {lineWidth: 0})}---`));
