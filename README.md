@@ -50,3 +50,5 @@ Before the first deployment, set **Settings > Pages > Build and deployment > Sou
 
 OpenAPI references are generated from the committed specifications before development and production builds. Run
 `bun run gen-api-docs` to regenerate them manually.
+The reference generator uses the public operation tags and Prod Demo REST URLs in
+`openapi.config.ts` when preparing copies of the synced specifications in `generated/openapi/`.
