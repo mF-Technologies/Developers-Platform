@@ -8,7 +8,7 @@ description: 浏览 Trader 平台服务的公开 OpenAPI 参考文档。
 ## 选择 API
 
 - [FxServer Trader API](./fx-server/openapi-trader.mdx) 用于交易、挂单、持仓、账户状态及账户更新。
-- [WebProxy API](./web-proxy/openapi.mdx) 用于会话、API keys、access tokens、账户数据及合约设置。
+- [WebProxy API](./web-proxy/openapi.mdx) 用于Token 交换、账户数据及合约设置。
 - [Realtime Chart Server API](./realtime-chart-server/openapi.mdx) 用于图表 K 线、开盘价及市场统计。
 
 如要按任务寻找流程，请先查看 [指南](./guides.md) 或 [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit)。

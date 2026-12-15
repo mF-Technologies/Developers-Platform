@@ -73,11 +73,17 @@ describe('localized public documentation', () => {
     const items = (config.themeConfig as ThemeConfig).navbar!.items!;
     const docs = items.find(item => item.label === 'Docs');
     expect(docs?.to).toBe('/docs/intro');
-    expect(items.find(item => item.label === 'Start building')?.to).toBe('/docs/getting-started/first-trade');
+    expect(items.some(item => item.to === '/docs/examples')).toBe(false);
+    expect(sidebars.mainSidebar).toContain('examples');
+    expect(items.find(item => item.label === 'GitHub')).toMatchObject({
+      href: 'https://github.com/mF-Technologies', className: 'navbar-github',
+      title: 'GitHub', 'aria-label': 'GitHub',
+    });
+    expect(existsSync(resolve(repositoryRoot, 'static/img/mark-github.svg'))).toBe(true);
 
     const activeDocs = new RegExp(String(docs?.activeBaseRegex));
-    for (const path of ['/docs/intro', '/docs/guides', '/docs/getting-started/first-trade',
-      '/docs/getting-started/get-prices', '/docs/business-logic/contract-overview']) {
+    for (const path of ['/docs/intro', '/docs/examples', '/docs/guides', '/docs/getting-started/first-request', '/docs/getting-started/first-trade',
+      '/docs/getting-started/get-prices', '/docs/getting-started/credential-safe-logging', '/docs/business-logic/contract-overview']) {
       expect(activeDocs.test(path), path).toBe(true);
     }
     for (const path of ['/docs/mcp/overview', '/docs/getting-started/connect-your-ai',
@@ -105,6 +111,16 @@ describe('localized public documentation', () => {
       for (const locale of locales) {
         expect(translationKeys(locale, 'docusaurus-theme-classic/navbar.json'))
           .toContain(`item.label.${service.label}`);
+      }
+    }
+  });
+  test('public guides omit session, key creation and chart maintenance endpoints', () => {
+    const excluded = /\/api\/(?:session\b|tokens\/new\b|instrument\/[^/\s]+\/tick\b)/;
+    for (const root of [docsRoot, ...locales.map(locale =>
+      resolve(repositoryRoot, `i18n/${locale}/docusaurus-plugin-content-docs/current`))]) {
+      for (const file of sourceDocs.filter(file => !file.startsWith('api/'))) {
+        const path = resolve(root, file);
+        expect(readFileSync(path, 'utf8'), path).not.toMatch(excluded);
       }
     }
   });
@@ -171,6 +187,14 @@ describe('localized public documentation', () => {
       expect(traditionalKeys.length).toBeGreaterThan(0);
       expect(translationKeys('zh-Hans', file)).toEqual(traditionalKeys);
     }
+  });
+
+  test('the first request only reads contracts and keeps the API key out of code', () => {
+    const page = readFileSync(resolve(docsRoot, 'getting-started/first-request.md'), 'utf8');
+    expect(page).toContain('-AsSecureString');
+    expect(page).toContain('/api/tokens/auth');
+    expect(page).toContain('/api/contractSetting');
+    expect(page).not.toMatch(/addDeal|addOrder/);
   });
 
   test('homepage has copy for both Chinese locales', () => {

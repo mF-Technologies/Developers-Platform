@@ -55,10 +55,8 @@
     "message": "API 參考概覽",
     "description": "The label of footer link with label=API reference overview linking to /docs/api-reference"
   },
-  "link.item.label.Trader API Client Starter Kit": {
-    "message": "Trader API Client Starter Kit",
-    "description": "The label of footer link with label=Trader API Client Starter Kit linking to the public GitHub repository"
-  },
+  "link.item.label.First API request": {"message": "首次 API 請求"},
+  "link.item.label.Examples": {"message": "範例"},
   "link.item.label.FxServer Trader": {
     "message": "FxServer Trader",
     "description": "The label of footer link with label=FxServer Trader linking to /docs/fx-server/openapi-trader"

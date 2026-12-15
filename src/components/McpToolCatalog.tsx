@@ -44,7 +44,7 @@ const copy = {
 const groups = ['account', 'market', 'trading'] as const;
 const marketTools = new Set([
   'get_contract_settings', 'get_latest_quote', 'get_historical_bars', 'get_trading_hours',
-  'get_market_status', 'analyze_indicators', 'open_candle_chart',
+  'get_market_status', 'estimate_trade_risk', 'analyze_indicators', 'open_candle_chart',
   'get_contract_setting', 'get_chart_codes', 'get_chart_instruments',
   'get_chart_live_statistics', 'get_chart_open_price', 'get_latest_chart_bar',
 ]);
@@ -71,7 +71,9 @@ const tradeWorkflows: Record<string, string> = {
   set_position_protection: 'set-position-protection',
 };
 const tradingOrder = [...Object.keys(tradeWorkflows), 'get_execution_status', ...legacyTools];
-const tradingRank = new Map(tradingOrder.map((name, index) => [name, index]));
+const toolOrder = ['get_account_balance', 'get_open_positions', 'get_working_orders',
+  'get_latest_quote', 'get_historical_bars', ...tradingOrder];
+const toolRank = new Map(toolOrder.map((name, index) => [name, index]));
 
 function groupFor(tool: (typeof catalog.tools)[number]): (typeof groups)[number] {
   if (!tool.annotations.readOnlyHint || tool.name.startsWith('prepare_')
@@ -236,10 +238,8 @@ export default function McpToolCatalog(): React.JSX.Element {
       {matching.length === 0 && <p role="status">{labels.empty}</p>}
       {groups.map(group => {
         const tools = matching.filter(tool => groupFor(tool) === group);
-        if (group === 'trading') {
-          tools.sort((a, b) => (tradingRank.get(a.name) ?? Infinity)
-            - (tradingRank.get(b.name) ?? Infinity));
-        }
+        tools.sort((a, b) => (toolRank.get(a.name) ?? toolOrder.length)
+          - (toolRank.get(b.name) ?? toolOrder.length));
         return tools.length > 0 && (
           <section key={group}>
             <h2>{labels[group]}</h2>

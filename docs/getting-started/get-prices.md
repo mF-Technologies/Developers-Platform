@@ -32,13 +32,13 @@ user_config_dict = {
     "endpoint": "wss://<your-fxserver-address>/websocket",
     "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
     "trade_key": "<your-trade-key>",
-    "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+    "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
     "username": "<your-username>",
     "valid_generated_token": "<your-generated-token>"
 }
 ```
 
-Use the values from the API Key Management page.
+The WebProxy URL shown here is for Prod Demo. Copy all settings from API Key Management for the same account, including the full WebProxy URL path.
 Do not create your own endpoints or credentials.
 The `valid_generated_token` value is the API key from that page.
 It is not the short-lived `access_token` from WebProxy `POST /api/tokens/auth`.
@@ -87,7 +87,7 @@ async def main():
         "endpoint": "wss://<your-fxserver-address>/websocket",
         "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
         "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+        "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
         "username": "<your-username>",
         "valid_generated_token": "<your-generated-token>"
     }
@@ -168,7 +168,7 @@ async def main():
         "endpoint": "wss://<your-fxserver-address>/websocket",
         "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
         "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+        "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
         "username": "<your-username>",
         "valid_generated_token": "<your-generated-token>"
     }

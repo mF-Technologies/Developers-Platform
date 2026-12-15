@@ -32,13 +32,13 @@ user_config_dict = {
     "endpoint": "wss://<your-fxserver-address>/websocket",
     "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
     "trade_key": "<your-trade-key>",
-    "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+    "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
     "username": "<your-username>",
     "valid_generated_token": "<your-generated-token>"
 }
 ```
 
-請使用 API Key Management 頁面提供的值。
+上述 WebProxy 網址為 Prod Demo 範例。請從同一帳戶的 API Key Management 複製所有設定，保留 WebProxy 網址的完整路徑。
 不要自行組合端點或憑證。
 `valid_generated_token` 是由該頁面複製的 API key。
 它不是 WebProxy `POST /api/tokens/auth` 回傳的短效 `access_token`。
@@ -87,7 +87,7 @@ async def main():
         "endpoint": "wss://<your-fxserver-address>/websocket",
         "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
         "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+        "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
         "username": "<your-username>",
         "valid_generated_token": "<your-generated-token>"
     }
@@ -168,7 +168,7 @@ async def main():
         "endpoint": "wss://<your-fxserver-address>/websocket",
         "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
         "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+        "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
         "username": "<your-username>",
         "valid_generated_token": "<your-generated-token>"
     }

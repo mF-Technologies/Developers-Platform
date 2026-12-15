@@ -43,7 +43,6 @@ curl "$FXSERVER_URL/chartCode"
 | `GET /api/instrument/{instrument}/getLastBar/{periodType}` | 返回最新的缓存 OHLC K 线。 |
 | `GET /api/instrument/{instrument}/live-statistics` | 返回受支持统计周期的 open、high 及 low。 |
 | `GET /api/instrument/{instrument}/open-price` | 返回服务定义的交易产品开盘价。 |
-| `PUT /api/instrument/{instrument}/tick` | 更新 K 线的 OHLC 数据。操作需要交易商或 FTS Web bearer token。 |
 
 有关请求及响应 schema，请参阅 [Realtime Chart Server API](./openapi)。
 
@@ -74,7 +73,7 @@ K 线数据在 `symbol` 提供 chart code，并包含以毫秒为单位的 Unix 
 
 ## 周期类型对应
 
-图表请求使用 `periodType`，K 线修正请求使用 `scale`。两个字段使用相同数值对应：
+图表请求的 `periodType` 值如下。
 
 | 值 | 周期 | 值 | 周期 |
 | ---: | --- | ---: | --- |
@@ -90,24 +89,3 @@ K 线数据在 `symbol` 提供 chart code，并包含以毫秒为单位的 Unix 
 | `10` | 4 小时 | `20` | 12 小时 |
 
 读取图表时使用无效周期类型会返回 `400 Bad Request`。不同部署可以启用不同周期类型及数据保留上限，请使用目标环境支持的值。
-
-## 修正 K 线
-
-K 线修正需要交易商或 FTS Web JWT。`date` 格式为 `yyyy-MM-dd HH:mm`，请求路径使用 chart code。
-
-```bash
-curl --request PUT \
-  "https://chart.example.com/api/instrument/EURUSDUSD/tick" \
-  --header "Authorization: Bearer $CHART_CORRECTION_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "date": "2026-07-20 10:15",
-    "open": 1.1521,
-    "high": 1.1534,
-    "low": 1.1518,
-    "close": 1.1529,
-    "scale": 6
-  }'
-```
-
-> **警告：** K 线修正会更改市场数据。提交请求前，必须核对环境、chart code、时间戳、周期类型及 OHLC 数值。

@@ -150,34 +150,6 @@
   color: #ffcc33;
 }
 
-.quickLinks {
-  align-items: flex-start;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 20px;
-}
-
-.examplesAction {
-  align-items: center;
-  color: #ffcc33;
-  display: inline-flex;
-  font-family: var(--ifm-font-family-base);
-  font-size: var(--type-control);
-  font-weight: 600;
-  gap: 12px;
-  letter-spacing: 0;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  padding: 4px 0;
-  text-decoration: none;
-  text-transform: uppercase;
-}
-
-.examplesAction:hover {
-  color: #ffffff;
-}
-
 .heroVisual {
   align-items: center;
   border-left: 1px solid #53616b;

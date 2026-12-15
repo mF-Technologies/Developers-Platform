@@ -6,17 +6,21 @@ description: Use an API key from API Key Management to retrieve contract setting
 
 This guide starts with an API key and connection settings from the API Key Management page, exchanges the key for an access token, and submits a market deal to FxServer.
 
+:::warning
+Use a demo account. The trade step submits a market deal. On a live account it can open a real position. To test access only, [make a read-only request](./first-request.md).
+:::
+
 ## 1. Create and copy an API key
 
 Log in to the Trading Terminal and open the API Key Management page. Create an API key with `read` and `trade` permissions, then copy the generated key and the WebProxy and FxServer REST endpoints supplied for the account.
 
 The API key is shown only when it is generated. Store it securely and do not expose it in client-side code, logs, or version control.
 
-Set the copied values in a secure local environment:
+The URLs below are for Prod Demo. Use the full URLs from API Key Management for your demo account, including the paths.
 
 ```bash
-export WEB_PROXY_URL="https://your-webproxy-host"
-export FXSERVER_URL="https://your-fxserver-host"
+export WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
+export FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 export API_KEY="api-key-copied-from-api-key-management"
 ```
 
@@ -58,6 +62,8 @@ Send an amount that is at least `minimumAmount` and is a multiple of `incrementA
 
 ## 4. Submit a market deal
 
+Before submitting, open `GET /updateEventStream` on FxServer with your access token in a separate connection. Wait for the stream to open so you can capture immediate updates.
+
 Market mode uses FxServer's latest quote. Set `priceMode` to `1`, and omit `price` and `priceTag`. Replace `123456` with an integer that is unique for this logical request.
 
 ```bash
@@ -73,7 +79,7 @@ curl --request POST "$FXSERVER_URL/addDeal" \
   }'
 ```
 
-Use one `clientOrderId` per logical request. If the outcome is uncertain, retry with the same ID rather than generating a new one. A `409 Conflict` response means the server already accepted that ID for the account and trade date; reconcile the original request before taking further action.
+Use one `clientOrderId` per logical request. If the outcome is unclear, check the original request before retrying. Reuse the same ID only for the same request, account and trade date. Do not retry automatically if the trade date has changed or is unknown.
 
 ## 5. Handle the outcome
 
@@ -84,47 +90,12 @@ Use one `clientOrderId` per logical request. If the outcome is uncertain, retry 
 - `409 Conflict` means the server already accepted the `clientOrderId` for the account and trade date.
 - `429 Too Many Requests` means the request was rate limited.
 
-Connect to `GET /updateEventStream` for position, order, execution, and cancellation updates. Store references returned by successful trade requests and reconcile the stream with the resulting position and order state.
-
-## Optional: Create an API key programmatically
-
-The API Key Management page is the recommended onboarding path. Integrations that need to create a key through WebProxy can first create a login session:
-
-```bash
-export TRADER_USER="your-user-id"
-export TRADER_PASSWORD="your-password"
-
-curl --request POST "$WEB_PROXY_URL/api/session" \
-  --header 'Content-Type: application/json' \
-  --data "{
-    \"checks\": {
-      \"user\": {\"userId\": \"$TRADER_USER\"},
-      \"password\": {\"password\": \"$TRADER_PASSWORD\"}
-    }
-  }"
-```
-
-Store `sessionToken` from the response. If the response contains a `challenge`, complete the required OTP check with `PATCH /api/session/{sessionId}` before continuing. Then create the API key:
-
-```bash
-export SESSION_TOKEN="session-token-from-the-login-response"
-
-curl --request POST "$WEB_PROXY_URL/api/tokens/new" \
-  --header "Authorization: Bearer $SESSION_TOKEN" \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "name": "local-onboarding",
-    "permissions": ["read", "trade"],
-    "expirationDate": "2030-12-31"
-  }'
-```
-
-The response body contains the API key as plain text. Store it securely, assign it to `API_KEY`, and continue from [Exchange the API key](#2-exchange-the-api-key).
+Save the returned references. Compare position, order, execution and cancellation events with current positions and orders.
 
 ## Next steps
 
 - See [Get live prices](./get-prices.md) to install `fxserverclientpython` and fetch live prices for a contract.
 - See [REST API essentials](../fx-server/general-rest-api-information.md) for response handling, retries, and quoted pricing.
 - See the [FxServer Trader API](../fx-server/openapi-trader.mdx) for request and event schemas.
-- See the [WebProxy API](../web-proxy/openapi.mdx) for account data, contract settings, API keys, and token exchange.
+- See the [WebProxy API](../web-proxy/openapi.mdx) for account data, contract settings, and token exchange.
 - Open [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit) for runnable REST, market-data, and algo workflows.

@@ -122,7 +122,7 @@ const config: Config = {
           position: 'left',
           label: 'Docs',
           className: 'navbar__section-link',
-          activeBaseRegex: '/docs/(intro|guides|getting-started/(first-trade|get-prices|credential-safe-logging)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
+          activeBaseRegex: '/docs/(intro|examples|guides|getting-started/(first-request|first-trade|get-prices|credential-safe-logging)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
         },
         {
           type: 'dropdown',
@@ -147,12 +147,6 @@ const config: Config = {
           activeBaseRegex: '/docs/(mcp/[^/]+|getting-started/connect-your-ai)/?$',
         },
         {
-          href: 'https://github.com/mF-Technologies/trader-api-client-starter-kit',
-          label: 'Examples',
-          position: 'left',
-          target: '_blank',
-        },
-        {
           type: 'search',
           position: 'right',
         },
@@ -161,10 +155,13 @@ const config: Config = {
           position: 'right',
         },
         {
-          to: '/docs/getting-started/first-trade',
-          label: 'Start building',
+          href: 'https://github.com/mF-Technologies',
+          label: 'GitHub',
+          className: 'navbar-github',
+          title: 'GitHub',
+          'aria-label': 'GitHub',
           position: 'right',
-          className: 'navbar__start-link',
+          target: '_blank',
         },
       ],
     },
@@ -175,6 +172,7 @@ const config: Config = {
           title: 'Get started',
           items: [
             {label: 'Platform overview', to: '/docs/intro'},
+            {label: 'First API request', to: '/docs/getting-started/first-request'},
             {label: 'Make your first trade', to: '/docs/getting-started/first-trade'},
             {label: 'Get live prices', to: '/docs/getting-started/get-prices'},
           ],
@@ -202,7 +200,7 @@ const config: Config = {
             {label: 'Connect your AI tool', to: '/docs/getting-started/connect-your-ai'},
             {label: 'MCP Tools', to: '/docs/mcp/tools'},
             {label: 'Trade with AI', to: '/docs/mcp/trading'},
-            {label: 'Trader API Client Starter Kit', href: 'https://github.com/mF-Technologies/trader-api-client-starter-kit', target: '_blank'},
+            {label: 'Examples', to: '/docs/examples'},
           ],
         },
         {

@@ -25,38 +25,9 @@ description: 驗證請求、理解常見回應、計算有效 amount 並選擇�
 
 ## 身份驗證
 
-建議由 Trading Terminal 的 **API Key Management** 開始：建立 API key，再[交換成 access token](#交換-api-key)。已有 API key 就不需要建立 WebProxy 工作階段。
+建議由 Trading Terminal 的 **API Key Management** 開始：建立 API key，再[交換成 access token](#交換-api-key)。
 
-以下建立工作階段及 API key 的步驟，是透過程式管理 keys 的另一種方式。Bearer 身份驗證必須使用各端點指定的憑證：session token、API key 或 access token，三者不可互換。公開端點（包括 FxServer `GET /chartCode`）不需要 access token。
-
-### 建立工作階段
-
-將交易者憑證發送至 `POST /api/session`：
-
-```json
-{
-  "checks": {
-    "user": {"userId": "your-user-id"},
-    "password": {"password": "your-password"}
-  }
-}
-```
-
-儲存回應中的 `sessionToken`。如果回應包含 `challenge`，建立 API key 前先使用 `PATCH /api/session/{sessionId}` 完成必要的 OTP 驗證。
-
-### 建立 API key
-
-呼叫 `POST /api/tokens/new`，並提供 `Authorization: Bearer <sessionToken>`。只請求整合所需的權限：
-
-```json
-{
-  "name": "integration-name",
-  "permissions": ["read", "trade"],
-  "expirationDate": "2030-12-31"
-}
-```
-
-回應內容會以純文字回傳 API key。請將它儲存在伺服器端秘密管理工具。
+請按各端點要求提供 Bearer 憑證。FxServer `GET /chartCode` 等公開端點無須 access token。
 
 ### 交換 API key
 
@@ -91,7 +62,7 @@ incrementAmount = minLotIncrementUnit × contractSize
 
 ## 安全使用 clientOrderId
 
-`clientOrderId` 是由用戶端產生的選填整數，用於偵測重複請求。每個邏輯交易請求產生一個值。如果回應遺失或逾時，使用同一 ID 重試同一請求。
+`clientOrderId` 是由用戶端產生的選填整數，用於偵測重複請求。每個邏輯交易請求產生一個值。結果未明時，先核對原始請求。只可在同一帳戶及同一交易日沿用原有 ID 重試同一請求。若交易日已轉換或無法確認，請勿自動重試。
 
 FxServer 接受一個 ID 後，同一帳戶及交易日期下再次使用該 ID 會回傳 `409 Conflict`。此機制可防止重複請求，但不能證明原請求已完成。進一步操作前，先對帳帳戶、持倉、掛單及事件狀態。
 

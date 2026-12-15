@@ -44,8 +44,6 @@
   --surface-panel: #f6f8fa;
   --surface-selected: #edf0f3;
   --nav-divider: var(--ifm-color-emphasis-200);
-  --nav-action-background: #222b35;
-  --nav-action-color: #ffffff;
   --ifm-navbar-background-color: var(--ifm-background-color);
   --ifm-footer-background-color: var(--surface-panel);
   --ifm-footer-color: var(--ifm-font-color-base);
@@ -76,8 +74,6 @@
   --ifm-color-emphasis-300: #43535f;
   --ifm-font-color-base: #e7edf0;
   --ifm-link-color: #ffcc33;
-  --nav-action-background: #e7edf0;
-  --nav-action-color: #1d2a33;
   --ifm-heading-color: #ffffff;
   --docusaurus-highlighted-code-line-bg: rgba(255, 204, 51, 0.12);
 }
@@ -177,6 +173,30 @@ html[lang='zh-Hans'] .theme-doc-markdown h2 {
   white-space: nowrap;
 }
 
+@media (min-width: 997px) {
+  .navbar__inner .navbar-github {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    font-size: 0;
+  }
+
+  .navbar-github::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    background: currentColor;
+    mask: url('../../static/img/mark-github.svg') center / contain no-repeat;
+  }
+
+  .navbar-github svg {
+    display: none;
+  }
+}
+
 .navbar__section-link.navbar__link:is(.navbar__link--active, :has(+ .dropdown__menu .dropdown__link--active)) {
   box-shadow: inset 0 -2px var(--ifm-heading-color);
   color: var(--ifm-heading-color);
@@ -216,26 +236,6 @@ html[lang='zh-Hans'] .theme-doc-markdown h2 {
 
 .navbar .navbar__search-input::placeholder {
   color: var(--ifm-color-emphasis-700);
-}
-
-.navbar__start-link {
-  background: var(--nav-action-background);
-  border-radius: 999px;
-  color: var(--nav-action-color);
-  font-weight: 600;
-  line-height: 1.25;
-  padding: 0.5rem 0.875rem;
-}
-
-.navbar__start-link:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--nav-action-background) 86%, var(--nav-action-color));
-  color: var(--nav-action-color);
-}
-
-.navbar-sidebar .menu__link.navbar__start-link {
-  background: var(--nav-action-background);
-  border-radius: 6px;
-  color: var(--nav-action-color);
 }
 
 @media (997px <= width < 1280px) {

@@ -19,12 +19,8 @@ type HomeCopy = {
   title: string;
   description: string;
   hero: {
-    firstLine: string;
-    secondLine: string;
     body: string;
     primaryAction: string;
-    secondaryAction: string;
-    examplesAction: string;
     mcpAction: string;
     request: string;
     requestLabel: string;
@@ -72,12 +68,8 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     description:
       'Developer onboarding and API reference for the Trader OpenAPI platform by mF Technologies.',
     hero: {
-      firstLine: 'From access',
-      secondLine: 'to execution.',
-      body: 'The complete onboarding path for developers building secure, observable trading experiences on FxServer, WebProxy, and Realtime Chart Server.',
-      primaryAction: 'Build with APIs',
-      secondaryAction: 'Explore the API',
-      examplesAction: 'Open Trader API Client Starter Kit',
+      body: 'Get live prices, check your account and manage orders through the Trader API or your AI assistant.',
+      primaryAction: 'Get started with API',
       mcpAction: 'Connect your AI tool',
       request: 'REQUEST',
       requestLabel: 'Example Trader API request',
@@ -109,7 +101,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
       openReference: 'Open reference',
       readGuide: 'Read the Chart Server guide',
       webProxyTag: 'IDENTITY + CONTEXT',
-      webProxyBody: 'Sessions, API keys, accounts, contract settings, statements, and history.',
+      webProxyBody: 'Token exchange, accounts, contract settings, statements, and history.',
       fxServerTag: 'EXECUTION + STATE',
       fxServerBody: 'Orders, deals, liquidation, balances, positions, and server-sent updates.',
       chartServerTag: 'MARKET DATA + BARS',
@@ -132,9 +124,9 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     title: 'mF Technologies 開發者平台',
     description: 'mF Technologies Trader OpenAPI 平台的開發者入門指南及 API 參考文件。',
     hero: {
-      firstLine: '由接入，', secondLine: '到執行。',
-      body: '從身份驗證到交易執行，一次掌握 FxServer、WebProxy 及 Realtime Chart Server 的完整整合流程。',
-      primaryAction: '使用 API 開發', secondaryAction: '查看 API', examplesAction: '開啟 Trader API Client Starter Kit', request: '請求',
+      body: '透過 Trader API 或 AI 助手取得即時報價、查詢帳戶及管理訂單。',
+      primaryAction: '開始使用 API',
+      request: '請求',
       mcpAction: '連接 AI 工具',
       requestLabel: 'Trader API 請求範例',
       environment: '測試環境', accepted: '交易已接受', orbit: '驗證 / 設定 / 交易 / 串流',
@@ -154,7 +146,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     surfaces: {
       eyebrow: 'API 服務', title: '三項服務，連成一個平台。',
       openReference: '開啟參考文件', readGuide: '閱讀圖表伺服器指南', webProxyTag: '身份 + 資料',
-      webProxyBody: 'Session、API keys、帳戶、合約設定、結單及歷史記錄。',
+      webProxyBody: 'Token 交換、帳戶、合約設定、結單及歷史記錄。',
       fxServerTag: '執行 + 狀態', fxServerBody: '掛單、交易、平倉、餘額、持倉及 SSE 更新。',
       chartServerTag: '市場數據 + K 線', chartServerBody: '產品對應、OHLC 歷史、最新 K 線、開市價及即時市場統計。',
     },
@@ -169,9 +161,9 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     title: 'mF Technologies 开发者平台',
     description: 'mF Technologies Trader OpenAPI 平台的开发者入门指南及 API 参考文档。',
     hero: {
-      firstLine: '由接入，', secondLine: '到执行。',
-      body: '从身份验证到交易执行，一次掌握 FxServer、WebProxy 及 Realtime Chart Server 的完整集成流程。',
-      primaryAction: '使用 API 开发', secondaryAction: '查看 API', examplesAction: '打开 Trader API Client Starter Kit', request: '请求',
+      body: '通过 Trader API 或 AI 助手获取实时报价、查询账户及管理订单。',
+      primaryAction: '开始使用 API',
+      request: '请求',
       mcpAction: '连接 AI 工具',
       requestLabel: 'Trader API 请求示例',
       environment: '测试环境', accepted: '交易已接受', orbit: '验证 / 设置 / 交易 / 数据流',
@@ -191,7 +183,7 @@ const homeCopy: Record<SupportedLocale, HomeCopy> = {
     surfaces: {
       eyebrow: 'API 服务', title: '三项服务，连接成一个平台。',
       openReference: '打开参考文档', readGuide: '阅读图表服务器指南', webProxyTag: '身份 + 数据',
-      webProxyBody: '会话、API keys、账户、合约设置、报表及历史记录。',
+      webProxyBody: 'Token 交换、账户、合约设置、报表及历史记录。',
       fxServerTag: '执行 + 状态', fxServerBody: '挂单、交易、平仓、余额、持仓及 SSE 更新。',
       chartServerTag: '市场数据 + K 线', chartServerBody: '产品映射、OHLC 历史、最新 K 线、开盘价及实时市场统计。',
     },
@@ -236,24 +228,11 @@ function HomepageHeader({copy}: {copy: HomeCopy}): ReactNode {
       <div className={styles.heroGrid}>
         <div className={styles.heroCopy}>
           <div className={styles.eyebrow}><span>MF-TECHNOLOGIES</span><span>V1.0</span></div>
-          <h1>{copy.hero.firstLine}<br /><em>{copy.hero.secondLine}</em></h1>
+          <h1>mFT Trader <em>API</em></h1>
           <p>{copy.hero.body}</p>
           <div className={styles.heroActions}>
-            <Link className={styles.primaryAction} to="/docs/getting-started/connect-your-ai">{copy.hero.mcpAction} <Arrow /></Link>
-            <Link className={styles.secondaryAction} to="/docs/getting-started/first-trade">{copy.hero.primaryAction}</Link>
-          </div>
-          <div className={styles.quickLinks}>
-            <Link className={styles.examplesAction} to="/docs/api-reference">
-              {copy.hero.secondaryAction} <Arrow />
-            </Link>
-            <a
-              className={styles.examplesAction}
-              href="https://github.com/mF-Technologies/trader-api-client-starter-kit"
-              target="_blank"
-              rel="noreferrer"
-            >
-              {copy.hero.examplesAction} <Arrow />
-            </a>
+            <Link className={styles.primaryAction} to="/docs/getting-started/first-request">{copy.hero.primaryAction} <Arrow /></Link>
+            <Link className={styles.secondaryAction} to="/docs/getting-started/connect-your-ai">{copy.hero.mcpAction}</Link>
           </div>
         </div>
         <div className={styles.heroVisual}>

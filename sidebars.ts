@@ -15,8 +15,9 @@ const sidebars = {
       label: 'Get started',
       collapsed: false,
       items: [
-        'getting-started/first-trade',
+        'getting-started/first-request',
         'getting-started/get-prices',
+        'getting-started/first-trade',
       ],
     },
     {
@@ -66,17 +67,7 @@ const sidebars = {
         'business-logic/price-concept',
       ],
     },
-    {
-      type: 'category',
-      label: 'Examples',
-      items: [
-        {
-          type: 'link',
-          label: 'Trader API Client Starter Kit',
-          href: 'https://github.com/mF-Technologies/trader-api-client-starter-kit',
-        },
-      ],
-    },
+    'examples',
   ],
 } satisfies SidebarsConfig;
 
