@@ -440,6 +440,8 @@
   "api.reference.requestExample": {"message": "请求示例"},
   "api.reference.response": {"message": "响应"},
   "api.reference.responseExample": {"message": "响应示例"},
+  "api.reference.relatedApis": {"message": "相关 API"},
+  "api.reference.relatedGuides": {"message": "相关指南"},
   "api.reference.responseStatus": {"message": "响应状态"},
   "api.reference.responseSchemas": {"message": "响应结构"},
   "api.reference.onThisPage": {"message": "本页内容"},

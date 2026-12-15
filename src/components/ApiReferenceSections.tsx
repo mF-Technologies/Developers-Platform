@@ -17,6 +17,8 @@ export function referenceSections() {
     responses: translate({id: 'api.reference.response', message: 'Response'}),
     'response-example': translate({id: 'api.reference.responseExample', message: 'Response example'}),
     'response-status': translate({id: 'api.reference.responseStatus', message: 'Response status'}),
+    'related-apis': translate({id: 'api.reference.relatedApis', message: 'Related APIs'}),
+    'related-guides': translate({id: 'api.reference.relatedGuides', message: 'Related guides'}),
   };
 }
 

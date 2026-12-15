@@ -440,6 +440,8 @@
   "api.reference.requestExample": {"message": "請求範例"},
   "api.reference.response": {"message": "回應"},
   "api.reference.responseExample": {"message": "回應範例"},
+  "api.reference.relatedApis": {"message": "相關 API"},
+  "api.reference.relatedGuides": {"message": "相關指南"},
   "api.reference.responseStatus": {"message": "回應狀態"},
   "api.reference.responseSchemas": {"message": "回應結構"},
   "api.reference.onThisPage": {"message": "本頁內容"},

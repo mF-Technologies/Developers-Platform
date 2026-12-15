@@ -32,6 +32,14 @@ function contentFiles(root: string, base = root): string[] {
   return files.sort();
 }
 
+// Only the editorial summary, related headings and guide labels are localized.
+// Preserve the original API prose, examples, metadata and link destinations.
+function canonicalApiPage(page: string) {
+  return page.replace(/(<\/MethodEndpoint>\n\n)[^\n]+/, '$1')
+    .replace(/^## .+ (\{\/\*#related-(?:apis|guides)\*\/\})$/gm, '$1')
+    .replace(/^- \[[^\]]+\](?=\(\.\.\/\.\.\/.*\.md\)$)/gm, '- []');
+}
+
 function fencedCodeBlocks(contents: string): string[] {
   const normalized = contents.replaceAll('\r\n', '\n');
   return [...normalized.matchAll(/```[^\n]*\n[\s\S]*?```/g)].map(
@@ -151,8 +159,8 @@ describe('localized public documentation', () => {
       for (const file of sourceDocs) {
         const source = readFileSync(resolve(docsRoot, file), 'utf8');
         const localized = readFileSync(resolve(localeRoot, file), 'utf8');
-        // Generated API prose is the canonical English specification in every locale.
-        if (file.startsWith('api/')) expect(localized).toBe(source);
+        if (file.endsWith('.api.mdx')) expect(canonicalApiPage(localized)).toBe(canonicalApiPage(source));
+        else if (file.startsWith('api/')) expect(localized).toBe(source);
         else expect(localized).not.toBe(source);
         expect(fencedCodeBlocks(localized)).toEqual(fencedCodeBlocks(source));
       }

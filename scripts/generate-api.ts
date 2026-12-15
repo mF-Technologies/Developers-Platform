@@ -8,10 +8,11 @@ import {bundle, loadConfig} from '@redocly/openapi-core';
 import {apiServices} from '../api-services';
 import {LocalApiResolver} from './local-api-resolver';
 import {legacyAliases, type ApiOperation} from './api-navigation';
+import {addGuidance} from './api-guidance';
 import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCodes/referenceResponse';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const locales = ['zh-Hant', 'zh-Hans'];
+const locales = ['zh-Hant', 'zh-Hans'] as const;
 // Local search ranks page keywords ahead of matches in the guide text.
 const orderKeywords: Record<string, string[]> = {
   'add-a-new-order': ['submit order', 'place order', 'pending order', '掛單', '挂单', '下單', '下单'],
@@ -54,6 +55,7 @@ const result = spawnSync(process.execPath, ['node_modules/@docusaurus/core/bin/d
 if (result.status !== 0) throw new Error('OpenAPI page generation failed.');
 
 const navigation: Record<string, unknown> = {};
+const published = new Map<string, ApiOperation>();
 const responseExamples: Record<string, ReferenceResponse[]> = {};
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
 const fxserverOrderOperations = new Set(['post /addOrder', 'post /editOrder', 'post /cancelOrder']);
@@ -110,11 +112,20 @@ for (const service of apiServices) {
   if (Object.keys(securitySchemes).length) aliases['section/Authentication'] = '#authentication';
   navigation[service.specId] = {...service, version: String(spec.info.version), securitySchemes,
     operations, groups, aliases};
-  for (const locale of locales) {
-    const destination = resolve(root, `i18n/${locale}/docusaurus-plugin-content-docs/current/api/${service.id}`);
-    mkdirSync(destination, {recursive: true});
-    for (const file of readdirSync(directory).filter(file => file.endsWith('.mdx'))) {
-      writeFileSync(resolve(destination, file), readFileSync(resolve(directory, file)));
+  for (const op of operations) published.set(`${service.id}/${op.id}`, op);
+}
+
+// Cross-service links need the complete public operation list.
+for (const service of apiServices) {
+  const directory = resolve(root, 'docs/api', service.id);
+  for (const file of readdirSync(directory).filter(file => file.endsWith('.mdx'))) {
+    const contents = readFileSync(resolve(directory, file), 'utf8');
+    const id = `${service.id}/${file.replace(/\.api\.mdx$/, '')}`;
+    for (const locale of ['en', ...locales] as const) {
+      const destination = locale === 'en' ? directory
+        : resolve(root, `i18n/${locale}/docusaurus-plugin-content-docs/current/api/${service.id}`);
+      mkdirSync(destination, {recursive: true});
+      writeFileSync(resolve(destination, file), addGuidance(contents, id, locale, published));
     }
   }
 }

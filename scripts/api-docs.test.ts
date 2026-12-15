@@ -8,6 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 import {parse} from 'yaml';
 import {apiServices} from '../api-services';
+import {addGuidance} from './api-guidance';
 import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation} from './api-navigation';
 import navigation from '../src/generated/api-navigation.json';
 import {groupSecuritySchemes} from '../src/theme/ApiDocMdx/authentication';
@@ -36,6 +37,39 @@ function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
 }
 
 describe('native API generation and bookmark compatibility', () => {
+  test('related links only include operations in the published navigation', () => {
+    const id = 'fxserver/add-a-new-order';
+    const page = addGuidance('</MethodEndpoint>', id, 'en', new Map());
+    expect(page).not.toContain('#related-apis');
+    expect(page).not.toContain('.api.mdx');
+    expect(page).toContain('#related-guides');
+  });
+
+  test('all public operations have localized guidance and working cross-service navigation', () => {
+    const published = new Set(Object.values(navigation).flatMap(service =>
+      service.operations.map(op => `${service.id}/${op.id}`)));
+    for (const locale of ['en', 'zh-Hant', 'zh-Hans']) {
+      const directory = locale === 'en' ? 'docs' : `i18n/${locale}/docusaurus-plugin-content-docs/current`;
+      for (const id of published) {
+        const page = readFileSync(resolve(root, directory, 'api', id + '.api.mdx'), 'utf8');
+        expect(page).toMatch(/<\/MethodEndpoint>\s+[^<\s]/);
+        if (locale !== 'en') expect(page).toMatch(/<\/MethodEndpoint>\n\n[^\n]*\p{Script=Han}/u);
+        expect(page).toContain('#related-guides');
+        expect(page).toContain('#related-apis');
+        const links = [...page.matchAll(/\]\(\.\.\/([\w/-]+)\.api\.mdx\)/g)].map(match => match[1]);
+        expect(links.length).toBeGreaterThan(0);
+        for (const link of links) {
+          expect(published.has(link)).toBe(true);
+          expect(link).not.toBe(id);
+        }
+        if (id === 'fxserver/add-a-new-order') {
+          expect(links).toContain('webproxy/trader-get-order-today');
+          expect(links).toContain('fxserver/add-a-deal');
+        }
+      }
+    }
+  });
+
   test('bundles nested YAML references within the public spec directory', async () => {
     const directory = mkdtempSync(resolve(tmpdir(), 'api refs-'));
     try {
