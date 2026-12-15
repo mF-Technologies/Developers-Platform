@@ -37,8 +37,9 @@ are ignored; edit the source spec instead. Endpoint descriptions stay in canonic
 English; navigation and API controls use the selected site language. Published
 `/api/*` URLs and `/reference/*` bookmarks redirect to the matching docs, and the
 service overviews still resolve Redoc operation and tag hashes.
-The documentation does not submit API requests. A sample without a specified server
-uses the reserved `api.example.com` placeholder.
+Generated examples and downloads use the Prod Demo URLs set in `scripts/generate-api.ts`.
+Keep referenced YAML files under `openapi/` and include them when syncing a split spec.
+The documentation does not submit API requests.
 Only code samples are mounted; the upstream executable request form is disabled.
 Authentication definitions live on each service overview. Generated introduction
 URLs and legacy Authentication bookmarks redirect there, retaining the shared sidebar.

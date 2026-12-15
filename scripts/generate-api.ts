@@ -6,33 +6,33 @@ import {spawnSync} from 'node:child_process';
 import {parse, stringify} from 'yaml';
 import {bundle, loadConfig} from '@redocly/openapi-core';
 import {apiServices} from '../api-services';
+import {LocalApiResolver} from './local-api-resolver';
 import {legacyAliases, type ApiOperation} from './api-navigation';
 import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCodes/referenceResponse';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const locales = ['zh-Hant', 'zh-Hans'];
 const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
-const publicServerUrls: Partial<Record<(typeof apiServices)[number]['id'], string>> = {
-  fxserver: 'https://fxserver.example.com',
-  webproxy: 'https://webproxy.example.com',
+const prodDemo = 'https://algomfv22.mfplatform.net';
+const publicServerUrls: Record<(typeof apiServices)[number]['id'], string> = {
+  fxserver: `${prodDemo}/fapi`,
+  webproxy: `${prodDemo}/wp`,
+  chart: `${prodDemo}/capi`,
 };
 // Bundle the specs once for the downloads and generated reference pages.
 const publicSpecs = await Promise.all(apiServices.map(async service => {
-  const result = await bundle({ref: resolve(root, service.spec), config});
+  const externalRefResolver = new LocalApiResolver(resolve(root, 'openapi'));
+  const result = await bundle({ref: resolve(root, service.spec), config, externalRefResolver});
   const errors = result.problems.filter(problem => problem.severity === 'error');
   if (errors.length) throw new Error(`${service.id}: public specification failed: ${errors.map(error => error.message).join('; ')}`);
   const spec = result.bundle.parsed;
   if (typeof spec !== 'object' || spec === null || !('openapi' in spec)) {
     throw new Error(`${service.id}: expected an OpenAPI document from the public bundle.`);
   }
-  const publicServerUrl = publicServerUrls[service.id];
-  const publicSpec = publicServerUrl ? {
+  const publicSpec = {
     ...spec,
-    servers: [{
-      url: publicServerUrl,
-      description: 'Replace this placeholder with the REST URL issued for your account, including its base path.',
-    }],
-  } : spec;
+    servers: [{url: publicServerUrls[service.id], description: 'Prod Demo'}],
+  };
   return {path: resolve(root, 'static', service.spec), contents: stringify(publicSpec, {lineWidth: 0})};
 }));
 rmSync(resolve(root, 'static/openapi'), {recursive: true, force: true});

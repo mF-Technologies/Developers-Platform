@@ -1,5 +1,8 @@
 import {describe, expect, test} from 'bun:test';
-import {existsSync, readFileSync, readdirSync} from 'node:fs';
+import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {bundle, loadConfig} from '@redocly/openapi-core';
+import {LocalApiResolver} from './local-api-resolver';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
@@ -20,9 +23,9 @@ const methods = ['get', 'post', 'put', 'patch', 'delete', 'options', 'head', 'tr
 const visibility = parse(readFileSync(resolve(root, 'redocly.yaml'), 'utf8'));
 const allowedTags = new Set<string>(visibility.decorators['tag-whitelist/only'].tags);
 const expectedPublicServers = {
-  fxserver: ['https://fxserver.example.com'],
-  webproxy: ['https://webproxy.example.com'],
-  chart: undefined,
+  fxserver: ['https://algomfv22.mfplatform.net/fapi'],
+  webproxy: ['https://algomfv22.mfplatform.net/wp'],
+  chart: ['https://algomfv22.mfplatform.net/capi'],
 };
 
 function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
@@ -33,6 +36,40 @@ function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
 }
 
 describe('native API generation and bookmark compatibility', () => {
+  test('bundles nested YAML references within the public spec directory', async () => {
+    const directory = mkdtempSync(resolve(tmpdir(), 'api refs-'));
+    try {
+      const ref = resolve(directory, 'api.yaml');
+      writeFileSync(ref, `openapi: 3.0.0
+info: {title: Example, version: "1"}
+paths:
+  /account:
+    get:
+      tags: [Account]
+      responses:
+        '200':
+          description: Account
+          content:
+            application/json:
+              schema: {$ref: './User.yaml'}
+`);
+      writeFileSync(resolve(directory, 'User.yaml'), "type: object\nproperties:\n  id: {$ref: './fields.yml#/Id'}");
+      writeFileSync(resolve(directory, 'fields.yml'), 'Id: {type: integer}');
+      const externalRefResolver = new LocalApiResolver(directory);
+      const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
+      const result = await bundle({ref, config, externalRefResolver});
+      expect(result.problems.filter(problem => problem.severity === 'error')).toEqual([]);
+      const output = JSON.stringify(result.bundle.parsed);
+      expect(output).toContain('"type":"integer"');
+      expect(output).not.toContain('.yaml');
+      expect(output).not.toContain('.yml');
+      await expect(externalRefResolver.loadExternalRef('https://example.invalid/user.yml')).rejects.toThrow('local');
+      await expect(externalRefResolver.loadExternalRef(resolve(root, 'redocly.yaml'))).rejects.toThrow('inside openapi/');
+    } finally {
+      rmSync(directory, {recursive: true, force: true});
+    }
+  });
+
   for (const service of apiServices) {
     test(`${service.id} download uses public server settings and omits Jackson annotations`, () => {
       const download = readFileSync(resolve(root, 'static', service.spec), 'utf8');

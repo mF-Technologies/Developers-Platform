@@ -122,7 +122,7 @@ const config: Config = {
           position: 'left',
           label: 'Docs',
           className: 'navbar__section-link',
-          activeBaseRegex: '/docs/(intro|guides|getting-started/(first-trade|get-prices)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
+          activeBaseRegex: '/docs/(intro|guides|getting-started/(first-trade|get-prices|credential-safe-logging)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
         },
         {
           type: 'dropdown',

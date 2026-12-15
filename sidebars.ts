@@ -26,6 +26,7 @@ const sidebars = {
       link: {type: 'doc', id: 'guides'},
       items: [
         'realtime-chart-server/overview',
+        'getting-started/credential-safe-logging',
         'fx-server/general-rest-api-information',
         'fx-server/price-steaming',
       ],
