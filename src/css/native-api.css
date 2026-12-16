@@ -260,18 +260,9 @@ main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
   margin: 0.75rem 0;
 }
 
-.theme-api-markdown :is(.api-parameters-table, .api-response-status) > table {
-  font-size: var(--type-code);
-}
-
 .doc-table-scroll.api-parameters-table > table {
   min-width: 29rem;
   table-layout: fixed;
-}
-
-.theme-api-markdown :is(.api-parameters-table, .api-response-status) thead th {
-  background: var(--ifm-color-emphasis-100);
-  text-align: start;
 }
 
 .theme-api-markdown :is(h3#parameters, h3#request-example, .api-parameter-heading),
@@ -406,10 +397,9 @@ main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
   text-align: start;
 }
 
-.theme-api-markdown :is(.api-parameters-table, .api-response-status) tbody th > code {
-  background: transparent;
-  border: 0;
-  padding: 0;
+.api-response-status tr > th:first-child,
+.api-response-status tbody th > code {
+  white-space: nowrap;
 }
 
 .api-parameters-table td p {
