@@ -7,6 +7,10 @@ const navigationFile = resolve(__dirname, 'src/generated/api-navigation.json');
 const apiNavigation = existsSync(navigationFile)
   ? JSON.parse(readFileSync(navigationFile, 'utf8')) : {};
 
+const locale = process.env.DOCUSAURUS_CURRENT_LOCALE ?? 'en';
+const categoriesFile = resolve(__dirname, 'src/generated/api-categories.json');
+const categoryLabels = existsSync(categoriesFile) ? JSON.parse(readFileSync(categoriesFile, 'utf8')) : {};
+
 const sidebars = {
   mainSidebar: [
     'intro',
@@ -54,7 +58,9 @@ const sidebars = {
           label: service.label,
           collapsed: true,
           link: {type: 'doc' as const, id: service.overview},
-          items: apiNavigation[service.specId]?.groups ?? [],
+          items: (apiNavigation[service.specId]?.groups ?? []).map((group: {label: string}) => ({
+            ...group, label: categoryLabels[group.label]?.[locale] ?? group.label,
+          })),
         })),
       ],
     },

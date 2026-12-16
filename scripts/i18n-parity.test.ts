@@ -9,7 +9,7 @@ import {parse} from 'yaml';
 import sidebars from '../sidebars';
 import config from '../docusaurus.config';
 import {apiServices} from '../api-services';
-import {apiGuidance} from './api-guidance';
+import categories from '../src/generated/api-categories.json';
 import navigation from '../src/generated/api-navigation.json';
 import catalog from '../src/mcp-catalog.json';
 import {toolDescriptions, toolLocales} from '../src/components/mcpToolDescriptions';
@@ -33,17 +33,8 @@ function contentFiles(root: string, base = root): string[] {
   return files.sort();
 }
 
-// Only the editorial summary, related headings and guide labels are localized.
-// Preserve the original API prose, examples, metadata and link destinations.
-function apiSummary(file: string, locale: 'en' | typeof locales[number]) {
-  const id = file.slice('api/'.length, -'.api.mdx'.length);
-  return apiGuidance(id, locale, new Map()).summary;
-}
-
-function canonicalApiPage(page: string, summary: string) {
-  return page.replace(summary, '')
-    .replace(/^## .+ (\{\/\*#related-(?:apis|guides)\*\/\})$/gm, '$1')
-    .replace(/^- \[[^\]]+\](?=\(\.\.\/\.\.\/.*\.md\)$)/gm, '- []');
+function relatedTargets(page: string) {
+  return [...page.matchAll(/^- \[[^\]]+\]\((\.\.\/[^)]+)\)$/gm)].map(m => m[1]);
 }
 
 function fencedCodeBlocks(contents: string): string[] {
@@ -165,9 +156,8 @@ describe('localized public documentation', () => {
       const docs = resolve(root, 'docusaurus-plugin-content-docs/current');
       for (const file of sourceDocs) {
         const content = readFileSync(resolve(docs, file), 'utf8');
-        const prose = file.endsWith('.api.mdx')
-          ? apiSummary(file, locale)
-          : content.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
+        if (file.startsWith('api/')) continue;
+        const prose = content.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
         expect(prose, file).not.toMatch(inconsistent);
       }
     });
@@ -183,11 +173,9 @@ describe('localized public documentation', () => {
       for (const file of sourceDocs) {
         const source = readFileSync(resolve(docsRoot, file), 'utf8');
         const localized = readFileSync(resolve(localeRoot, file), 'utf8');
-        if (file.endsWith('.api.mdx')) {
-          expect(canonicalApiPage(localized, apiSummary(file, locale)))
-            .toBe(canonicalApiPage(source, apiSummary(file, 'en')));
-        } else if (file.startsWith('api/')) expect(localized).toBe(source);
-        else expect(localized).not.toBe(source);
+        if (file.startsWith('api/')) {
+          expect(relatedTargets(localized)).toEqual(relatedTargets(source));
+        } else expect(localized).not.toBe(source);
         expect(fencedCodeBlocks(localized)).toEqual(fencedCodeBlocks(source));
       }
     });
@@ -200,7 +188,7 @@ describe('localized public documentation', () => {
       }
     });
 
-    test(`${locale} API wrappers explain the canonical language`, () => {
+    test(`${locale} API wrappers describe localized specifications`, () => {
       const localeRoot = resolve(
         repositoryRoot,
         `i18n/${locale}/docusaurus-plugin-content-docs/current`,
@@ -210,7 +198,7 @@ describe('localized public documentation', () => {
         const contents = readFileSync(resolve(localeRoot, wrapper), 'utf8');
         expect(contents).toContain('ApiDocMdx');
         expect(contents).toContain('OpenAPI');
-        expect(contents).toContain(locale === 'zh-Hant' ? '英文維護' : '英文维护');
+        expect(contents).not.toMatch(/英文維護|英文维护/);
       }
     });
   }
@@ -433,12 +421,9 @@ describe('localized public documentation', () => {
       expect(labels['theme.SearchBar.label'].message).toBeTruthy();
       expect(labels['apiReference.overview'].message).toBeTruthy();
       expect(labels['apiReference.services'].message).toBeTruthy();
-      const sidebarLabels = JSON.parse(readFileSync(resolve(
-        repositoryRoot, `i18n/${locale}/docusaurus-plugin-content-docs/current.json`,
-      ), 'utf8'));
       for (const service of Object.values(navigation)) {
-        for (const {key} of service.groups) {
-          expect(sidebarLabels[`sidebar.mainSidebar.category.${key}`]?.message, `${locale}: ${key}`).toBeTruthy();
+        for (const {label} of service.groups) {
+          expect(categories[label as keyof typeof categories]?.[locale], label).toBeTruthy();
         }
       }
     }

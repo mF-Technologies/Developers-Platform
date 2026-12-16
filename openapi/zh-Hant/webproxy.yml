@@ -1,0 +1,1794 @@
+openapi: 3.1.0
+info:
+  description: 先用 API 金鑰換取存取權杖，再透過 WebProxy 查詢合約設定、帳戶資訊、訂單、持倉和交易紀錄。
+  version: 1.0.0
+  title: Web Proxy
+servers:
+  - url: https://algomfv22.mfplatform.net/wp
+    description: 生產示範環境
+paths:
+  /api/accountInformation:
+    get:
+      summary: 查詢帳戶資訊
+      operationId: getAccountInformation
+      security:
+        - trader: []
+      tags:
+        - 帳戶
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  name:
+                    type: string
+                    description: 使用者名
+                  address:
+                    type: string
+                    description: 使用者地址
+                  AE:
+                    type: string
+                    description: 使用者的客戶經理（AE）姓名
+                  displayCurr:
+                    type: string
+                    description: 帳戶顯示貨幣
+                  convOp:
+                    type: string
+                    description: "`D` 表示除以匯率，其他值表示乘以匯率。"
+                  convRate:
+                    type: number
+                    description: 換算匯率
+                  settleCurr:
+                    type: string
+                    description: 帳戶結算貨幣
+                required:
+                  - name
+                  - address
+                  - AE
+                  - displayCurr
+                  - convOp
+                  - convRate
+                  - settleCurr
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/contractSetting:
+    get:
+      summary: 查詢合約設定
+      operationId: getContractSetting
+      security:
+        - trader: []
+      tags:
+        - 設定
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/contractSummary"
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/executedOrder:
+    get:
+      summary: 查詢已成交訂單
+      operationId: getExecutedOrder
+      security:
+        - trader: []
+      tags:
+        - 訂單
+      parameters:
+        - $ref: "#/components/parameters/beginDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/currency"
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ref:
+                      type: number
+                      description: 參考編號
+                    type:
+                      type: string
+                      enum:
+                        - market
+                        - stop
+                        - limit
+                      description: "`market` 表示市價交易，`stop` 表示止損單，`limit` 表示限價單。"
+                    tranDate:
+                      type: string
+                      description: 交易日期
+                    contractCode:
+                      type: string
+                      description: 合約代碼
+                    commission:
+                      type: number
+                      description: 指定日期範圍內的傭金
+                    buySellType:
+                      type: boolean
+                      description: true 表示買入，false 表示賣出
+                    buyAmount:
+                      type: number
+                      description: 買入數量
+                    sellAmount:
+                      type: number
+                      description: 賣出數量
+                    rate:
+                      type: number
+                      description: 成交價
+                    newLiq:
+                      type: string
+                      description: 開倉或平倉
+                      enum:
+                        - New
+                        - Liq
+                    executionTime:
+                      type: string
+                      description: 訂單成交時間
+                    appID:
+                      type: string
+                      description: 終端類型或 API 應用 ID
+                      examples:
+                        - Android
+                        - iOS
+                        - Java
+                        - Mac
+                        - Windows
+                        - WEB
+                        - FIX
+                        - Nil
+                    trigger:
+                      type: string
+                      description: 訂單觸發類型
+                      enum:
+                        - ORDER
+                        - CUTLOSS
+                        - DAYEND
+                        - AUTO
+                        - SEMI
+                        - AE
+                        - DEALER
+                        - MANUAL
+                  required:
+                    - ref
+                    - type
+                    - tranDate
+                    - contractCode
+                    - commission
+                    - buySellType
+                    - buyAmount
+                    - sellAmount
+                    - rate
+                    - newLiq
+                    - executionTime
+                    - appID
+                    - trigger
+        "400":
+          description: 輸入無效
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/liquidation:
+    get:
+      summary: 查詢平倉紀錄
+      operationId: getLiquidation
+      security:
+        - trader: []
+      tags:
+        - 交易紀錄
+      parameters:
+        - $ref: "#/components/parameters/beginDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/currency"
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    amount:
+                      type: number
+                      description: 數量
+                    contractCode:
+                      type: string
+                      description: 合約代碼
+                    origRef:
+                      type: string
+                      description: 原交易參考編號
+                    origTranDate:
+                      type: string
+                      description: 原交易日期
+                      format: YYYY-MM-DD.
+                      example: 2023-11-01
+                    liqBuySellType:
+                      type: boolean
+                      description: true 表示買入，false 表示賣出
+                    openRate:
+                      type: number
+                      description: 開倉價
+                    liqRef:
+                      type: string
+                      description: 平倉參考編號
+                    liqTranDate:
+                      type: string
+                      description: 平倉交易日期
+                      format: YYYY-MM-DD.
+                      example: 2023-11-01
+                    closeRate:
+                      type: number
+                      description: 平倉成交價
+                    PL:
+                      type: number
+                      description: 盈虧
+                    liqTranDateTime:
+                      type: string
+                      description: 系統日期
+                      format: ISO 8601
+                      example: 2024-01-18T16:45:31.537Z
+                    origTranDateTime:
+                      type: string
+                      description: 系統日期
+                      format: ISO 8601
+                      example: 2024-01-18T16:50:31.537Z
+                    storage:
+                      type: number
+                      description: 每手倉儲費
+                      example: 10
+                    commission:
+                      type: number
+                      description: 傭金
+                      example: 10
+                    floatInterest:
+                      type: number
+                      description: 累計利息
+                      example: 10
+                    tpRate:
+                      oneOf:
+                        - type: number
+                        - type: "null"
+                      description: 止盈價
+                    slRate:
+                      oneOf:
+                        - type: number
+                        - type: "null"
+                      description: 止損價
+                  required:
+                    - rateDecPt
+                    - contractCode
+                    - requestAmount
+                    - amount
+                    - liqBuySellType
+                    - origRef
+                    - origTranDate
+                    - openRate
+                    - liqRef
+                    - liqTranDate
+                    - closeRate
+                    - PL
+                    - liqTranDateTime
+                    - origTranDateTime
+                    - storage
+                    - commission
+                    - floatInterest
+                    - tpRate
+                    - slRate
+        "400":
+          description: 輸入無效
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/openPosition:
+    get:
+      summary: 查詢未平倉部位
+      operationId: getOpenPosition
+      security:
+        - trader: []
+      tags:
+        - 持倉
+      parameters:
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/currency"
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    ref:
+                      type: number
+                      description: 參考編號
+                    buySellType:
+                      type: boolean
+                      description: true 表示買入，false 表示賣出
+                    buyAmount:
+                      type: number
+                      description: 買入數量
+                    sellAmount:
+                      type: number
+                      description: 賣出數量
+                    openAmount:
+                      type: number
+                      description: 未平倉數量
+                    contractCode:
+                      type: string
+                      description: 合約代碼
+                    tranDate:
+                      type: string
+                      description: 交易日期
+                    rate:
+                      type: number
+                      description: 買入價或賣出價
+                    rateDecPt:
+                      type: number
+                      description: 價格小數位數
+                    revalRate:
+                      type: number
+                      description: 平倉價
+                    accPL:
+                      type: number
+                      description: 帳戶盈虧
+                    accInterest:
+                      type: number
+                      description: 累計利息
+                    openTime:
+                      type: string
+                      description: 開倉時間
+                    commission:
+                      type: number
+                      description: 傭金
+                    storage:
+                      type: number
+                      description: 倉儲費
+                  required:
+                    - ref
+                    - buySellType
+                    - buyAmount
+                    - sellAmount
+                    - openAmount
+                    - contractCode
+                    - tranDate
+                    - rate
+                    - rateDecPt
+                    - revalRate
+                    - accPL
+                    - accInterest
+                    - openTime
+                    - commission
+                    - storage
+        "400":
+          description: 輸入無效
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/cashMovement:
+    get:
+      summary: 查詢資金往來
+      operationId: getCashMovement
+      security:
+        - trader: []
+      tags:
+        - 帳戶
+      parameters:
+        - $ref: "#/components/parameters/beginDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/currency"
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    tranDate:
+                      type: string
+                      description: 交易日期
+                      format: YYYY-MM-DD.
+                    ref:
+                      type: string
+                      description: 參考編號
+                    remark:
+                      type: string
+                      description: 備注
+                    status:
+                      type: string
+                      enum:
+                        - Confirmed
+                        - Rejected
+                        - Pending
+                        - Verified
+                      description: "`Confirmed` 表示入金成功，`Rejected` 表示入金被拒絕，`Pending` 表示入金處理中。"
+                    linkType:
+                      type: number
+                      description: 不同數字表示不同的關聯類型
+                    amount:
+                      type: number
+                      description: 入金金額
+                    systemTime:
+                      description: 伺服器記錄的時間
+                      type: string
+                      format: ISO 8601
+                      example: 2024-01-18T16:50:31.537Z
+                  required:
+                    - tranDate
+                    - ref
+                    - remark
+                    - status
+                    - linkType
+                    - amount
+                    - systemTime
+        "400":
+          description: 輸入無效
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/lastConsecutiveTrade:
+    get:
+      summary: 查詢最近連續交易資訊
+      operationId: getLastConsecutiveTrade
+      security:
+        - trader: []
+      tags:
+        - 交易紀錄
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LastConsecutiveObject"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/statementSummary:
+    get:
+      summary: 查詢結單摘要
+      operationId: getStatementSummary
+      security:
+        - trader: []
+      tags:
+        - 交易紀錄
+      parameters:
+        - $ref: "#/components/parameters/beginDate"
+        - $ref: "#/components/parameters/endDate"
+        - $ref: "#/components/parameters/currency"
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  lastBalanceUS:
+                    type: number
+                    description: 上期餘額（美元）
+                  dayPL:
+                    type: number
+                    description: 當日盈虧
+                  lastEquity:
+                    type: number
+                    description: 上期淨值
+                  balanceUS:
+                    type: number
+                    description: 最新餘額（美元）
+                  balance:
+                    type: number
+                    description: 最新餘額
+                  dayInUS:
+                    type: number
+                    description: 當日入金（美元）
+                  dayOutUS:
+                    type: number
+                    description: 當日出金（美元）
+                  dayAdjustUS:
+                    type: number
+                    description: 當日調整金額（美元）
+                  floating:
+                    type: number
+                    description: 目前浮動盈虧
+                  forwardPL:
+                    type: number
+                    description: 指定日期範圍內的遠期盈虧
+                  notConfirmDeposit:
+                    type: number
+                    description: 待確認入金
+                  notConfirmWithdrawal:
+                    type: number
+                    description: 待確認出金
+                  commission:
+                    type: number
+                    description: 傭金
+                  creditLimit:
+                    type: number
+                    description: 指定日期範圍內的信用額度
+                  floatingInterest:
+                    type: number
+                    description: 指定日期範圍內的利息
+                  initMargin:
+                    type: number
+                    description: 初始保證金
+                  storage:
+                    type: number
+                    description: 指定日期範圍內的倉儲費
+                  equity:
+                    type: number
+                    description: 帳戶淨值
+                  usableMargin:
+                    type: number
+                    description: 可用保證金
+                required:
+                  - lastBalanceUS
+                  - dayPL
+                  - lastEquity
+                  - balanceUS
+                  - balance
+                  - dayInUS
+                  - dayOutUS
+                  - dayAdjustUS
+                  - floating
+                  - forwardPL
+                  - notConfirmDeposit
+                  - notConfirmWithdrawal
+                  - commission
+                  - creditLimit
+                  - floatingInterest
+                  - initMargin
+                  - storage
+                  - equity
+                  - usableMargin
+        "400":
+          description: 輸入無效
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/contractSetting/{contractCode}/tradingHour:
+    get:
+      tags:
+        - 設定
+      summary: 查詢合約交易時間
+      description: 根據合約代碼查詢交易時間。
+      operationId: getContractSettingTradingHour
+      parameters:
+        - name: contractCode
+          in: path
+          description: 合約代碼
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: array
+                description: 合約代碼列表
+                items:
+                  type: object
+                  properties:
+                    id:
+                      description: 交易時段 ID
+                      type: number
+                    weekday:
+                      type: integer
+                      format: int32
+                      description: 星期幾：`1` 周日，`2` 週一，`3` 週二，`4` 週三，`5` 週四，`6` 週五，`7` 週六。
+                      enum:
+                        - 1
+                        - 2
+                        - 3
+                        - 4
+                        - 5
+                        - 6
+                        - 7
+                    startHour:
+                      type: integer
+                      description: 開始小時
+                      min: 0
+                      max: 23
+                    startMinute:
+                      type: integer
+                      description: 開始分鐘
+                      min: 0
+                      max: 59
+                    endHour:
+                      type: integer
+                      description: 結束小時
+                      min: 0
+                      max: 23
+                    endMinute:
+                      type: integer
+                      description: 結束分鐘
+                      min: 0
+                      max: 59
+                  required:
+                    - id
+                    - weekday
+                    - startHour
+                    - startMinute
+                    - endHour
+                    - endMinute
+        "404":
+          description: 找不到合約代碼
+  /api/tokens/auth:
+    post:
+      summary: 用 API 金鑰換取存取權杖
+      description: 將 API 金鑰作為 Bearer 權杖傳送。後續請求使用傳回的 `access_token` 進行身分驗證。`expires_in` 的單位為分鐘。
+      operationId: exchangeToken
+      tags:
+        - 身分驗證
+      security:
+        - ApiKeyAuth: []
+      responses:
+        "200":
+          description: 成功換取訪問權杖
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  access_token:
+                    description: 用於請求驗證的 Bearer 權杖
+                    type: string
+                  expires_in:
+                    type: integer
+                    description: 權杖有效期（分鐘）
+                required:
+                  - access_token
+                  - expires_in
+        "401":
+          description: 未授權
+  /api/tokens/traderConfig:
+    get:
+      summary: 查詢交易設定
+      description: 取得目前交易帳戶的交易設定。
+      operationId: getTradeConfig
+      tags:
+        - 設定
+      security:
+        - trader: []
+      responses:
+        "200":
+          description: 成功取得交易設定
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  endpoint:
+                    description: 交易用戶端連線位址
+                    type: string
+                  priceAgentEndpoint:
+                    description: 報價服務連線位址
+                    type: string
+                  tradeKey:
+                    description: 交易終端使用的金鑰
+                    type: string
+                  reportGroupId:
+                    description: 報表群組 ID
+                    type: integer
+                  fxServerApiEndpoint:
+                    description: FxServer API 基底網址
+                    type: string
+                  chartServerApiEndpoint:
+                    description: 圖表 API 基底網址
+                    type: string
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+  /api/getContractSetting:
+    get:
+      summary: 查詢指定合約設定
+      description: 取得指定合約的設定。
+      operationId: traderGetContractSetting
+      tags:
+        - 設定
+      security:
+        - trader: []
+      parameters:
+        - in: query
+          name: contract
+          required: true
+          schema:
+            type: string
+          description: 合約代碼
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ContractSettingResponse"
+        "400":
+          description: 查詢參數 `contract` 為空
+        "401":
+          description: 未授權
+        "404":
+          description: 找不到合約設定
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+  /api/getPositionToday:
+    get:
+      summary: 查詢今日持倉
+      description: 查詢今日未平倉部位。
+      operationId: traderGetPositionToday
+      tags:
+        - 持倉
+      security:
+        - trader: []
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PositionTodayResponse"
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+  /api/getOrderToday:
+    get:
+      summary: 查詢今日訂單
+      description: 按掛單、已成交和已取消分組檢視今日訂單。
+      operationId: traderGetOrderToday
+      tags:
+        - 訂單
+      security:
+        - trader: []
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderTodayResponse"
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+  /api/getOrderDetail:
+    get:
+      summary: 查詢訂單詳情
+      description: 根據參考編號和訂單類型查詢訂單詳情。
+      operationId: traderGetOrderDetail
+      tags:
+        - 訂單
+      security:
+        - trader: []
+      parameters:
+        - in: query
+          name: ref
+          required: true
+          schema:
+            type: string
+          description: 訂單參考編號
+        - in: query
+          name: type
+          required: true
+          schema:
+            type: string
+          description: 訂單類型（1 表示掛單，2 表示已成交，3 表示已取消）
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: "#/components/schemas/WorkingOrderResponse"
+                  - $ref: "#/components/schemas/ExecutedOrderResponse"
+                  - $ref: "#/components/schemas/CancelledOrderResponse"
+        "400":
+          description: "`ref` 或 `type` 為空，或 `type` 不是 1、2、3 中的一個"
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+  /api/getLiquidationToday:
+    get:
+      summary: 查詢今日平倉紀錄
+      description: 檢視今日平倉摘要。
+      operationId: traderGetLiquidationToday
+      tags:
+        - 交易紀錄
+      security:
+        - trader: []
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiquidationTodayResponse"
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+  /api/getLiquidationDetail:
+    get:
+      summary: 查詢平倉詳情
+      description: 根據參考編號查詢平倉詳情。
+      operationId: traderGetLiquidationDetail
+      tags:
+        - 交易紀錄
+      security:
+        - trader: []
+      parameters:
+        - in: query
+          name: ref
+          required: true
+          schema:
+            type: string
+          description: 平倉參考編號
+      responses:
+        "200":
+          description: 處理成功
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LiquidationDetailResponse"
+        "400":
+          description: 查詢參數 `ref` 為空或不是整數
+        "401":
+          description: 未授權
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
+          description: 伺服器內部錯誤
+components:
+  securitySchemes:
+    trader:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    RateLimitedResponse:
+      description: 請求頻率超過限制
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: Rate limit exceeded
+  schemas:
+    contractSummary:
+      type: object
+      properties:
+        market:
+          type: string
+          description: 合約代碼
+        enabled:
+          description: 是否啟用此合約
+          type: boolean
+        interestPageVisible:
+          type: boolean
+          description: 是否在浮動利息頁面顯示該合約
+        contractSize:
+          type: number
+          description: 每手合約單位
+        decimalPlace:
+          description: 合約價格的小數位數
+          type: number
+        productName:
+          description: 產品顯示名稱
+          type: string
+        nameEng:
+          type: string
+          description: 合約英文名稱
+        nameTC:
+          type: string
+          description: 合約繁體中文名稱
+        nameSC:
+          type: string
+          description: 合約簡體中文名稱
+        orderPips:
+          type: number
+          description: 下單點距
+        baseCurr:
+          type: string
+          description: 基礎貨幣
+        counterCurr:
+          type: string
+          description: 報價貨幣
+        minTradeLot:
+          type: number
+          description: 最小交易手數
+        minLotIncrementUnit:
+          type: number
+          description: 最小手數增量
+        netType:
+          type: number
+          description: 淨額類型，決定保證金計算方式
+        bidInterest:
+          type: number
+          description: 買入報價利率
+        askInterest:
+          type: number
+          description: 賣出報價利率
+        interestMethod:
+          type: number
+          description: 計息方式
+        storage:
+          type: number
+          description: 每手倉儲費
+        newPosMargin:
+          type: number
+          description: 開倉保證金要求
+        category:
+          type: integer
+          description: 合約類別：`0` 外匯，`1` 貴金屬，`2` 商品，`4` 美股差價合約（CFDUS），`5` 港股差價合約（CFDHK），`6` 加密貨幣。
+          enum:
+            - 0
+            - 1
+            - 2
+            - 4
+            - 5
+            - 6
+        askAdjust:
+          type: number
+          description: 賣出報價調整值
+        bidAdjust:
+          type: number
+          description: 買入報價調整值
+        lastTradingDay:
+          type: string
+          description: 期貨合約最後交易日
+          format: YYYY-MM-DD HH:MM
+          nullable: true
+      required:
+        - market
+        - enabled
+        - interestPageVisible
+        - contractSize
+        - decimalPlace
+        - productName
+        - nameEng
+        - nameTC
+        - nameSC
+        - orderPips
+        - baseCurr
+        - counterCurr
+        - minTradeLot
+        - minLotIncrementUnit
+        - netType
+        - bidInterest
+        - askInterest
+        - interestMethod
+        - storage
+        - newPosMargin
+        - category
+        - askAdjust
+        - bidAdjust
+    LastConsecutiveObject:
+      type: object
+      discriminator:
+        propertyName: exist
+        mapping:
+          lastConsecutiveTradeExist: "#/components/schemas/LastConsecutiveExistObject"
+          lastConsecutiveTradeNotExist: "#/components/schemas/LastConsecutiveNotExistObject"
+      oneOf:
+        - $ref: "#/components/schemas/LastConsecutiveExistObject"
+        - $ref: "#/components/schemas/LastConsecutiveNotExistObject"
+    LastConsecutiveExistObject:
+      type: object
+      properties:
+        exist:
+          type: boolean
+          description: 該交易者是否有最近交易紀錄
+        account:
+          type: string
+          description: 帳戶名稱
+          example: peter
+        pnl:
+          type: number
+          description: 截至最近一筆交易的連續盈虧金額。正數表示盈利，負數表示虧損。
+          example: 1000
+        tradeCount:
+          type: number
+          description: 截至最近一筆交易的連續盈虧筆數。正數表示連勝，負數表示連虧。
+          example: 3
+    LastConsecutiveNotExistObject:
+      type: object
+      properties:
+        exist:
+          type: boolean
+          example: false
+          description: 該交易者是否有最近交易紀錄
+    ContractSettingResponse:
+      type: object
+      properties:
+        market:
+          type: string
+          description: 合約代碼
+        enabled:
+          description: 是否啟用此合約
+          type: boolean
+        contractSize:
+          type: number
+          description: 每手合約單位
+        decimalPlace:
+          description: 合約價格的小數位數
+          type: number
+        productName:
+          description: 產品顯示名稱
+          type: string
+        nameEng:
+          type: string
+          description: 合約英文名稱
+        nameTC:
+          type: string
+          description: 合約繁體中文名稱
+        nameSC:
+          type: string
+          description: 合約簡體中文名稱
+        orderPips:
+          type: number
+          description: 下單點距
+        baseCurr:
+          type: string
+          description: 基礎貨幣
+        counterCurr:
+          type: string
+          description: 報價貨幣
+        netType:
+          type: number
+          description: 淨額類型，決定保證金計算方式
+        bidInterest:
+          type: number
+          description: 買入報價利率
+        askInterest:
+          type: number
+          description: 賣出報價利率
+        interestMethod:
+          type: number
+          description: 計息方式
+        storage:
+          type: number
+          description: 每手倉儲費
+        newPosMargin:
+          type: number
+          description: 開倉保證金要求
+        category:
+          type: integer
+          description: 合約類別：`0` 外匯，`1` 貴金屬，`2` 商品，`4` 美股差價合約（CFDUS），`5` 港股差價合約（CFDHK），`6` 加密貨幣。
+          enum:
+            - 0
+            - 1
+            - 2
+            - 4
+            - 5
+            - 6
+        tradable:
+          type: boolean
+          description: 客戶組是否允許交易該合約
+        maxLotPerTrade:
+          type: number
+          description: 單筆交易最大手數
+        minTradeLot:
+          type: number
+          description: 最小交易手數
+        minLotIncrementUnit:
+          type: number
+          description: 最小手數增量
+        maxOrderLot:
+          type: number
+          description: 最大下單手數
+        tradeLimitLot:
+          type: number
+          description: 交易手數上限
+        maxNetOpenPositionLot:
+          type: number
+          description: 最大淨持倉手數
+        lastTradingDay:
+          type: string
+          description: 期貨合約最後交易日
+          format: YYYY-MM-DD HH:MM
+          nullable: true
+      required:
+        - market
+        - enabled
+        - contractSize
+        - decimalPlace
+        - productName
+        - nameEng
+        - nameTC
+        - nameSC
+        - orderPips
+        - baseCurr
+        - counterCurr
+        - minTradeLot
+        - minLotIncrementUnit
+        - netType
+        - bidInterest
+        - askInterest
+        - interestMethod
+        - storage
+        - newPosMargin
+        - category
+        - tradable
+        - maxLotPerTrade
+        - maxOrderLot
+        - tradeLimitLot
+        - maxNetOpenPositionLot
+    PositionTodayResponse:
+      type: object
+      properties:
+        positions:
+          type: array
+          items:
+            $ref: "#/components/schemas/PositionSummary"
+          description: 持倉列表
+    PositionSummary:
+      type: object
+      required:
+        - ref
+        - contract
+        - buySell
+        - price
+        - amount
+        - accPL
+      properties:
+        ref:
+          type: integer
+          description: 持倉參考編號
+        contract:
+          type: string
+          description: 合約代碼
+        buySell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        price:
+          type: number
+          format: double
+          description: 持倉價格
+        amount:
+          type: number
+          format: double
+          description: 持倉數量
+        accPL:
+          type: number
+          format: double
+          description: 累計盈虧
+        clientOrderId:
+          type: integer
+          description: 開倉請求提供的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        tranDate:
+          type: string
+          format: date-time
+          description: 持倉交易日期
+          example: 2026-04-28T00:00:00+08:00
+    OrderTodayResponse:
+      type: object
+      properties:
+        workingOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderSummary"
+          description: 掛單
+        executedOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderSummary"
+          description: 已成交訂單
+        cancelledOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderSummary"
+          description: 已取消訂單
+    OrderSummary:
+      type: object
+      required:
+        - ref
+        - contract
+        - buySell
+        - requestPrice
+        - amount
+      properties:
+        ref:
+          type: integer
+          description: 訂單參考編號
+        contract:
+          type: string
+          description: 合約代碼
+        buySell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        requestPrice:
+          type: number
+          format: double
+          description: 委託價格
+        amount:
+          type: number
+          format: double
+          description: 訂單數量
+        clientOrderId:
+          type: integer
+          description: 下單請求提供的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        tranDate:
+          type: string
+          format: date-time
+          description: 訂單交易日期
+          example: 2026-04-28T00:00:00+08:00
+    WorkingOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: 訂單參考編號
+        tranDate:
+          type: string
+          format: date-time
+          description: 交易日期
+          example: 2026-04-28T00:00:00+08:00
+        contract:
+          description: 合約代碼
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        requestPrice:
+          description: 訂單請求價格
+          type: number
+          format: double
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        ae:
+          type: string
+          description: 錄入訂單的客戶經理（InputAE）
+        clientOrderId:
+          type: integer
+          description: 下單請求提供的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        execDate:
+          description: 訂單成交時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        createDate:
+          description: 訂單建立時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        editAE:
+          description: 最後修改訂單的交易員 ID
+          type: string
+        editDate:
+          description: 訂單最後修改時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        good:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        goodTill:
+          description: 訂單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        limitOrStop:
+          type: boolean
+          description: true 表示限價單，false 表示止損單
+        rateDecPt:
+          description: 報價的小數位數
+          type: integer
+        liqMethod:
+          description: 平倉方式代碼
+          type: integer
+        ocoRef:
+          description: 關聯的二擇一委託單編號
+          type: integer
+        liqRate:
+          description: 平倉價格
+          type: number
+          format: double
+        contractSize:
+          description: 每手的單位數量
+          type: number
+          format: double
+        trailingStopSize:
+          description: 移動停損與市價的距離
+          type: integer
+        comment:
+          description: 訂單備註
+          type: string
+        liqList:
+          description: 指定平倉的持倉清單
+          type: string
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        takeProfitGoodTill:
+          description: 停利單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossGoodTill:
+          description: 停損單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        refRate:
+          type: number
+          format: double
+          description: 參考價格（僅限掛單）
+        createSysDate:
+          type: string
+          description: 系統日期字串（僅限掛單）
+    ExecutedOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: 訂單參考編號
+        tranDate:
+          type: string
+          format: date-time
+          description: 交易日期
+          example: 2026-04-28T00:00:00+08:00
+        contract:
+          description: 合約代碼
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        requestPrice:
+          description: 訂單請求價格
+          type: number
+          format: double
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        ae:
+          type: string
+          description: 修改訂單的客戶經理（EditAE）
+        clientOrderId:
+          type: integer
+          description: 下單請求提供的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        execDate:
+          description: 訂單成交時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        createDate:
+          description: 訂單建立時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        editAE:
+          description: 最後修改訂單的交易員 ID
+          type: string
+        editDate:
+          description: 訂單最後修改時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        good:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        goodTill:
+          description: 訂單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        limitOrStop:
+          type: boolean
+          description: true 表示限價單，false 表示止損單
+        rateDecPt:
+          description: 報價的小數位數
+          type: integer
+        liqMethod:
+          description: 平倉方式代碼
+          type: integer
+        ocoRef:
+          description: 關聯的二擇一委託單編號
+          type: integer
+        liqRate:
+          description: 平倉價格
+          type: number
+          format: double
+        contractSize:
+          description: 每手的單位數量
+          type: number
+          format: double
+        trailingStopSize:
+          description: 移動停損與市價的距離
+          type: integer
+        comment:
+          description: 訂單備註
+          type: string
+        liqList:
+          description: 指定平倉的持倉清單
+          type: string
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        takeProfitGoodTill:
+          description: 停利單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossGoodTill:
+          description: 停損單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        executedPrice:
+          description: 實際成交價
+          type: number
+          format: double
+        executedAmount:
+          description: 已成交數量
+          type: number
+          format: double
+        executedDealRef:
+          description: 成交交易的參考編號
+          type: integer
+    CancelledOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: 訂單參考編號
+        tranDate:
+          type: string
+          format: date-time
+          description: 交易日期
+          example: 2026-04-28T00:00:00+08:00
+        contract:
+          description: 合約代碼
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        requestPrice:
+          description: 訂單請求價格
+          type: number
+          format: double
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        ae:
+          type: string
+          description: 刪除訂單的客戶經理（DeleteAE）
+        clientOrderId:
+          type: integer
+          description: 下單請求提供的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        execDate:
+          description: 訂單成交時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        createDate:
+          description: 訂單建立時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        editAE:
+          description: 最後修改訂單的交易員 ID
+          type: string
+        editDate:
+          description: 訂單最後修改時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        good:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        goodTill:
+          description: 訂單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        limitOrStop:
+          type: boolean
+          description: true 表示限價單，false 表示止損單
+        rateDecPt:
+          description: 報價的小數位數
+          type: integer
+        liqMethod:
+          description: 平倉方式代碼
+          type: integer
+          default: -1
+        ocoRef:
+          description: 關聯的二擇一委託單編號
+          type: integer
+        liqRate:
+          description: 平倉價格
+          type: number
+          format: double
+        contractSize:
+          description: 每手的單位數量
+          type: number
+          format: double
+        trailingStopSize:
+          description: 移動停損與市價的距離
+          type: integer
+        comment:
+          description: 訂單備註
+          type: string
+        liqList:
+          description: 指定平倉的持倉清單
+          type: string
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        takeProfitGoodTill:
+          description: 停利單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossGoodTill:
+          description: 停損單到期時間
+          type: string
+          format: date-time
+          example: 2026-04-28T00:00:00+08:00
+    LiquidationTodayResponse:
+      type: object
+      properties:
+        liquidations:
+          type: array
+          items:
+            $ref: "#/components/schemas/LiquidationSummary"
+          description: 平倉紀錄列表
+    LiquidationSummary:
+      type: object
+      required:
+        - liqRef
+        - origRef
+        - baseCurr
+        - origBuyAmount
+        - origSellAmount
+        - accPL
+      properties:
+        liqRef:
+          type: integer
+          description: 平倉參考編號
+        origRef:
+          type: integer
+          description: 原交易參考編號
+        baseCurr:
+          type: string
+          description: 基礎貨幣
+        origBuyAmount:
+          type: number
+          format: double
+          description: 原買入數量
+        origSellAmount:
+          type: number
+          format: double
+          description: 原賣出數量
+        accPL:
+          type: number
+          format: double
+          description: 累計盈虧
+        liqClientOrderId:
+          type: integer
+          description: 平倉交易（`liqRef`）的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        origClientOrderId:
+          type: integer
+          description: 被平倉的原交易（`origRef`）的 `clientOrderId`。若未提供，JSON 中會省略此欄位。
+        tranDate:
+          type: string
+          format: date-time
+          description: 成交日期
+          example: 2026-04-28T00:00:00+08:00
+    LiquidationDetailResponse:
+      type: object
+      required:
+        - contractCode
+        - amount
+        - commission
+        - pnl
+        - interest
+        - buyOrderNo
+        - buyExecutedPrice
+        - sellOrderNo
+        - sellExecutedPrice
+        - buyAsNewOrder
+      properties:
+        contractCode:
+          type: string
+          description: 合約代碼
+        amount:
+          type: number
+          format: double
+          description: 平倉數量
+        commission:
+          type: number
+          format: double
+          description: 傭金
+        pnl:
+          type: number
+          format: double
+          description: 盈虧
+        interest:
+          type: number
+          format: double
+          description: 利息
+        buyOrderNo:
+          type: string
+          description: 買單參考編號
+        buyClientOrderId:
+          type: integer
+          description: "`buyOrderNo` 對應交易的 `clientOrderId`。若未提供，JSON 中會省略此欄位。"
+        buyExecutedTime:
+          type: string
+          format: date-time
+          description: 買單成交時間
+          example: 2026-04-28T00:00:00+08:00
+        buyExecutedPrice:
+          type: number
+          format: double
+          description: 買入成交價
+        sellOrderNo:
+          type: string
+          description: 賣單參考編號
+        sellClientOrderId:
+          type: integer
+          description: "`sellOrderNo` 對應交易的 `clientOrderId`。若未提供，JSON 中會省略此欄位。"
+        sellExecutedTime:
+          type: string
+          format: date-time
+          description: 賣單成交時間
+          example: 2026-04-28T00:00:00+08:00
+        sellExecutedPrice:
+          type: number
+          format: double
+          description: 賣出成交價
+        newPosRemarks:
+          type: string
+          description: 開倉備注
+        liqPosRemarks:
+          type: string
+          description: 平倉備注
+        buyAsNewOrder:
+          type: boolean
+          description: 買單是否為新訂單
+  parameters:
+    beginDate:
+      in: query
+      name: beginDate
+      schema:
+        type: string
+        format: YYYY-MM-DD.
+        example: 2023-07-01
+      required: true
+      description: 報表開始日期
+    endDate:
+      in: query
+      name: endDate
+      schema:
+        type: string
+        format: YYYY-MM-DD.
+        example: 2023-12-31
+      required: true
+      description: 報表結束日期
+    currency:
+      in: query
+      name: currency
+      description: 可選的金額換算貨幣，適用於所有金額。預設使用結算貨幣。
+      schema:
+        type: string
+        enum:
+          - display
+          - settle
+tags:
+  - name: 身分驗證
+  - name: 設定
+  - name: 帳戶
+  - name: 訂單
+  - name: 持倉
+  - name: 交易紀錄

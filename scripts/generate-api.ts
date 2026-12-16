@@ -1,53 +1,70 @@
-import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {processOpenapiFiles, readOpenapiFiles} from 'docusaurus-plugin-openapi-docs/lib/openapi';
 import {spawnSync} from 'node:child_process';
 import {parse, stringify} from 'yaml';
-import {bundle, loadConfig} from '@redocly/openapi-core';
-import {apiServices, apiRoots, openApiConfig} from '../api-services';
-import {LocalApiResolver} from './local-api-resolver';
+import {locales, publicSpecs} from './public-specs';
+import {apiServices, apiRoots, openApiConfig, specPath} from '../api-services';
 import {legacyAliases, type ApiOperation} from './api-navigation';
 import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCodes/referenceResponse';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
-const prodDemo = 'https://algomfv22.mfplatform.net';
-const publicServerUrls: Record<(typeof apiServices)[number]['id'], string> = {
-  fxserver: `${prodDemo}/fapi`,
-  webproxy: `${prodDemo}/wp`,
-  chart: `${prodDemo}/capi`,
+// Preserve the original summary-based FxServer URLs in the renderer.
+// Downloads and bookmark aliases retain the upstream operationIds.
+const fxPageIds: Record<string, string> = {
+  addOrder: 'add-a-new-order',
+  editOrder: 'edit-an-existing-order',
+  cancelOrder: 'cancel-an-order',
+  addDeal: 'add-a-deal',
+  editDealOcoPair: 'edit-oco-pair-for-a-deal',
+  liquidate: 'liquidate-a-position',
+  accountBalance: 'get-account-balance',
+  positionDetail: 'get-position-detail',
+  updateEventStream: 'get-position-order-update-event-stream-sse',
+  chartCode: 'get-chart-instrument-code-to-name-mapping',
 };
-// Bundle the specs once for the downloads and generated reference pages.
-const publicSpecs = await Promise.all(apiServices.map(async service => {
-  const externalRefResolver = new LocalApiResolver(resolve(root, 'openapi'));
-  const result = await bundle({ref: resolve(root, service.spec), config, externalRefResolver});
-  const errors = result.problems.filter(problem => problem.severity === 'error');
-  if (errors.length) throw new Error(`${service.id}: public specification failed: ${errors.map(error => error.message).join('; ')}`);
-  const spec = result.bundle.parsed;
-  if (typeof spec !== 'object' || spec === null || !('openapi' in spec)) {
-    throw new Error(`${service.id}: expected an OpenAPI document from the public bundle.`);
-  }
-  const publicSpec = {
-    ...spec,
-    servers: [{url: publicServerUrls[service.id], description: 'Prod Demo'}],
-  };
-  return {path: resolve(root, 'static', service.spec), contents: stringify(publicSpec, {lineWidth: 0})};
-}));
+const specs = await publicSpecs(root);
+const generated = resolve(root, 'src/generated');
 rmSync(resolve(root, 'static/openapi'), {recursive: true, force: true});
-mkdirSync(resolve(root, 'static/openapi'), {recursive: true});
-for (const spec of publicSpecs) writeFileSync(spec.path, spec.contents);
+for (const [path, contents] of specs) {
+  mkdirSync(dirname(resolve(root, 'static', path)), {recursive: true});
+  writeFileSync(resolve(root, 'static', path), contents);
+}
 // Resolve cross-service links using the plugin's operation IDs before rendering any pages.
 const navigation: Record<string, unknown> = {};
+const tagLabels: Record<string, Record<string, string>> = {};
 const expectedPages: string[] = [];
 const responseExamples: Record<string, ReferenceResponse[]> = {};
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
 const fxserverOrderOperations = new Set(['post /addOrder', 'post /editOrder', 'post /cancelOrder']);
 for (const service of apiServices) {
+  const translations = Object.fromEntries(locales.map(locale => {
+    const path = specPath(service, locale);
+    const spec = parse(specs.get(path)!);
+    const render = structuredClone(spec);
+    if (service.id === 'fxserver') {
+      for (const item of Object.values<any>(render.paths)) {
+        for (const [method, op] of Object.entries<any>(item)) {
+          if (methods.has(method) && Object.hasOwn(fxPageIds, op.operationId)) {
+            op.operationId = fxPageIds[op.operationId];
+          }
+        }
+      }
+    }
+    mkdirSync(dirname(resolve(generated, path)), {recursive: true});
+    writeFileSync(resolve(generated, path), stringify(render, {lineWidth: 0}));
+    return [locale, spec];
+  }));
+  const spec = translations.en;
+  for (const [index, tag] of spec.tags.entries()) {
+    tagLabels[tag.name] = Object.fromEntries(locales.map(locale =>
+      [locale, translations[locale].tags[index].name]));
+  }
   const options = openApiConfig[service.id];
   const files = await readOpenapiFiles(resolve(root, options.specPath));
   const [pages] = await processOpenapiFiles(files, options, options.sidebarOptions);
-  const operations: ApiOperation[] = [];
+  const operations: (ApiOperation & {titles: Record<string, string>})[] = [];
   for (const page of pages) {
     if (page.type === 'api' || page.type === 'info') {
       expectedPages.push(`${service.id}/${page.id}.${page.type}.mdx`);
@@ -57,9 +74,10 @@ for (const service of apiServices) {
     const examples = referenceResponses(api.responses ?? {});
     if (examples.length) responseExamples[`api/${service.id}/${id}`] = examples;
     operations.push({id, method: api.method, path: api.path,
-      title, tags: api.tags ?? [], operationId: api.operationId});
+      title, tags: api.tags ?? [], operationId: spec.paths[api.path][api.method].operationId,
+      titles: Object.fromEntries(locales.map(locale =>
+        [locale, translations[locale].paths[api.path][api.method].summary]))});
   }
-  const spec = parse(readFileSync(resolve(root, 'static', service.spec), 'utf8'));
   const expected = Object.values(spec.paths).flatMap(item => Object.keys(item as object)
     .filter(method => methods.has(method))).length;
   if (operations.length !== expected || new Set(operations.map(op => op.id)).size !== expected) {
@@ -79,18 +97,19 @@ for (const service of apiServices) {
   }
   const groups = Array.from(sidebarGroups, ([label, entries]) => ({
     type: 'category', label, key: `${service.id}.${label}`, collapsed: true,
-    items: entries.map(op => ({type: 'doc', id: `api/${service.id}/${op.id}`, label: op.title,
+    items: entries.map(op => ({type: 'doc', id: `api/${service.id}/${op.id}`,
       key: `${service.id}.${label}.${op.id}`, className: `${op.method} api-method`})),
   }));
   const securitySchemes = spec.components?.securitySchemes ?? {};
   const aliases = legacyAliases(operations);
   if (Object.keys(securitySchemes).length) aliases['section/Authentication'] = '#authentication';
   navigation[service.specId] = {...service, version: String(spec.info.version), securitySchemes,
+    descriptions: Object.fromEntries(locales.map(locale => [locale, translations[locale].info.description])),
+    downloads: Object.fromEntries(locales.map(locale => [locale, specPath(service, locale)])),
     operations, groups, aliases};
 }
 
-const generated = resolve(root, 'src/generated');
-mkdirSync(generated, {recursive: true});
+writeFileSync(resolve(generated, 'api-categories.json'), JSON.stringify(tagLabels, null, 2) + '\n');
 writeFileSync(resolve(generated, 'api-navigation.json'), JSON.stringify(navigation, null, 2) + '\n');
 writeFileSync(resolve(generated, 'api-response-examples.json'), JSON.stringify(responseExamples, null, 2) + '\n');
 

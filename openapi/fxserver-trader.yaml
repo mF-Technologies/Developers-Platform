@@ -1,18 +1,11 @@
 openapi: 3.1.0
 info:
+  description: Use your WebProxy access token to place and manage orders, open and close positions, and stream account updates.
   title: FxServer Trader API
-  version: '1.0'
-
+  version: "1.0"
 servers:
-  - url: https://localhost:18000
-    description: Local Dev
-  - url: https://fxapitestv22.mfcloud.net:21424
-    description: V22QA
-
-externalDocs:
-  description: FAQ docs
-  url: /docs/fx-server/general-rest-api-information
-
+  - url: https://algomfv22.mfplatform.net/fapi
+    description: Prod Demo
 paths:
   /addOrder:
     post:
@@ -20,76 +13,77 @@ paths:
         - Trading
       summary: Add a new order
       security:
-        - bearerAuth: [ ]
+        - bearerAuth: []
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddOrderRequest'
+              $ref: "#/components/schemas/AddOrderRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AddOrderResponse'
-        '202':
+                $ref: "#/components/schemas/AddOrderResponse"
+        "202":
           description: Request accepted for processing
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/DelayProcess'
-                  - $ref: '#/components/schemas/ManualProcess'
-        '400':
+                  - $ref: "#/components/schemas/DelayProcess"
+                  - $ref: "#/components/schemas/ManualProcess"
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/ShortMarginError'
-                  - $ref: '#/components/schemas/LiquidationExistError'
-                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
-                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
-                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
-                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
-                  - $ref: '#/components/schemas/InvalidAmountError'
-                  - $ref: '#/components/schemas/LimitOrOpLotError'
-                  - $ref: '#/components/schemas/CannotGetDealTokenError'
-                  - $ref: '#/components/schemas/CutLossProcessingError'
-                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError'
-                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
-                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
-                  - $ref: '#/components/schemas/InvalidAccountError'
-                  - $ref: '#/components/schemas/InvalidStopOrderError'
-                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
-                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
-                  - $ref: '#/components/schemas/OverrideFailError'
-                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
-                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
-                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
-                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
-                  - $ref: '#/components/schemas/LiquidationOnlyError'
-                  - $ref: '#/components/schemas/PriceCheckFailedError'
-                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/ShortMarginError"
+                  - $ref: "#/components/schemas/LiquidationExistError"
+                  - $ref: "#/components/schemas/UnableToEditAlertedOrderError"
+                  - $ref: "#/components/schemas/ExceedAutoDealLimitError"
+                  - $ref: "#/components/schemas/InvalidMinimumTradeLotError"
+                  - $ref: "#/components/schemas/InvalidIncrementTradeLotError"
+                  - $ref: "#/components/schemas/InvalidAmountError"
+                  - $ref: "#/components/schemas/LimitOrOpLotError"
+                  - $ref: "#/components/schemas/CannotGetDealTokenError"
+                  - $ref: "#/components/schemas/CutLossProcessingError"
+                  - $ref: "#/components/schemas/AmountLessThanMinimumOrderSizeError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NotAvailableToAddOrModifyOrderError"
+                  - $ref: "#/components/schemas/NotAvailableToTradeThisContractError"
+                  - $ref: "#/components/schemas/InvalidAccountError"
+                  - $ref: "#/components/schemas/InvalidStopOrderError"
+                  - $ref: "#/components/schemas/NoOpenPositionForLiquidationError"
+                  - $ref: "#/components/schemas/ExceedMaxOrderLotError"
+                  - $ref: "#/components/schemas/OverrideFailError"
+                  - $ref: "#/components/schemas/NoPrivilegeToOverrideError"
+                  - $ref: "#/components/schemas/FreeMarginDeficitExceedOverrideAmountError"
+                  - $ref: "#/components/schemas/ForbiddenToDoSelfOverridingError"
+                  - $ref: "#/components/schemas/NotAllowToDoTradesError"
+                  - $ref: "#/components/schemas/LiquidationOnlyError"
+                  - $ref: "#/components/schemas/PriceCheckFailedError"
+                  - $ref: "#/components/schemas/PartialLiquidationIsNotAllowedError"
+        "401":
           description: Unauthorized
-        '409':
-          $ref: '#/components/responses/DuplicateClientOrderIdError'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '500':
+        "409":
+          $ref: "#/components/responses/DuplicateClientOrderIdError"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+      operationId: addOrder
   /editOrder:
     post:
       tags:
@@ -102,79 +96,80 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EditOrderRequest'
+              $ref: "#/components/schemas/EditOrderRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EditOrderResponse'
-        '202':
+                $ref: "#/components/schemas/EditOrderResponse"
+        "202":
           description: Request accepted for processing
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/DelayProcess'
-                  - $ref: '#/components/schemas/ManualProcess'
-        '400':
+                  - $ref: "#/components/schemas/DelayProcess"
+                  - $ref: "#/components/schemas/ManualProcess"
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/ShortMarginError'
-                  - $ref: '#/components/schemas/InvalidRequestBodyError'
-                  - $ref: '#/components/schemas/LiquidationExistError'
-                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
-                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
-                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
-                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
-                  - $ref: '#/components/schemas/InvalidAmountError'
-                  - $ref: '#/components/schemas/LimitOrOpLotError'
-                  - $ref: '#/components/schemas/CannotGetDealTokenError'
-                  - $ref: '#/components/schemas/CutLossProcessingError'
-                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError' #done
-                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
-                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
-                  - $ref: '#/components/schemas/InvalidAccountError'
-                  - $ref: '#/components/schemas/InvalidStopOrderError'
-                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
-                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
-                  - $ref: '#/components/schemas/OverrideFailError'
-                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
-                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
-                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
-                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
-                  - $ref: '#/components/schemas/LiquidationOnlyError'
-                  - $ref: '#/components/schemas/PriceCheckFailedError'
-                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/ShortMarginError"
+                  - $ref: "#/components/schemas/InvalidRequestBodyError"
+                  - $ref: "#/components/schemas/LiquidationExistError"
+                  - $ref: "#/components/schemas/UnableToEditAlertedOrderError"
+                  - $ref: "#/components/schemas/ExceedAutoDealLimitError"
+                  - $ref: "#/components/schemas/InvalidMinimumTradeLotError"
+                  - $ref: "#/components/schemas/InvalidIncrementTradeLotError"
+                  - $ref: "#/components/schemas/InvalidAmountError"
+                  - $ref: "#/components/schemas/LimitOrOpLotError"
+                  - $ref: "#/components/schemas/CannotGetDealTokenError"
+                  - $ref: "#/components/schemas/CutLossProcessingError"
+                  - $ref: "#/components/schemas/AmountLessThanMinimumOrderSizeError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NotAvailableToAddOrModifyOrderError"
+                  - $ref: "#/components/schemas/NotAvailableToTradeThisContractError"
+                  - $ref: "#/components/schemas/InvalidAccountError"
+                  - $ref: "#/components/schemas/InvalidStopOrderError"
+                  - $ref: "#/components/schemas/NoOpenPositionForLiquidationError"
+                  - $ref: "#/components/schemas/ExceedMaxOrderLotError"
+                  - $ref: "#/components/schemas/OverrideFailError"
+                  - $ref: "#/components/schemas/NoPrivilegeToOverrideError"
+                  - $ref: "#/components/schemas/FreeMarginDeficitExceedOverrideAmountError"
+                  - $ref: "#/components/schemas/ForbiddenToDoSelfOverridingError"
+                  - $ref: "#/components/schemas/NotAllowToDoTradesError"
+                  - $ref: "#/components/schemas/LiquidationOnlyError"
+                  - $ref: "#/components/schemas/PriceCheckFailedError"
+                  - $ref: "#/components/schemas/PartialLiquidationIsNotAllowedError"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Order not found.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          $ref: '#/components/responses/DuplicateClientOrderIdError'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/DuplicateClientOrderIdError"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: editOrder
   /cancelOrder:
     post:
       tags:
@@ -187,43 +182,44 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/CancelOrderRequest'
+              $ref: "#/components/schemas/CancelOrderRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
-        '400':
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/InvalidRequestBodyError'
-                  - $ref: '#/components/schemas/CannotCancelOrderError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError'
-                  - $ref: '#/components/schemas/NonTradingHourError'
-                  - $ref: '#/components/schemas/OrderExecutionPendingError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/InvalidRequestBodyError"
+                  - $ref: "#/components/schemas/CannotCancelOrderError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NonTradingHourError"
+                  - $ref: "#/components/schemas/OrderExecutionPendingError"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Order not found.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: cancelOrder
   /addDeal:
     post:
       tags:
@@ -236,9 +232,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/AddDealRequest'
+              $ref: "#/components/schemas/AddDealRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
@@ -246,12 +242,12 @@ paths:
                 discriminator:
                   propertyName: netting
                   mapping:
-                    false: '#/components/schemas/AddDealResponse'
-                    true: '#/components/schemas/AddDealNettingResponse' 
+                    "false": "#/components/schemas/AddDealResponse"
+                    "true": "#/components/schemas/AddDealNettingResponse"
                 oneOf:
-                  - $ref: '#/components/schemas/AddDealResponse'
-                  - $ref: '#/components/schemas/AddDealNettingResponse'
-        '202':
+                  - $ref: "#/components/schemas/AddDealResponse"
+                  - $ref: "#/components/schemas/AddDealNettingResponse"
+        "202":
           description: Request accepted for processing
           content:
             application/json:
@@ -259,68 +255,69 @@ paths:
                 discriminator:
                   propertyName: type
                   mapping:
-                    HEDGE: '#/components/schemas/HedgeProcess'
-                    DELAY: '#/components/schemas/DelayProcess'
-                    MANUAL: '#/components/schemas/ManualProcess'
+                    HEDGE: "#/components/schemas/HedgeProcess"
+                    DELAY: "#/components/schemas/DelayProcess"
+                    MANUAL: "#/components/schemas/ManualProcess"
                 oneOf:
-                  - $ref: '#/components/schemas/HedgeProcess'
-                  - $ref: '#/components/schemas/DelayProcess'
-                  - $ref: '#/components/schemas/ManualProcess'
-        '400':
+                  - $ref: "#/components/schemas/HedgeProcess"
+                  - $ref: "#/components/schemas/DelayProcess"
+                  - $ref: "#/components/schemas/ManualProcess"
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/ShortMarginError'
-                  - $ref: '#/components/schemas/InvalidRequestBodyError'
-                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
-                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
-                  - $ref: '#/components/schemas/InvalidAmountError'
-                  - $ref: '#/components/schemas/LimitOrOpLotError'
-                  - $ref: '#/components/schemas/CannotGetDealTokenError'
-                  - $ref: '#/components/schemas/ExceedAutoDealLimitError2'
-                  - $ref: '#/components/schemas/InvalidLastDealDurationError'
-                  - $ref: '#/components/schemas/CutLossProcessingError'
-                  - $ref: '#/components/schemas/AccountExpiredError'
-                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError'
-                  - $ref: '#/components/schemas/NotAvailableToAddDealError'
-                  - $ref: '#/components/schemas/NonTradingHourError'
-                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
-                  - $ref: '#/components/schemas/InvalidAccountError'
-                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
-                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
-                  - $ref: '#/components/schemas/OverrideFailError'
-                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
-                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
-                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
-                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
-                  - $ref: '#/components/schemas/LiquidationOnlyError'
-                  - $ref: '#/components/schemas/PriceCheckFailedError'
-                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
-                  - $ref: '#/components/schemas/PriceTagRequiredError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/ShortMarginError"
+                  - $ref: "#/components/schemas/InvalidRequestBodyError"
+                  - $ref: "#/components/schemas/InvalidMinimumTradeLotError"
+                  - $ref: "#/components/schemas/InvalidIncrementTradeLotError"
+                  - $ref: "#/components/schemas/InvalidAmountError"
+                  - $ref: "#/components/schemas/LimitOrOpLotError"
+                  - $ref: "#/components/schemas/CannotGetDealTokenError"
+                  - $ref: "#/components/schemas/ExceedAutoDealLimitError2"
+                  - $ref: "#/components/schemas/InvalidLastDealDurationError"
+                  - $ref: "#/components/schemas/CutLossProcessingError"
+                  - $ref: "#/components/schemas/AccountExpiredError"
+                  - $ref: "#/components/schemas/AmountLessThanMinimumOrderSizeError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NotAvailableToAddDealError"
+                  - $ref: "#/components/schemas/NonTradingHourError"
+                  - $ref: "#/components/schemas/NotAvailableToTradeThisContractError"
+                  - $ref: "#/components/schemas/InvalidAccountError"
+                  - $ref: "#/components/schemas/NoOpenPositionForLiquidationError"
+                  - $ref: "#/components/schemas/ExceedMaxOrderLotError"
+                  - $ref: "#/components/schemas/OverrideFailError"
+                  - $ref: "#/components/schemas/NoPrivilegeToOverrideError"
+                  - $ref: "#/components/schemas/FreeMarginDeficitExceedOverrideAmountError"
+                  - $ref: "#/components/schemas/ForbiddenToDoSelfOverridingError"
+                  - $ref: "#/components/schemas/NotAllowToDoTradesError"
+                  - $ref: "#/components/schemas/LiquidationOnlyError"
+                  - $ref: "#/components/schemas/PriceCheckFailedError"
+                  - $ref: "#/components/schemas/PartialLiquidationIsNotAllowedError"
+                  - $ref: "#/components/schemas/PriceTagRequiredError"
+        "401":
           description: Unauthorized
-        '409':
-          $ref: '#/components/responses/DuplicateClientOrderIdError'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '500':
+        "409":
+          $ref: "#/components/responses/DuplicateClientOrderIdError"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+      operationId: addDeal
   /editDealOcoPair:
     post:
       tags:
         - Trading
-      summary: Edit OCO pair for a deal
+      summary: Edit a one-cancels-the-other (OCO) pair
       security:
         - bearerAuth: []
       requestBody:
@@ -328,74 +325,75 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/EditDealOCOPairRequest'
+              $ref: "#/components/schemas/EditDealOCOPairRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EditDealOcoPairResponse'
-        '400':
+                $ref: "#/components/schemas/EditDealOcoPairResponse"
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/ShortMarginError'
-                  - $ref: '#/components/schemas/InvalidRequestBodyError'
-                  - $ref: '#/components/schemas/LiquidationExistError'
-                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
-                  - $ref: '#/components/schemas/CannotCancelOrderError'
-                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
-                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
-                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
-                  - $ref: '#/components/schemas/InvalidAmountError'
-                  - $ref: '#/components/schemas/LimitOrOpLotError'
-                  - $ref: '#/components/schemas/CannotGetDealTokenError'
-                  - $ref: '#/components/schemas/CutLossProcessingError'
-                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError'
-                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
-                  - $ref: '#/components/schemas/NonTradingHourError'
-                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
-                  - $ref: '#/components/schemas/InvalidAccountError'
-                  - $ref: '#/components/schemas/InvalidStopOrderError'
-                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
-                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
-                  - $ref: '#/components/schemas/OverrideFailError'
-                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
-                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
-                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
-                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
-                  - $ref: '#/components/schemas/LiquidationOnlyError'
-                  - $ref: '#/components/schemas/OrderExecutionPendingError'
-                  - $ref: '#/components/schemas/PriceCheckFailedError'
-                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/ShortMarginError"
+                  - $ref: "#/components/schemas/InvalidRequestBodyError"
+                  - $ref: "#/components/schemas/LiquidationExistError"
+                  - $ref: "#/components/schemas/UnableToEditAlertedOrderError"
+                  - $ref: "#/components/schemas/CannotCancelOrderError"
+                  - $ref: "#/components/schemas/ExceedAutoDealLimitError"
+                  - $ref: "#/components/schemas/InvalidMinimumTradeLotError"
+                  - $ref: "#/components/schemas/InvalidIncrementTradeLotError"
+                  - $ref: "#/components/schemas/InvalidAmountError"
+                  - $ref: "#/components/schemas/LimitOrOpLotError"
+                  - $ref: "#/components/schemas/CannotGetDealTokenError"
+                  - $ref: "#/components/schemas/CutLossProcessingError"
+                  - $ref: "#/components/schemas/AmountLessThanMinimumOrderSizeError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NotAvailableToAddOrModifyOrderError"
+                  - $ref: "#/components/schemas/NonTradingHourError"
+                  - $ref: "#/components/schemas/NotAvailableToTradeThisContractError"
+                  - $ref: "#/components/schemas/InvalidAccountError"
+                  - $ref: "#/components/schemas/InvalidStopOrderError"
+                  - $ref: "#/components/schemas/NoOpenPositionForLiquidationError"
+                  - $ref: "#/components/schemas/ExceedMaxOrderLotError"
+                  - $ref: "#/components/schemas/OverrideFailError"
+                  - $ref: "#/components/schemas/NoPrivilegeToOverrideError"
+                  - $ref: "#/components/schemas/FreeMarginDeficitExceedOverrideAmountError"
+                  - $ref: "#/components/schemas/ForbiddenToDoSelfOverridingError"
+                  - $ref: "#/components/schemas/NotAllowToDoTradesError"
+                  - $ref: "#/components/schemas/LiquidationOnlyError"
+                  - $ref: "#/components/schemas/OrderExecutionPendingError"
+                  - $ref: "#/components/schemas/PriceCheckFailedError"
+                  - $ref: "#/components/schemas/PartialLiquidationIsNotAllowedError"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Float not found.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          $ref: '#/components/responses/DuplicateClientOrderIdError'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/DuplicateClientOrderIdError"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: editDealOcoPair
   /liquidate:
     post:
       tags:
@@ -408,9 +406,9 @@ paths:
         content:
           application/json:
             schema:
-              $ref: '#/components/schemas/LiquidateRequest'
+              $ref: "#/components/schemas/LiquidateRequest"
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
@@ -418,12 +416,12 @@ paths:
                 discriminator:
                   propertyName: netting
                   mapping:
-                    false: '#/components/schemas/LiquidationResponse'
-                    true: '#/components/schemas/LiquidationNettingResponse'
+                    "false": "#/components/schemas/LiquidationResponse"
+                    "true": "#/components/schemas/LiquidationNettingResponse"
                 oneOf:
-                  - $ref: '#/components/schemas/LiquidationResponse'
-                  - $ref: '#/components/schemas/LiquidationNettingResponse'
-        '202':
+                  - $ref: "#/components/schemas/LiquidationResponse"
+                  - $ref: "#/components/schemas/LiquidationNettingResponse"
+        "202":
           description: Request accepted for processing
           content:
             application/json:
@@ -431,71 +429,72 @@ paths:
                 discriminator:
                   propertyName: type
                   mapping:
-                    HEDGE: '#/components/schemas/HedgeProcess'
-                    DELAY: '#/components/schemas/DelayProcess'
-                    MANUAL: '#/components/schemas/ManualProcess'
+                    HEDGE: "#/components/schemas/HedgeProcess"
+                    DELAY: "#/components/schemas/DelayProcess"
+                    MANUAL: "#/components/schemas/ManualProcess"
                 oneOf:
-                  - $ref: '#/components/schemas/HedgeProcess'
-                  - $ref: '#/components/schemas/DelayProcess'
-                  - $ref: '#/components/schemas/ManualProcess'
-        '400':
+                  - $ref: "#/components/schemas/HedgeProcess"
+                  - $ref: "#/components/schemas/DelayProcess"
+                  - $ref: "#/components/schemas/ManualProcess"
+        "400":
           description: Error response
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: '#/components/schemas/InvalidPayloadError'
-                  - $ref: '#/components/schemas/GenericError'
-                  - $ref: '#/components/schemas/ShortMarginError'
-                  - $ref: '#/components/schemas/InvalidRequestBodyError'
-                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
-                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
-                  - $ref: '#/components/schemas/InvalidAmountError'
-                  - $ref: '#/components/schemas/LimitOrOpLotError'
-                  - $ref: '#/components/schemas/CannotGetDealTokenError'
-                  - $ref: '#/components/schemas/ExceedAutoDealLimitError2'
-                  - $ref: '#/components/schemas/InvalidLastDealDurationError'
-                  - $ref: '#/components/schemas/CutLossProcessingError'
-                  - $ref: '#/components/schemas/AccountExpiredError'
-                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
-                  - $ref: '#/components/schemas/ClientLockedTradeError'
-                  - $ref: '#/components/schemas/NotAvailableToAddDealError'
-                  - $ref: '#/components/schemas/NonTradingHourError'
-                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
-                  - $ref: '#/components/schemas/InvalidAccountError'
-                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
-                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
-                  - $ref: '#/components/schemas/OverrideFailError'
-                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
-                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
-                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
-                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
-                  - $ref: '#/components/schemas/LiquidationOnlyError'
-                  - $ref: '#/components/schemas/PriceCheckFailedError'
-                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
-                  - $ref: '#/components/schemas/PriceTagRequiredError'
-        '401':
+                  - $ref: "#/components/schemas/InvalidPayloadError"
+                  - $ref: "#/components/schemas/GenericError"
+                  - $ref: "#/components/schemas/ShortMarginError"
+                  - $ref: "#/components/schemas/InvalidRequestBodyError"
+                  - $ref: "#/components/schemas/InvalidMinimumTradeLotError"
+                  - $ref: "#/components/schemas/InvalidIncrementTradeLotError"
+                  - $ref: "#/components/schemas/InvalidAmountError"
+                  - $ref: "#/components/schemas/LimitOrOpLotError"
+                  - $ref: "#/components/schemas/CannotGetDealTokenError"
+                  - $ref: "#/components/schemas/ExceedAutoDealLimitError2"
+                  - $ref: "#/components/schemas/InvalidLastDealDurationError"
+                  - $ref: "#/components/schemas/CutLossProcessingError"
+                  - $ref: "#/components/schemas/AccountExpiredError"
+                  - $ref: "#/components/schemas/AmountLessThanMinimumOrderSizeError"
+                  - $ref: "#/components/schemas/ClientLockedTradeError"
+                  - $ref: "#/components/schemas/NotAvailableToAddDealError"
+                  - $ref: "#/components/schemas/NonTradingHourError"
+                  - $ref: "#/components/schemas/NotAvailableToTradeThisContractError"
+                  - $ref: "#/components/schemas/InvalidAccountError"
+                  - $ref: "#/components/schemas/NoOpenPositionForLiquidationError"
+                  - $ref: "#/components/schemas/ExceedMaxOrderLotError"
+                  - $ref: "#/components/schemas/OverrideFailError"
+                  - $ref: "#/components/schemas/NoPrivilegeToOverrideError"
+                  - $ref: "#/components/schemas/FreeMarginDeficitExceedOverrideAmountError"
+                  - $ref: "#/components/schemas/ForbiddenToDoSelfOverridingError"
+                  - $ref: "#/components/schemas/NotAllowToDoTradesError"
+                  - $ref: "#/components/schemas/LiquidationOnlyError"
+                  - $ref: "#/components/schemas/PriceCheckFailedError"
+                  - $ref: "#/components/schemas/PartialLiquidationIsNotAllowedError"
+                  - $ref: "#/components/schemas/PriceTagRequiredError"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Float not found.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '409':
-          $ref: '#/components/responses/DuplicateClientOrderIdError'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          $ref: "#/components/responses/DuplicateClientOrderIdError"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: liquidate
   /accountBalance:
     get:
       tags:
@@ -504,32 +503,33 @@ paths:
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AccountBalance'
-        '401':
+                $ref: "#/components/schemas/AccountBalance"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Account not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: accountBalance
   /positionDetail:
     get:
       tags:
@@ -545,107 +545,87 @@ paths:
             type: string
           description: Position reference number
       responses:
-        '200':
+        "200":
           description: Successful response. There is a slight propagation delay for the system to update after a deal is successfully added.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/OpenPositionV2'
-        '400':
+                $ref: "#/components/schemas/OpenPositionV2"
+        "400":
           description: Bad Request - e.g. ref query string is not an integer
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '401':
+                $ref: "#/components/schemas/ErrorResponse"
+        "401":
           description: Unauthorized
-        '404':
+        "404":
           description: Position detail not found
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '503':
-          description: Service Unavailable / Dealer not found
-        '504':
-          description: Gateway Timeout - Dealer response timed out
-        '500':
+                $ref: "#/components/schemas/ErrorResponse"
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+        "503":
+          description: Service Unavailable / Dealer not found
+        "504":
+          description: Gateway Timeout - Dealer response timed out
+      operationId: positionDetail
   /updateEventStream:
     get:
       tags:
         - Account Updates
-      summary: get Position / Order update Event Stream (SSE)
-      description: get Position / Order update Event Stream (SSE)
+      summary: Stream position and order updates (SSE)
+      description: Parse the `data` field of each server-sent event as JSON.
       security:
         - bearerAuth: []
       responses:
-        '200':
+        "200":
           description: Position and order updates. Parse the `data` field of each event as JSON.
           content:
             text/event-stream:
               schema:
                 $ref: "#/components/schemas/SseUpdateEvent"
-        '401':
+        "401":
           description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-        '500':
+        "429":
+          $ref: "#/components/responses/RateLimitedResponse"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: updateEventStream
   /chartCode:
     get:
       tags:
         - Chart Data
-      summary: Get chart instrument code-to-name mapping
-      description: >
-        Returns a mapping of contract code to chart code. No authentication required. 
-        The result is cached in-memory for 30 minutes, so changes may take up to 30 minutes to appear.
+      summary: Look up chart codes by contract code
+      description: |
+        Returns a mapping of contract code to chart code. No authentication required.  The result is cached in-memory for 30 minutes, so changes may take up to 30 minutes to appear.
       responses:
-        '200':
+        "200":
           description: Successful response
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ChartCodeMapping'
-        '500':
+                $ref: "#/components/schemas/ChartCodeMapping"
+        "500":
           description: Internal Server Error
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ErrorResponse'
-
+                $ref: "#/components/schemas/ErrorResponse"
+      operationId: chartCode
 components:
-  responses:
-    RateLimitedResponse:
-      description: Rate limit exceeded
-      content:
-        text/plain:
-          schema:
-            type: string
-          example: Rate limit exceeded
-    DuplicateClientOrderIdError:
-      description: clientOrderId duplicated, a request with this id was already accepted.
-      content:
-        application/json:
-          schema:
-            type: object
-            required:
-              - msg
-            properties:
-              msg:
-                type: string
-                const: DUPLICATE_CLIENT_ORDER_ID
-
   securitySchemes:
     bearerAuth:
       type: http
@@ -667,19 +647,17 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         buyOrSell:
           type: boolean
-          description: "true = buy, false = sell"
+          description: true = buy, false = sell
         contractCode:
           type: string
           description: Contract code (e.g., "XAUUSD")
         limitOrStop:
           type: boolean
-          description: "true = limit order, false = stop order"
+          description: true = limit order, false = stop order
         goodTill:
           type: integer
           minimum: 0
@@ -699,14 +677,17 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         price:
+          description: Price requested in the order
           type: number
           format: double
           exclusiveMinimum: 0
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
           exclusiveMinimum: 0
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -714,18 +695,329 @@ components:
           type: string
           description: reference of close order, default "-1"
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
-
     AddOrderResponse:
       type: object
       required:
         - orderNo
       properties:
         orderNo:
+          description: Order number
           type: string
-
+    DelayProcess:
+      type: object
+      description: Waiting for process
+      properties:
+        type:
+          description: How the trade is processed
+          type: string
+          const: DELAY
+      required:
+        - type
+    ManualProcess:
+      type: object
+      description: Waiting for process
+      properties:
+        type:
+          description: How the trade is processed
+          type: string
+          const: MANUAL
+      required:
+        - type
+    InvalidPayloadError:
+      type: object
+      description: Invalid payload
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: INVALID_PAYLOAD
+        description:
+          description: Details of the invalid request
+          type: string
+      required:
+        - msg
+    GenericError:
+      type: object
+      description: Generic Error
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+      required:
+        - msg
+    ShortMarginError:
+      type: object
+      description: Reject by Short Margin, check `extra` for the details
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "706"
+      required:
+        - msg
+    LiquidationExistError:
+      type: object
+      description: Liquidation order type already existed
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "600"
+      required:
+        - msg
+    UnableToEditAlertedOrderError:
+      type: object
+      description: Unable to edit alerted order
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "601"
+      required:
+        - msg
+    ExceedAutoDealLimitError:
+      type: object
+      description: Exceed Auto Deal Limit (order routing limit)
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "618"
+      required:
+        - msg
+    InvalidMinimumTradeLotError:
+      type: object
+      description: Invalid Minimum Trade LOT
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "620"
+      required:
+        - msg
+    InvalidIncrementTradeLotError:
+      type: object
+      description: Invalid Increment Trade Lot
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "621"
+      required:
+        - msg
+    InvalidAmountError:
+      type: object
+      description: Invalid Amount
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "622"
+      required:
+        - msg
+    LimitOrOpLotError:
+      type: object
+      description: Exceed [Gross Order / Margin / Trade Limit or [Max Net / Contract Max Net] OP Lot
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "706"
+      required:
+        - msg
+    CannotGetDealTokenError:
+      type: object
+      description: Cannot get deal token
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "710"
+      required:
+        - msg
+    CutLossProcessingError:
+      type: object
+      description: Cut Loss Processing
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "716"
+      required:
+        - msg
+    AmountLessThanMinimumOrderSizeError:
+      type: object
+      description: Amount Less than Minimum Order Size
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "720"
+      required:
+        - msg
+    ClientLockedTradeError:
+      type: object
+      description: Client locked trade
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "723"
+      required:
+        - msg
+    NotAvailableToAddOrModifyOrderError:
+      type: object
+      description: Not Available to add/modify order
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "931"
+      required:
+        - msg
+    NotAvailableToTradeThisContractError:
+      type: object
+      description: Not Available to trade this contract
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "934"
+      required:
+        - msg
+    InvalidAccountError:
+      type: object
+      description: Invalid account
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "935"
+      required:
+        - msg
+    InvalidStopOrderError:
+      type: object
+      description: Invalid Stop Order
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "936"
+      required:
+        - msg
+    NoOpenPositionForLiquidationError:
+      type: object
+      description: No open position for liquidation
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "937"
+      required:
+        - msg
+    ExceedMaxOrderLotError:
+      type: object
+      description: Exceed Max Order Lot
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "939"
+      required:
+        - msg
+    OverrideFailError:
+      type: object
+      description: Override Fail. Invalid password or the Override User is not Active
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "940"
+      required:
+        - msg
+    NoPrivilegeToOverrideError:
+      type: object
+      description: No privilege to do override
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "941"
+      required:
+        - msg
+    FreeMarginDeficitExceedOverrideAmountError:
+      type: object
+      description: Free margin Deficit exceeds your authorized Override Amount
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "943"
+      required:
+        - msg
+    ForbiddenToDoSelfOverridingError:
+      type: object
+      description: Forbidden to do self Overriding
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "945"
+      required:
+        - msg
+    NotAllowToDoTradesError:
+      type: object
+      description: Not allow to do trades
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "948"
+      required:
+        - msg
+    LiquidationOnlyError:
+      type: object
+      description: Liquidation Only
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "954"
+      required:
+        - msg
+    PriceCheckFailedError:
+      type: object
+      description: Price Check Failed
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "1010"
+      required:
+        - msg
+    PartialLiquidationIsNotAllowedError:
+      type: object
+      description: Partial Liquidation is not allowed
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "1011"
+      required:
+        - msg
+    ErrorResponse:
+      type: object
+      description: Error response
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+      required:
+        - msg
     EditOrderRequest:
       type: object
       required:
@@ -735,17 +1027,18 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         orderNo:
+          description: Order number
           type: string
         price:
+          description: Price requested in the order
           type: number
           format: double
           exclusiveMinimum: 0
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
@@ -755,6 +1048,7 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -764,6 +1058,7 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -778,8 +1073,18 @@ components:
         - orderNo
       properties:
         orderNo:
+          description: Order number
           type: string
-
+    InvalidRequestBodyError:
+      type: object
+      description: Invalid Request Body
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "400"
+      required:
+        - msg
     CancelOrderRequest:
       type: object
       required:
@@ -787,20 +1092,50 @@ components:
         - comment
       properties:
         orderNo:
+          description: Order number
           type: string
         comment:
+          description: Note attached to the order
           type: string
-
+    CannotCancelOrderError:
+      type: object
+      description: Cannot Cancel Order, `EnableAETrade` is 0 or `AlertPrice` is not null
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "602"
+      required:
+        - msg
+    NonTradingHourError:
+      type: object
+      description: Non-Trading Hour
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "933"
+      required:
+        - msg
+    OrderExecutionPendingError:
+      type: object
+      description: Order Execution Pending
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "1002"
+      required:
+        - msg
     AddDealRequest:
       oneOf:
-        - $ref: '#/components/schemas/AddDealMarketRequest'
-        - $ref: '#/components/schemas/AddDealQuotedRequest'
+        - $ref: "#/components/schemas/AddDealMarketRequest"
+        - $ref: "#/components/schemas/AddDealQuotedRequest"
       discriminator:
         propertyName: priceMode
         mapping:
-          '1': '#/components/schemas/AddDealMarketRequest'
-          '2': '#/components/schemas/AddDealQuotedRequest'
-
+          "1": "#/components/schemas/AddDealMarketRequest"
+          "2": "#/components/schemas/AddDealQuotedRequest"
     AddDealMarketRequest:
       type: object
       required:
@@ -813,21 +1148,22 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         priceMode:
           type: integer
           const: 1
           description: 1 = market mode (price and priceTag must be omitted; server uses the latest quote)
         contractCode:
+          description: Contract code
           type: string
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
         buyOrSell:
+          description: true for buy, false for sell
           type: boolean
         acceptPips:
           type: integer
@@ -835,6 +1171,7 @@ components:
           default: 0
           description: Slippage tolerance in pips
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -844,6 +1181,7 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -852,7 +1190,6 @@ components:
           minimum: 0
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
-
     AddDealQuotedRequest:
       type: object
       required:
@@ -866,21 +1203,22 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         priceMode:
           type: integer
           const: 2
           description: 2 = quoted mode (price required, priceTag required when server enabled price checking)
         contractCode:
+          description: Contract code
           type: string
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
         buyOrSell:
+          description: true for buy, false for sell
           type: boolean
         acceptPips:
           type: integer
@@ -888,6 +1226,7 @@ components:
           default: 0
           description: Slippage tolerance in pips
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -897,6 +1236,7 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -906,14 +1246,13 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         price:
+          description: Price requested in the order
           type: number
           format: double
         priceTag:
           type: string
-          description: >
-            Quote token in the form `${tag};${price}` (e.g. `LLG1775716357987;4762.9`).
-            reject with `{ "msg": "710" }` when priceTag is stale or invalid.
-            reject with `{ "msg": "2001" }` when priceTag is null and server enabled price checking.
+          description: |
+            Quote token in the form `${tag};${price}` (e.g. `LLG1775716357987;4762.9`). reject with `{ "msg": "710" }` when priceTag is stale or invalid. reject with `{ "msg": "2001" }` when priceTag is null and server enabled price checking.
     AddDealResponse:
       type: object
       required:
@@ -921,11 +1260,12 @@ components:
         - dealRef
       properties:
         netting:
+          description: Whether opposing positions are offset
           type: boolean
           const: false
         dealRef:
+          description: Trade reference number
           type: string
-
     AddDealNettingResponse:
       type: object
       required:
@@ -933,11 +1273,103 @@ components:
         - liquidateRef
       properties:
         netting:
+          description: Whether opposing positions are offset
           type: boolean
           const: true
         liquidateRef:
+          description: Closing transaction reference number
           type: string
-
+    HedgeProcess:
+      type: object
+      description: Hedging in progress
+      properties:
+        type:
+          description: How the trade is processed
+          type: string
+          const: HEDGE
+        ref:
+          description: References of trades being hedged
+          type: array
+          items:
+            type: string
+            description: deal reference number hedging
+        fail:
+          description: Details of failed hedges
+          type: array
+          items:
+            type: object
+            properties:
+              ref:
+                type: string
+                description: Deal reference
+              result:
+                description: Reason the hedge failed
+                oneOf:
+                  - $ref: "#/components/schemas/LPStatusOfflineReject"
+                  - $ref: "#/components/schemas/DelayProcess"
+                  - $ref: "#/components/schemas/GenericError"
+      required:
+        - ref
+        - fail
+    LPStatusOfflineReject:
+      type: object
+      properties:
+        type:
+          type: string
+          const: LP_STATUS_OFFLINE_REJECT
+          description: LP is offline
+      required:
+        - type
+    ExceedAutoDealLimitError2:
+      type: object
+      description: Exceed Auto Deal Limit (deal routing limit)
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "713"
+      required:
+        - msg
+    InvalidLastDealDurationError:
+      type: object
+      description: Invalid Last Deal Duration
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "715"
+      required:
+        - msg
+    AccountExpiredError:
+      type: object
+      description: Account expired
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "718"
+      required:
+        - msg
+    NotAvailableToAddDealError:
+      type: object
+      description: Not Available to add deal
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "932"
+      required:
+        - msg
+    PriceTagRequiredError:
+      type: object
+      description: priceTag required when priceMode=2 (quoted) and server enabled price checking
+      properties:
+        msg:
+          description: Error code or message
+          type: string
+          const: "2001"
+      required:
+        - msg
     EditDealOCOPairRequest:
       type: object
       required:
@@ -947,13 +1379,13 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         orderNo:
+          description: Order number
           type: string
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -963,6 +1395,7 @@ components:
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
           exclusiveMinimum: 0
@@ -971,17 +1404,24 @@ components:
           minimum: 0
           maximum: 2
           description: 0 = Friday, 1 = Cancel, 2 = Day End
-
+    EditDealOcoPairResponse:
+      type: object
+      properties:
+        limitOrderRef:
+          description: Linked limit order number
+          type: string
+        stopOrderRef:
+          description: Linked stop order number
+          type: string
     LiquidateRequest:
       oneOf:
-        - $ref: '#/components/schemas/LiquidateMarketRequest'
-        - $ref: '#/components/schemas/LiquidateQuotedRequest'
+        - $ref: "#/components/schemas/LiquidateMarketRequest"
+        - $ref: "#/components/schemas/LiquidateQuotedRequest"
       discriminator:
         propertyName: priceMode
         mapping:
-          '1': '#/components/schemas/LiquidateMarketRequest'
-          '2': '#/components/schemas/LiquidateQuotedRequest'
-
+          "1": "#/components/schemas/LiquidateMarketRequest"
+          "2": "#/components/schemas/LiquidateQuotedRequest"
     LiquidateMarketRequest:
       type: object
       required:
@@ -993,15 +1433,14 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         priceMode:
           type: integer
           const: 1
           description: 1 = market mode (price and priceTag must be omitted; server uses the latest quote)
         orderNo:
+          description: Order number
           type: string
         acceptPips:
           type: integer
@@ -1009,10 +1448,10 @@ components:
           default: 0
           description: Slippage tolerance in pips
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
-
     LiquidateQuotedRequest:
       type: object
       required:
@@ -1025,15 +1464,14 @@ components:
           type: integer
           minimum: 1
           maximum: 2147483647
-          description: >
-            Optional client-generated integer for duplicate-request detection.
-            Once a request with this id is accepted, any later request reusing the same id
-            for the same account within the trade date is rejected with 409.
+          description: |
+            Optional client-generated integer for duplicate-request detection. Once a request with this id is accepted, any later request reusing the same id for the same account within the trade date is rejected with 409.
         priceMode:
           type: integer
           const: 2
           description: 2 = quoted mode (price required, priceTag required when server enabled price checking)
         orderNo:
+          description: Order number
           type: string
         acceptPips:
           type: integer
@@ -1041,20 +1479,19 @@ components:
           default: 0
           description: Slippage tolerance in pips
         amount:
+          description: Trade quantity
           type: number
           format: double
           exclusiveMinimum: 0
         price:
+          description: Price requested in the order
           type: number
           format: double
           exclusiveMinimum: 0
         priceTag:
           type: string
-          description: >
-            Quote token in the form `${tag};${price}` (e.g. `LLG1775716357987;4762.9`).
-            reject with `{ "msg": "710" }` when priceTag is stale or invalid.
-            reject with `{ "msg": "2001" }` when priceTag is null and server enabled price checking.
-
+          description: |
+            Quote token in the form `${tag};${price}` (e.g. `LLG1775716357987;4762.9`). reject with `{ "msg": "710" }` when priceTag is stale or invalid. reject with `{ "msg": "2001" }` when priceTag is null and server enabled price checking.
     LiquidationResponse:
       type: object
       required:
@@ -1062,9 +1499,11 @@ components:
         - liqRef
       properties:
         netting:
+          description: Whether opposing positions are offset
           type: boolean
           const: false
         liqRef:
+          description: Closing transaction reference number
           type: string
     LiquidationNettingResponse:
       type: object
@@ -1072,44 +1511,47 @@ components:
         - netting
       properties:
         netting:
+          description: Whether opposing positions are offset
           type: boolean
           const: true
         dealRef:
+          description: Trade reference number
           type: string
-    EditDealOcoPairResponse:
-      type: object
-      properties:
-        limitOrderRef:
-          type: string
-        stopOrderRef:
-          type: string
-
     AccountBalance:
       type: object
       properties:
         settleCurrency:
+          description: Currency used for settlement
           type: string
         displayCurrency:
+          description: Currency used to display account values
           type: string
         fixedSettlementExRate:
+          description: Fixed exchange rate used for settlement
           type: number
           format: double
         creditLimit:
+          description: Maximum credit available to the account
           type: number
           format: double
         freeMargin:
+          description: Margin available for new trades
           type: number
           format: double
         balance:
+          description: Account balance before unrealized profit or loss
           type: number
           format: double
         equity:
+          description: Account value including unrealized profit or loss
           type: number
           format: double
         dayPNL:
+          description: Profit or loss for the trading day
           type: number
           format: double
         floatingPNL:
+          description: Unrealized profit or loss on open positions
           type: number
           format: double
         marginRatio:
@@ -1132,148 +1574,162 @@ components:
           type: integer
           description: alert level, 0 = normal, 1 = alert, 2 = call, 3 = cut
         netting:
+          description: Whether opposing positions are offset
           type: boolean
-
     OpenPositionV2:
       type: object
       properties:
         clientOrderId:
           type: integer
-          description: >
-            clientOrderId supplied on the request that opened this position,
-            null when the position was not opened with one.
+          description: |
+            clientOrderId supplied on the request that opened this position, null when the position was not opened with one.
         interest:
+          description: Interest on the position
           type: number
           format: double
         storage:
+          description: Storage fee for the position
           type: number
           format: double
         orderNo:
+          description: Order number
           type: integer
         contractCode:
+          description: Contract code
           type: string
         buyOrSell:
+          description: true for buy, false for sell
           type: boolean
         amount:
+          description: Trade quantity
           type: number
           format: double
         execPrice:
+          description: Price at which the trade was filled
           type: number
           format: double
         floating:
+          description: Unrealized profit or loss on this position
           type: number
           format: double
         revalueRate:
+          description: Rate used to revalue the position
           type: number
           format: double
         createdTime:
+          description: Creation time
           type: string
           format: date-time
         executedTime:
+          description: Trade execution time
           type: string
           format: date-time
         commission:
+          description: Commission charged for the trade
           type: number
           format: double
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
         takeProfitGoodTill:
+          description: Expiry rule (0 = Friday, 1 = until cancelled, 2 = day end)
           type: integer
         stopLossGoodTill:
+          description: Expiry rule (0 = Friday, 1 = until cancelled, 2 = day end)
           type: integer
         takeProfitGoodTillDate:
+          description: Take-profit order expiration time
           type: string
           format: date-time
         stopLossGoodTillDate:
+          description: Stop-loss order expiration time
           type: string
           format: date-time
         takeProfitOrder:
-          $ref: '#/components/schemas/Order'
+          description: Linked take-profit order details
+          $ref: "#/components/schemas/Order"
         stopLossOrder:
-          $ref: '#/components/schemas/Order'
-
+          description: Linked stop-loss order details
+          $ref: "#/components/schemas/Order"
     Order:
       type: object
       properties:
         orderNo:
+          description: Order number
           type: integer
         contractCode:
+          description: Contract code
           type: string
         buyOrSell:
+          description: true for buy, false for sell
           type: boolean
         limitOrStop:
+          description: true for a limit order, false for a stop order
           type: boolean
         requestPrice:
+          description: Price requested in the order
           type: number
           format: double
         executedPrice:
+          description: Price at which the trade was filled
           type: number
           format: double
         goodTill:
+          description: Expiry rule (0 = Friday, 1 = until cancelled, 2 = day end)
           type: integer
         goodTillDate:
+          description: Order expiration time
           type: string
           format: date-time
         amount:
+          description: Trade quantity
           type: number
           format: double
         orderType:
+          description: Code identifying the order type
           type: integer
         liquidationMethod:
+          description: Code for the position closing method
           type: integer
         liquidationRef:
+          description: Closing transaction reference number
           type: string
         createdTime:
+          description: Creation time
           type: string
           format: date-time
         executedTime:
+          description: Trade execution time
           type: string
           format: date-time
         takeProfitPrice:
+          description: Price that triggers a take-profit order
           type: number
           format: double
         stopLossPrice:
+          description: Price that triggers a stop-loss order
           type: number
           format: double
-
-    ErrorResponse:
-      type: object
-      description: Error response
-      properties:
-        msg:
-          type: string
-      required:
-        - msg
-
-    ChartCodeMapping:
-      type: object
-      description: >
-        Mapping of contract code to chart code.
-      additionalProperties:
-        type: string
-      example:
-        XAUUSD: XAUUSDUSD
-        EURUSD: EURUSDUSD
-        USDJPY: USDUSDJPY
-
     SseUpdateEvent:
       type: object
       description: A parsed SSE frame with the JSON payload corresponding to its event name.
       properties:
         event:
+          description: Type of account update
           type: string
         data:
+          description: Details of the account update
           anyOf:
             - $ref: "#/components/schemas/PositionUpdate"
             - $ref: "#/components/schemas/WorkingOrderUpdate"
             - $ref: "#/components/schemas/ExecutedOrderUpdate"
             - $ref: "#/components/schemas/CancelledOrderUpdate"
             - $ref: "#/components/schemas/OrderExecuted"
-
     PositionUpdate:
       type: object
       description: "Event: PositionUpdate"
@@ -1294,81 +1750,104 @@ components:
           items:
             type: integer
         orderNos:
+          description: Order numbers affected by the update
           type: array
           items:
             type: string
-
     OpenPositionRecord:
       type: object
       properties:
         orderNo:
+          description: Order number
           type: integer
         contract:
+          description: Contract code
           type: string
         tradeDate:
+          description: Trading date of the transaction
           type: string
         buySell:
+          description: B for buy, S for sell
           type: string
-          enum: [ B, S ]
+          enum:
+            - B
+            - S
         amount:
+          description: Trade quantity
           type: number
           format: double
         execPrice:
+          description: Price at which the trade was filled
           type: number
           format: double
         floating:
+          description: Unrealized profit or loss on this position
           type: number
           format: double
         interest:
+          description: Interest on the position
           type: number
           format: double
         commission:
+          description: Commission charged for the trade
           type: number
           format: double
         revalueRate:
+          description: Rate used to revalue the position
           type: number
           format: double
         storage:
+          description: Storage fee for the position
           type: number
           format: double
         initialRatio:
+          description: Initial margin ratio
           type: number
           format: double
         contractSize:
+          description: Units per lot
           type: number
           format: double
         decimalPlace:
+          description: Decimal places in the contract price
           type: integer
         valueDate:
+          description: Settlement date of the trade
           type: string
         newPosMargin:
+          description: Margin required for a new position
           type: number
           format: double
         hedgePosMargin:
+          description: Margin required for a hedged position
           type: number
           format: double
         floatInterest:
+          description: Interest accrued on the open position
           type: number
           format: double
         latestMargin:
+          description: Most recent margin requirement
           type: number
           format: double
         account:
+          description: Trading account identifier
           type: string
         synNumber:
+          description: Position synchronization number
           type: string
         clientOrderId:
           type: integer
-          description: >
-            clientOrderId supplied on the request that opened this position,
-            null when the position was not opened with one.
+          description: |
+            clientOrderId supplied on the request that opened this position, null when the position was not opened with one.
         createdTime:
+          description: Creation time
           type: string
           format: date-time
         executedTime:
+          description: Trade execution time
           type: string
           format: date-time
-
     WorkingOrderUpdate:
       type: object
       description: "Event: WorkingOrderUpdate"
@@ -1377,6 +1856,7 @@ components:
         - orders
       properties:
         orderNos:
+          description: Order numbers affected by the update
           type: array
           items:
             type: string
@@ -1385,39 +1865,38 @@ components:
           description: Working orders in the same order as orderNos.
           items:
             $ref: "#/components/schemas/WorkingOrder"
-
     WorkingOrder:
       type: object
-      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
       required:
         - orderNo
       properties:
         orderNo:
+          description: Order number
           type: string
         clientOrderId:
+          description: Order ID assigned by the client
           type: integer
           format: int32
           minimum: 1
           maximum: 2147483647
-
     ExecutedOrderUpdate:
       type: object
       description: "Event: ExecutedOrderUpdate"
       properties:
         orderNos:
+          description: Order numbers affected by the update
           type: array
           items:
             type: string
-
     CancelledOrderUpdate:
       type: object
       description: "Event: CanceledOrderUpdate"
       properties:
         orderNos:
+          description: Order numbers affected by the update
           type: array
           items:
             type: string
-
     OrderExecuted:
       type: object
       description: "Event: SystemMessage, Order executed notification (system message with msgcd1=609)"
@@ -1428,427 +1907,40 @@ components:
         msg2:
           type: integer
           description: Execution status
-
-    InvalidRequestBodyError:
+    ChartCodeMapping:
       type: object
-      description: Invalid Request Body
-      properties:
-        msg:
-          type: string
-          const: "400"
-      required:
-        - msg
-
-    GenericError:
-      type: object
-      description: Generic Error
-      properties:
-        msg:
-          type: string
-      required:
-        - msg
-    InvalidPayloadError:
-      type: object
-      description: Invalid payload
-      properties:
-        msg:
-          type: string
-          const: INVALID_PAYLOAD
-        description:
-          type: string
-      required:
-        - msg
-    CannotCancelOrderError:
-      type: object
-      description: Cannot Cancel Order, `EnableAETrade` is 0 or `AlertPrice` is not null
-      properties:
-        msg:
-          type: string
-          const: "602"
-      required:
-        - msg
-
-    ClientLockedTradeError:
-      type: object
-      description: Client locked trade
-      properties:
-        msg:
-          type: string
-          const: "723"
-      required:
-        - msg
-
-    NonTradingHourError:
-      type: object
-      description: Non-Trading Hour
-      properties:
-        msg:
-          type: string
-          const: "933"
-      required:
-        - msg
-
-    OrderExecutionPendingError:
-      type: object
-      description: Order Execution Pending
-      properties:
-        msg:
-          type: string
-          const: "1002"
-      required:
-        - msg
-
-    ShortMarginError:
-      type: object
-      description: Reject by Short Margin, check `extra` for the details
-      properties:
-        msg:
-          type: string
-          const: "706"
-      required:
-        - msg
-
-    LiquidationExistError:
-      type: object
-      description: Liquidation order type already existed
-      properties:
-        msg:
-          type: string
-          const: "600"
-      required:
-        - msg
-
-    UnableToEditAlertedOrderError:
-      type: object
-      description: Unable to edit alerted order
-      properties:
-        msg:
-          type: string
-          const: "601"
-      required:
-        - msg
-
-    ExceedAutoDealLimitError:
-      type: object
-      description: Exceed Auto Deal Limit (order routing limit)
-      properties:
-        msg:
-          type: string
-          const: "618"
-      required:
-        - msg
-
-    InvalidMinimumTradeLotError:
-      type: object
-      description: Invalid Minimum Trade LOT
-      properties:
-        msg:
-          type: string
-          const: "620"
-      required:
-        - msg
-
-    InvalidIncrementTradeLotError:
-      type: object
-      description: Invalid Increment Trade Lot
-      properties:
-        msg:
-          type: string
-          const: "621"
-      required:
-        - msg
-
-    InvalidAmountError:
-      type: object
-      description: Invalid Amount
-      properties:
-        msg:
-          type: string
-          const: "622"
-      required:
-        - msg
-
-    LimitOrOpLotError:
-      type: object
-      description: Exceed [Gross Order / Margin / Trade Limit or [Max Net / Contract Max Net] OP Lot
-      properties:
-        msg:
-          type: string
-          const: "706"
-      required:
-        - msg
-
-    CannotGetDealTokenError:
-      type: object
-      description: Cannot get deal token
-      properties:
-        msg:
-          type: string
-          const: "710"
-      required:
-        - msg
-
-    CutLossProcessingError:
-      type: object
-      description: Cut Loss Processing
-      properties:
-        msg:
-          type: string
-          const: "716"
-      required:
-        - msg
-
-    AmountLessThanMinimumOrderSizeError:
-      type: object
-      description: Amount Less than Minimum Order Size
-      properties:
-        msg:
-          type: string
-          const: "720"
-      required:
-        - msg
-
-    NotAvailableToAddOrModifyOrderError:
-      type: object
-      description: Not Available to add/modify order
-      properties:
-        msg:
-          type: string
-          const: "931"
-      required:
-        - msg
-
-    NotAvailableToTradeThisContractError:
-      type: object
-      description: Not Available to trade this contract
-      properties:
-        msg:
-          type: string
-          const: "934"
-      required:
-        - msg
-
-    InvalidAccountError:
-      type: object
-      description: Invalid account
-      properties:
-        msg:
-          type: string
-          const: "935"
-      required:
-        - msg
-
-    InvalidStopOrderError:
-      type: object
-      description: Invalid Stop Order
-      properties:
-        msg:
-          type: string
-          const: "936"
-      required:
-        - msg
-
-    NoOpenPositionForLiquidationError:
-      type: object
-      description: No open position for liquidation
-      properties:
-        msg:
-          type: string
-          const: "937"
-      required:
-        - msg
-
-    ExceedMaxOrderLotError:
-      type: object
-      description: Exceed Max Order Lot
-      properties:
-        msg:
-          type: string
-          const: "939"
-      required:
-        - msg
-
-    OverrideFailError:
-      type: object
-      description: Override Fail. Invalid password or the Override User is not Active
-      properties:
-        msg:
-          type: string
-          const: "940"
-      required:
-        - msg
-
-    NoPrivilegeToOverrideError:
-      type: object
-      description: No privilege to do override
-      properties:
-        msg:
-          type: string
-          const: "941"
-      required:
-        - msg
-
-    FreeMarginDeficitExceedOverrideAmountError:
-      type: object
-      description: Free margin Deficit exceeds your authorized Override Amount
-      properties:
-        msg:
-          type: string
-          const: "943"
-      required:
-        - msg
-
-    ForbiddenToDoSelfOverridingError:
-      type: object
-      description: Forbidden to do self Overriding
-      properties:
-        msg:
-          type: string
-          const: "945"
-      required:
-        - msg
-
-    NotAllowToDoTradesError:
-      type: object
-      description: Not allow to do trades
-      properties:
-        msg:
-          type: string
-          const: "948"
-      required:
-        - msg
-
-    LiquidationOnlyError:
-      type: object
-      description: Liquidation Only
-      properties:
-        msg:
-          type: string
-          const: "954"
-      required:
-        - msg
-
-    PriceCheckFailedError:
-      type: object
-      description: Price Check Failed
-      properties:
-        msg:
-          type: string
-          const: "1010"
-      required:
-        - msg
-
-    PartialLiquidationIsNotAllowedError:
-      type: object
-      description: Partial Liquidation is not allowed
-      properties:
-        msg:
-          type: string
-          const: "1011"
-      required:
-        - msg
-
-    ExceedAutoDealLimitError2:
-      type: object
-      description: Exceed Auto Deal Limit (deal routing limit)
-      properties:
-        msg:
-          type: string
-          const: "713"
-      required:
-        - msg
-
-    InvalidLastDealDurationError:
-      type: object
-      description: Invalid Last Deal Duration
-      properties:
-        msg:
-          type: string
-          const: "715"
-      required:
-        - msg
-
-    AccountExpiredError:
-      type: object
-      description: Account expired
-      properties:
-        msg:
-          type: string
-          const: "718"
-      required:
-        - msg
-
-    NotAvailableToAddDealError:
-      type: object
-      description: Not Available to add deal
-      properties:
-        msg:
-          type: string
-          const: "932"
-      required:
-        - msg
-    HedgeProcess:
-      type: object
-      description: Hedging in progress
-      properties:
-        type:
-          type: string
-          const: HEDGE
-        ref:
-          type: array
-          items:
-            type: string
-            description: deal reference number hedging
-        fail:
-          type: array
-          items:
+      description: |
+        Mapping of contract code to chart code.
+      additionalProperties:
+        type: string
+      example:
+        XAUUSD: XAUUSDUSD
+        EURUSD: EURUSDUSD
+        USDJPY: USDUSDJPY
+  responses:
+    DuplicateClientOrderIdError:
+      description: clientOrderId duplicated, a request with this id was already accepted.
+      content:
+        application/json:
+          schema:
             type: object
+            required:
+              - msg
             properties:
-              ref:
+              msg:
+                description: Error code or message
                 type: string
-                description: Deal reference
-              result:
-                oneOf:
-                  - $ref: '#/components/schemas/LPStatusOfflineReject'
-                  - $ref: '#/components/schemas/DelayProcess'
-                  - $ref: '#/components/schemas/GenericError'
-      required:
-        - ref
-        - fail
-    DelayProcess:
-      type: object
-      description: Waiting for process
-      properties:
-        type:
-          type: string
-          const: DELAY
-      required:
-        - type
-    ManualProcess:
-      type: object
-      description: Waiting for process
-      properties:
-        type:
-          type: string
-          const: MANUAL
-      required:
-        - type
-    LPStatusOfflineReject:
-      type: object
-      properties:
-        type:
-          type: string
-          const: "LP_STATUS_OFFLINE_REJECT"
-          description: "LP is offline"
-      required:
-        - type
-
-    PriceTagRequiredError:
-      type: object
-      description: priceTag required when priceMode=2 (quoted) and server enabled price checking
-      properties:
-        msg:
-          type: string
-          const: "2001"
-      required:
-        - msg
+                const: DUPLICATE_CLIENT_ORDER_ID
+    RateLimitedResponse:
+      description: Rate limit exceeded
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: Rate limit exceeded
+tags:
+  - name: Account
+  - name: Trading
+  - name: Positions
+  - name: Account Updates
+  - name: Chart Data

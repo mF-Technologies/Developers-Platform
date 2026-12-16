@@ -568,9 +568,6 @@
   "theme.openapi.paramOptions.showOptional": {
     "message": "顯示選填參數"
   },
-  "api.overview.fxserver.description": { "message": "透過 FxServer Trader REST API 提交及管理交易、查詢持倉與帳戶結餘，以及接收帳戶更新。" },
-  "api.overview.webproxy.description": {"message": "透過 WebProxy REST API 用 API Key 換取 Access Token，並查詢帳戶、合約設定及交易紀錄。" },
-  "api.overview.chart.description": { "message": "透過 Realtime Chart Server REST API 查詢支援商品的歷史 K 線、開市價及即時統計資料。" },
   "api.overview.version": { "message": "API 版本" },
   "api.authentication": { "message": "身份驗證" },
   "api.overview.chart.guide": { "message": "有關 chart code 對應、支援週期及 K 線請求，請參閱" },

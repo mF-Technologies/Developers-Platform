@@ -2,7 +2,8 @@ import React, {useEffect} from 'react';
 import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import {useHistory, useLocation} from '@docusaurus/router';
-import Translate, {translate} from '@docusaurus/Translate';
+import Translate from '@docusaurus/Translate';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Heading from '@theme/Heading';
 import CodeBlock from '@theme/CodeBlock';
 import navigation from '@site/src/generated/api-navigation.json';
@@ -11,10 +12,12 @@ import {groupSecuritySchemes} from './authentication';
 
 export default function ApiDocMdx({id}: {id: keyof typeof navigation}) {
   const service = navigation[id];
+  const {i18n: {currentLocale}} = useDocusaurusContext();
+  const locale = currentLocale as keyof typeof service.descriptions;
   const {hash} = useLocation();
   const history = useHistory();
   const apiBase = useBaseUrl(`/docs/api/${service.id}/`);
-  const specUrl = useBaseUrl(`/openapi/${service.spec.split('/').pop()}`);
+  const specUrl = useBaseUrl(`/${service.downloads[locale]}`);
   useEffect(() => {
     const target = resolveLegacyHash(service.aliases, hash);
     if (target?.startsWith('#')) history.replace({hash: target});
@@ -25,11 +28,7 @@ export default function ApiDocMdx({id}: {id: keyof typeof navigation}) {
   const bearerOnly = authGroups.length > 0 && authGroups.every(({scheme}) =>
     scheme.type === 'http' && String(scheme.scheme).toLowerCase() === 'bearer');
   return <>
-    <p>{translate({id: `api.overview.${service.id}.description`, message: {
-      fxserver: 'Submit and manage trades, retrieve positions and account balances, and receive account updates through the FxServer Trader REST API.',
-      webproxy: 'Exchange an API key for an access token and retrieve account, contract and trading-history data through the WebProxy REST API.',
-      chart: 'Retrieve historical candles, open prices and live statistics for supported instruments through the Realtime Chart Server REST API.',
-    }[service.id]})}</p>
+    <p>{service.descriptions[locale]}</p>
     <p className="api-overview-version"><Translate id="api.overview.version">API version</Translate>: <code>{service.version}</code></p>
     <div className="api-overview-actions">
       <a className="button button--outline button--primary" href={specUrl} download>

@@ -6,13 +6,11 @@ Developer onboarding and interactive OpenAPI reference for the Trader platform. 
 
 - Bun 1.3 or newer
 - Node.js 20 or newer for Docusaurus
-- Sibling `../platform-next/document` and `../realtimechartserver/document` checkouts when refreshing source content
 
 ## Local development
 
 ```bash
 bun install
-bun run sync:content
 bun start
 ```
 
@@ -22,28 +20,27 @@ The development server is available at `http://localhost:3000` by default.
 
 Use the [English and Chinese terminology guide](TERMINOLOGY.md) when writing API descriptions, guides and UI labels.
 
-`bun run sync:content` refreshes OpenAPI specifications from the sibling service repositories:
+The repository includes public OpenAPI snapshots in English (`openapi/`),
+Traditional Chinese (`openapi/zh-Hant/`) and Simplified Chinese (`openapi/zh-Hans/`).
+Normal builds and CI use these files directly.
 
-- `openapi/fxserver-trader.yaml`
-- `openapi/webproxy.yml`
-- `openapi/realtime-chart-server.yml`
+To refresh all nine snapshots, use Node.js 22 or newer and Yarn or Corepack.
+Install the upstream document dependencies first. Set `PLATFORM_NEXT_DOCUMENT_DIR`
+to the trusted platform checkout's `document` directory if it is outside
+`../platform-next/document`. Run `bun run sync:content` here. This runs
+`yarn gen:public` in that directory and reads `public-api/generated/static/openapi/`.
+Review the changes and run `bun run test:i18n` before committing the snapshots.
 
-The guides in `docs/` are curated for this developer platform and are not overwritten by content sync. Set `PLATFORM_NEXT_DOCUMENT_DIR` or `REALTIME_CHART_SERVER_DOCUMENT_DIR` to use different source checkouts. The synced files are committed so GitLab CI does not need access to the sibling repositories.
+Maintain endpoint text, schema descriptions and translations upstream.
+Keep related links in `scripts/api-guidance.ts` and user guides in `docs/`.
+The sync and build both check localized contracts against English, apply
+the public allowlist in `redocly.yaml` and remove unused components and Java annotations.
+Run `bun run generate:api` after refreshing specs while the dev server is running.
+The plugin hooks in `api-services.ts` and `scripts/api-page.mustache` render
+the localized pages. Generated pages and navigation data are ignored by Git.
+The original FxServer page URLs remain stable. Downloads use the selected
+language and preserve the upstream operation IDs.
 
-`start`, `build`, `typecheck` and `test:i18n` bundle these committed specifications
-using the public tag allowlist in `redocly.yaml` and remove unused components.
-Reference pages, navigation and downloadable specs use the same filtered bundle.
-Run `bun run generate:api` after changing a spec while the dev server is running.
-The script indexes the filtered operations before Docusaurus renders each locale.
-Edit endpoint definitions in the source spec and localized summaries and related
-links in `scripts/api-guidance.ts`. The plugin generators in `api-services.ts`
-and `scripts/api-page.mustache` produce the final MDX directly. Generated pages
-and navigation data are ignored by Git. Endpoint descriptions stay in canonical
-English. Navigation and API controls use the selected site language. Published
-`/api/*` URLs and `/reference/*` bookmarks redirect to the matching docs, and the
-service overviews still resolve Redoc operation and tag hashes.
-Generated examples and downloads use the Prod Demo URLs set in `scripts/generate-api.ts`.
-Keep referenced YAML files under `openapi/` and include them when syncing a split spec.
 The documentation does not submit API requests.
 Only code samples are mounted; the upstream executable request form is disabled.
 Authentication definitions live on each service overview. Generated introduction

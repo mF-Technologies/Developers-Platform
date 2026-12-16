@@ -7,7 +7,8 @@ import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 import {parse} from 'yaml';
-import {apiServices} from '../api-services';
+import {apiServices, specPath} from '../api-services';
+import {checkTranslation, locales} from './public-specs';
 import {apiGuidance} from './api-guidance';
 import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation} from './api-navigation';
 import navigation from '../src/generated/api-navigation.json';
@@ -39,8 +40,7 @@ function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
 describe('native API generation and bookmark compatibility', () => {
   test('related links only include operations in the published navigation', () => {
     const id = 'fxserver/add-a-new-order';
-    const {summary, related: page} = apiGuidance(id, 'en', new Map());
-    expect(summary).toContain('Place a limit or stop order');
+    const page = apiGuidance(id, 'en', new Map());
     expect(page).not.toContain('#related-apis');
     expect(page).not.toContain('.api.mdx');
     expect(page).toContain('#related-guides');
@@ -53,10 +53,15 @@ describe('native API generation and bookmark compatibility', () => {
       const directory = locale === 'en' ? 'docs' : `i18n/${locale}/docusaurus-plugin-content-docs/current`;
       for (const id of published) {
         const page = readFileSync(resolve(root, directory, 'api', id + '.api.mdx'), 'utf8');
-        const {summary} = apiGuidance(id, locale, new Map());
-        expect(summary).toBeTruthy();
-        expect(page.split(summary)).toHaveLength(2);
-        if (locale !== 'en') expect(summary).toMatch(/\p{Script=Han}/u);
+        const front = parse(page.split(/^---\s*$/m)[1]);
+        const api = JSON.parse(inflateSync(Buffer.from(front.api, 'base64')).toString());
+        const [service, slug] = id.split('/');
+        const operation = Object.values(navigation).find(s => s.id === service)!.operations.find(op => op.id === slug)!;
+        expect(front.title).toBe(operation.titles[locale]);
+        expect(front.sidebar_label).toBe(front.title);
+        expect(api.path).toBe(operation.path);
+        expect(api.method).toBe(operation.method);
+        if (locale !== 'en') expect(front.title).toMatch(/\p{Script=Han}/u);
         expect(page).toContain('#related-guides');
         expect(page).toContain('#related-apis');
         const links = [...page.matchAll(/\]\(\.\.\/([\w/-]+)\.api\.mdx\)/g)].map(match => match[1]);
@@ -70,6 +75,15 @@ describe('native API generation and bookmark compatibility', () => {
           expect(links).toContain('fxserver/add-a-deal');
         }
       }
+    }
+  });
+
+  test('a translation cannot change the contract or literal examples', () => {
+    const spec = {description: 'text', properties: {description: {type: 'integer'}},
+      example: {description: 'literal'}, responses: {200: {description: 'ok'}}};
+    expect(() => checkTranslation(spec, {...spec, description: '文字'}, 'test')).not.toThrow();
+    for (const difference of [{properties: {}}, {example: {description: 'other'}}, {responses: {}}]) {
+      expect(() => checkTranslation(spec, {...spec, ...difference}, 'test')).toThrow('contract');
     }
   });
 
@@ -109,10 +123,21 @@ paths:
 
   for (const service of apiServices) {
     test(`${service.id} download uses public server settings and omits Jackson annotations`, () => {
-      const download = readFileSync(resolve(root, 'static', service.spec), 'utf8');
-      expect(download.match(/^[ \t]*x-(?:class|field)-extra-annotation:/gm)).toBeNull();
-      expect(parse(download).servers?.map((server: {url: string}) => server.url))
-        .toEqual(expectedPublicServers[service.id]);
+      for (const locale of locales) {
+        const file = specPath(service, locale);
+        const download = readFileSync(resolve(root, 'static', file), 'utf8');
+        const spec = parse(download);
+        expect(download.match(/^[ \t]*x-(?:class|field)-extra-annotation:/gm)).toBeNull();
+        expect(spec.servers.map((server: {url: string}) => server.url)).toEqual(expectedPublicServers[service.id]);
+        const serviceNav = navigation[service.specId];
+        expect(serviceNav.downloads[locale]).toBe(file);
+        expect(serviceNav.descriptions[locale]).toBe(spec.info.description);
+        expect(operationKeys(spec)).toEqual(serviceNav.operations.map(op => op.method + ' ' + op.path).sort());
+        for (const op of serviceNav.operations) {
+          expect(spec.paths[op.path][op.method].summary).toBe(op.titles[locale]);
+          expect(spec.paths[op.path][op.method].operationId).toBe(op.operationId);
+        }
+      }
     });
   }
 

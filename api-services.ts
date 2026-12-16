@@ -1,6 +1,5 @@
 import {readFileSync} from 'node:fs';
 import {apiGuidance} from './scripts/api-guidance';
-import type {ApiOperation} from './scripts/api-navigation';
 import type {APIOptions} from 'docusaurus-plugin-openapi-docs/src/types';
 import {createApiPageMD, createInfoPageMD} from 'docusaurus-plugin-openapi-docs/lib/markdown';
 import type {ParameterObject} from 'docusaurus-plugin-openapi-docs/src/openapi/types';
@@ -53,21 +52,28 @@ export const apiRoots = {
   'zh-Hans': 'i18n/zh-Hans/docusaurus-plugin-content-docs/current/api',
 } as const;
 
+export type ApiLocale = keyof typeof apiRoots;
+
+export function specPath(service: typeof apiServices[number], locale: ApiLocale) {
+  return locale === 'en' ? service.spec : service.spec.replace('openapi/', `openapi/${locale}/`);
+}
+
 // The generation command builds this index before invoking Docusaurus.
-function readPublicOperations() {
+function readPublicOperations(locale: ApiLocale) {
   const navigation = JSON.parse(readFileSync('src/generated/api-navigation.json', 'utf8'));
-  const operations = new Map<string, ApiOperation>();
+  const operations = new Map<string, string>();
   for (const service of apiServices) {
-    for (const op of navigation[service.specId].operations) operations.set(`${service.id}/${op.id}`, op);
+    for (const op of navigation[service.specId].operations) {
+      operations.set(`${service.id}/${op.id}`, op.titles[locale]);
+    }
   }
   return operations;
 }
 
-let published: ReturnType<typeof readPublicOperations> | undefined;
-
 function serviceConfig(service: typeof apiServices[number], locale: keyof typeof apiRoots) {
+  let published: ReturnType<typeof readPublicOperations> | undefined;
   return {
-    specPath: `static/${service.spec}`,
+    specPath: `src/generated/${specPath(service, locale)}`,
     outputDir: `${apiRoots[locale]}/${service.id}`,
     template: 'scripts/api-page.mustache',
     hideSendButton: true,
@@ -79,11 +85,9 @@ function serviceConfig(service: typeof apiServices[number], locale: keyof typeof
         if (service.id === 'fxserver' && Object.hasOwn(orderKeywords, page.id)) {
           page.frontMatter.keywords = JSON.stringify(orderKeywords[page.id]);
         }
-        published ??= readPublicOperations();
-        const {summary, related} = apiGuidance(`${service.id}/${page.id}`, locale, published);
-        const original = page.api.description?.trim() === page.title.trim() ? '' : page.api.description;
-        // Keep editorial text out of the serialized API operation.
-        const description = [summary, original].filter(Boolean).join('\n\n');
+        published ??= readPublicOperations(locale);
+        const related = apiGuidance(`${service.id}/${page.id}`, locale, published);
+        const description = page.api.description?.trim() === page.title.trim() ? '' : page.api.description;
         const body = createApiPageMD({...page, api: {...page.api, description}});
         return [body.trimEnd(), related].filter(Boolean).join('\n\n');
       },
