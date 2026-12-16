@@ -217,7 +217,7 @@ const config: Config = {
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} mF Technologies. Developer Platform.`,
+      copyright: `© ${new Date().getFullYear()} mF Technologies. All rights reserved.`,
     },
     docs: {
       sidebar: {
