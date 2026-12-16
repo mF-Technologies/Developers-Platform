@@ -8,17 +8,17 @@ function DocTable(props: ComponentProps<'table'>) {
 function DocTableCell({children, ...props}: ComponentProps<'td'>) {
   const value = React.isValidElement<{children?: React.ReactNode}>(children)
     && children.type === OriginalComponents.code ? children.props.children : null;
-  const operation = typeof value === 'string' && /^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS) (\/\S+)$/.exec(value);
-  if (!operation) return <td {...props}>{children}</td>;
-
-  const [, method, path] = operation;
+  if (typeof value !== 'string') return <td {...props}>{children}</td>;
+  if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)$/.test(value)) {
+    return <td {...props}><span className={`api-method doc-method ${value.toLowerCase()}`}>{value}</span></td>;
+  }
+  if (!/^\/\S+$/.test(value)) return <td {...props}>{children}</td>;
   return (
     <td {...props}>
-      <code className="doc-operation">
-        {method}{' '}
-        <span>{path.split(/(?=\/)/).map((segment, index) => (
+      <code>
+        {value.split(/(?=\/)/).map((segment, index) => (
           <React.Fragment key={index}>{index > 0 && <wbr />}{segment}</React.Fragment>
-        ))}</span>
+        ))}
       </code>
     </td>
   );

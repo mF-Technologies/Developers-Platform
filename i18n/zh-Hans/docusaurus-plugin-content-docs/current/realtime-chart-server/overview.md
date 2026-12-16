@@ -37,12 +37,12 @@ curl "$FXSERVER_URL/chartCode"
 
 ## 可用数据
 
-| 操作 | 用途 |
-| --- | --- |
-| `GET /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | 返回指定交易产品及周期的 OHLC K 线。每次最多请求 1,000 根 K 线。 |
-| `GET /api/instrument/{instrument}/getLastBar/{periodType}` | 返回最新的缓存 OHLC K 线。 |
-| `GET /api/instrument/{instrument}/live-statistics` | 返回受支持统计周期的 open、high 及 low。 |
-| `GET /api/instrument/{instrument}/open-price` | 返回服务定义的交易产品开盘价。 |
+| 方法 | 端点 | 用途 |
+| --- | --- | --- |
+| `GET` | `/api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | 返回指定交易产品及周期的 OHLC K 线。每次最多请求 1,000 根 K 线。 |
+| `GET` | `/api/instrument/{instrument}/getLastBar/{periodType}` | 返回最新的缓存 OHLC K 线。 |
+| `GET` | `/api/instrument/{instrument}/live-statistics` | 返回受支持统计周期的 open、high 及 low。 |
+| `GET` | `/api/instrument/{instrument}/open-price` | 返回服务定义的交易产品开盘价。 |
 
 有关请求及响应结构，请参阅 [Realtime Chart Server API](./openapi)。
 
