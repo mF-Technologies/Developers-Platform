@@ -291,6 +291,22 @@ html {
   }
 }
 
+.main-wrapper main > .container:has(> .docs-copyright) {
+  display: flex;
+  flex-direction: column;
+}
+
+.docs-copyright {
+  margin-top: auto;
+  padding-top: 2rem;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.docs-copyright .footer__copyright {
+  border-top: 1px solid var(--ifm-color-emphasis-300);
+  padding-top: 1rem;
+}
+
 .footer {
   padding-inline: 0;
   border-top: 1px solid var(--ifm-color-emphasis-300);
@@ -403,14 +419,14 @@ html {
   white-space: normal;
 }
 
-.doc-table-scroll :is(td, th) > code:only-child {
+.doc-table-scroll :is(td[data-code-value], th[scope="row"]) > code {
   background: transparent;
   border: 0;
   padding: 0;
 }
 
 /* Let short identifiers set the column minimum without widening the page. */
-.doc-table-scroll td:first-child > code:only-child {
+.doc-table-scroll td[data-code-value]:first-child > code {
   max-width: min(19rem, 36vw);
   overflow-wrap: break-word;
 }

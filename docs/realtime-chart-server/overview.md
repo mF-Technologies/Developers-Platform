@@ -39,10 +39,10 @@ See [`GET /chartCode` in the FxServer Trader API](../fx-server/openapi-trader.md
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | Return OHLC bars for an instrument and period. Request no more than 1,000 bars at a time. |
-| `GET` | `/api/instrument/{instrument}/getLastBar/{periodType}` | Return the latest cached OHLC bar. |
-| `GET` | `/api/instrument/{instrument}/live-statistics` | Return open, high, and low values for the supported statistics windows. |
-| `GET` | `/api/instrument/{instrument}/open-price` | Return the service-defined open price for the instrument. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | Return OHLC bars for an instrument and period. Request no more than 1,000 bars at a time. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/getLastBar/{periodType}` | Return the latest cached OHLC bar. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/live-statistics` | Return open, high, and low values for the supported statistics windows. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/open-price` | Return the service-defined open price for the instrument. |
 
 See the [Realtime Chart Server API reference](./openapi.mdx) for request and response schemas.
 

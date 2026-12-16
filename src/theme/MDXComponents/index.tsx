@@ -5,16 +5,17 @@ function DocTable(props: ComponentProps<'table'>) {
   return <div className="doc-table-scroll"><table {...props} /></div>;
 }
 
+function HttpMethod({children}: {children: string}) {
+  return <span className={`api-method doc-method ${children.toLowerCase()}`}>{children}</span>;
+}
+
 function DocTableCell({children, ...props}: ComponentProps<'td'>) {
   const value = React.isValidElement<{children?: React.ReactNode}>(children)
     && children.type === OriginalComponents.code ? children.props.children : null;
   if (typeof value !== 'string') return <td {...props}>{children}</td>;
-  if (/^(GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS|TRACE)$/.test(value)) {
-    return <td {...props}><span className={`api-method doc-method ${value.toLowerCase()}`}>{value}</span></td>;
-  }
-  if (!/^\/\S+$/.test(value)) return <td {...props}>{children}</td>;
+  if (!/^\/\S+$/.test(value)) return <td {...props} data-code-value>{children}</td>;
   return (
-    <td {...props}>
+    <td {...props} data-code-value>
       <code>
         {value.split(/(?=\/)/).map((segment, index) => (
           <React.Fragment key={index}>{index > 0 && <wbr />}{segment}</React.Fragment>
@@ -24,4 +25,4 @@ function DocTableCell({children, ...props}: ComponentProps<'td'>) {
   );
 }
 
-export default {...OriginalComponents, table: DocTable, td: DocTableCell};
+export default {...OriginalComponents, table: DocTable, td: DocTableCell, HttpMethod};
