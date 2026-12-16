@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 import {parse} from 'yaml';
 import {apiServices} from '../api-services';
-import {addGuidance} from './api-guidance';
+import {apiGuidance} from './api-guidance';
 import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation} from './api-navigation';
 import navigation from '../src/generated/api-navigation.json';
 import {groupSecuritySchemes} from '../src/theme/ApiDocMdx/authentication';
@@ -39,7 +39,8 @@ function operationKeys(spec: any, includeTags?: ReadonlySet<string>): string[] {
 describe('native API generation and bookmark compatibility', () => {
   test('related links only include operations in the published navigation', () => {
     const id = 'fxserver/add-a-new-order';
-    const page = addGuidance('</MethodEndpoint>', id, 'en', new Map());
+    const {summary, related: page} = apiGuidance(id, 'en', new Map());
+    expect(summary).toContain('Place a limit or stop order');
     expect(page).not.toContain('#related-apis');
     expect(page).not.toContain('.api.mdx');
     expect(page).toContain('#related-guides');
@@ -48,12 +49,14 @@ describe('native API generation and bookmark compatibility', () => {
   test('all public operations have localized guidance and working cross-service navigation', () => {
     const published = new Set(Object.values(navigation).flatMap(service =>
       service.operations.map(op => `${service.id}/${op.id}`)));
-    for (const locale of ['en', 'zh-Hant', 'zh-Hans']) {
+    for (const locale of ['en', 'zh-Hant', 'zh-Hans'] as const) {
       const directory = locale === 'en' ? 'docs' : `i18n/${locale}/docusaurus-plugin-content-docs/current`;
       for (const id of published) {
         const page = readFileSync(resolve(root, directory, 'api', id + '.api.mdx'), 'utf8');
-        expect(page).toMatch(/<\/MethodEndpoint>\s+[^<\s]/);
-        if (locale !== 'en') expect(page).toMatch(/<\/MethodEndpoint>\n\n[^\n]*\p{Script=Han}/u);
+        const {summary} = apiGuidance(id, locale, new Map());
+        expect(summary).toBeTruthy();
+        expect(page.split(summary)).toHaveLength(2);
+        if (locale !== 'en') expect(summary).toMatch(/\p{Script=Han}/u);
         expect(page).toContain('#related-guides');
         expect(page).toContain('#related-apis');
         const links = [...page.matchAll(/\]\(\.\.\/([\w/-]+)\.api\.mdx\)/g)].map(match => match[1]);
@@ -136,8 +139,16 @@ paths:
         `i18n/${locale}/docusaurus-plugin-content-docs/current/api`)]) {
         for (const file of readdirSync(resolve(root, directory, service.id)).filter(file => file.endsWith('.mdx'))) {
           const front = parse(readFileSync(resolve(root, directory, service.id, file), 'utf8').split(/^---\s*$/m)[1]);
-          if (file.endsWith('.api.mdx')) expect(front.info_path).toBe(`docs/${service.overview}`);
-          else expect(front.api_overview).toBe(service.overview);
+          if (file.endsWith('.api.mdx')) {
+            expect(front.info_path).toBe(`docs/${service.overview}`);
+            expect(front.hide_send_button).toBe(true);
+            if (service.id === 'fxserver' && front.id === 'add-a-new-order') {
+              expect(front.keywords).toEqual(expect.arrayContaining(['submit order', '掛單', '挂单']));
+            }
+          } else {
+            expect(front.api_overview).toBe(service.overview);
+            expect(front.unlisted).toBe(true);
+          }
         }
       }
       if (Object.keys(generated.securitySchemes).length) {

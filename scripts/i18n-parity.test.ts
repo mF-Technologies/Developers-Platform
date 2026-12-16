@@ -9,6 +9,7 @@ import {parse} from 'yaml';
 import sidebars from '../sidebars';
 import config from '../docusaurus.config';
 import {apiServices} from '../api-services';
+import {apiGuidance} from './api-guidance';
 import navigation from '../src/generated/api-navigation.json';
 import catalog from '../src/mcp-catalog.json';
 import {toolDescriptions, toolLocales} from '../src/components/mcpToolDescriptions';
@@ -34,8 +35,13 @@ function contentFiles(root: string, base = root): string[] {
 
 // Only the editorial summary, related headings and guide labels are localized.
 // Preserve the original API prose, examples, metadata and link destinations.
-function canonicalApiPage(page: string) {
-  return page.replace(/(<\/MethodEndpoint>\n\n)[^\n]+/, '$1')
+function apiSummary(file: string, locale: 'en' | typeof locales[number]) {
+  const id = file.slice('api/'.length, -'.api.mdx'.length);
+  return apiGuidance(id, locale, new Map()).summary;
+}
+
+function canonicalApiPage(page: string, summary: string) {
+  return page.replace(summary, '')
     .replace(/^## .+ (\{\/\*#related-(?:apis|guides)\*\/\})$/gm, '$1')
     .replace(/^- \[[^\]]+\](?=\(\.\.\/\.\.\/.*\.md\)$)/gm, '- []');
 }
@@ -159,8 +165,8 @@ describe('localized public documentation', () => {
       const docs = resolve(root, 'docusaurus-plugin-content-docs/current');
       for (const file of sourceDocs) {
         const content = readFileSync(resolve(docs, file), 'utf8');
-        const prose = file.startsWith('api/')
-          ? content.match(/<\/MethodEndpoint>\s*([^\n]+)/)?.[1] ?? ''
+        const prose = file.endsWith('.api.mdx')
+          ? apiSummary(file, locale)
           : content.replace(/```[\s\S]*?```|`[^`\n]*`/g, '');
         expect(prose, file).not.toMatch(inconsistent);
       }
@@ -177,8 +183,10 @@ describe('localized public documentation', () => {
       for (const file of sourceDocs) {
         const source = readFileSync(resolve(docsRoot, file), 'utf8');
         const localized = readFileSync(resolve(localeRoot, file), 'utf8');
-        if (file.endsWith('.api.mdx')) expect(canonicalApiPage(localized)).toBe(canonicalApiPage(source));
-        else if (file.startsWith('api/')) expect(localized).toBe(source);
+        if (file.endsWith('.api.mdx')) {
+          expect(canonicalApiPage(localized, apiSummary(file, locale)))
+            .toBe(canonicalApiPage(source, apiSummary(file, 'en')));
+        } else if (file.startsWith('api/')) expect(localized).toBe(source);
         else expect(localized).not.toBe(source);
         expect(fencedCodeBlocks(localized)).toEqual(fencedCodeBlocks(source));
       }

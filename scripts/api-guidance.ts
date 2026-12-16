@@ -314,14 +314,11 @@ const languages = {
   'zh-Hans': [2, '相关 API', '相关指南'],
 } as const;
 
-export function addGuidance(contents: string, id: string, locale: keyof typeof languages,
+export function apiGuidance(id: string, locale: keyof typeof languages,
   published: ReadonlyMap<string, ApiOperation>) {
   const entry = help[id];
-  if (!entry) return contents;
+  if (!entry) return {summary: '', related: ''};
   const [index, apiHeading, guideHeading] = languages[locale];
-  const marker = '</MethodEndpoint>';
-  if (!contents.includes(marker)) throw new Error(`${id}: missing endpoint heading`);
-  const page = contents.replace(marker, () => `${marker}\n\n${entry.summary[index]}`);
   const links = entry.related.flatMap(target => {
     const operation = published.get(target);
     if (!operation) return [];
@@ -331,9 +328,9 @@ export function addGuidance(contents: string, id: string, locale: keyof typeof l
     const [file, ...titles] = guides[key];
     return `- [${titles[index]}](../../${file}.md)`;
   });
-  return [
-    page.trimEnd(),
+  const related = [
     ...(links.length ? [`## ${apiHeading} {/*#related-apis*/}`, links.join('\n')] : []),
     `## ${guideHeading} {/*#related-guides*/}`, reading.join('\n'),
-  ].join('\n\n') + '\n';
+  ].join('\n\n');
+  return {summary: entry.summary[index], related};
 }

@@ -1,0 +1,26 @@
+---
+id: {{{id}}}
+title: "{{{title}}}"
+description: "{{{frontMatter.description}}}"
+hide_title: true
+custom_edit_url: null
+{{#api}}
+sidebar_label: "{{{title}}}"
+hide_table_of_contents: true
+api: {{{json}}}
+sidebar_class_name: "{{{method}}} api-method{{#deprecated}} menu__list-item--deprecated{{/deprecated}}"
+info_path: docs/{{{frontMatter.overview}}}
+hide_send_button: true
+{{#frontMatter.keywords}}
+keywords: {{{frontMatter.keywords}}}
+{{/frontMatter.keywords}}
+{{/api}}
+{{^api}}
+sidebar_label: Introduction
+sidebar_position: 0
+api_overview: {{{frontMatter.overview}}}
+unlisted: true
+{{/api}}
+---
+
+{{{markdown}}}

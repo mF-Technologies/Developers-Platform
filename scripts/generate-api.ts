@@ -1,25 +1,16 @@
-import {mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
 import {resolve, dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inflateSync} from 'node:zlib';
+import {processOpenapiFiles, readOpenapiFiles} from 'docusaurus-plugin-openapi-docs/lib/openapi';
 import {spawnSync} from 'node:child_process';
 import {parse, stringify} from 'yaml';
 import {bundle, loadConfig} from '@redocly/openapi-core';
-import {apiServices} from '../api-services';
+import {apiServices, apiRoots, openApiConfig} from '../api-services';
 import {LocalApiResolver} from './local-api-resolver';
 import {legacyAliases, type ApiOperation} from './api-navigation';
-import {addGuidance} from './api-guidance';
 import {referenceResponses, type ReferenceResponse} from '../src/theme/StatusCodes/referenceResponse';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const locales = ['zh-Hant', 'zh-Hans'] as const;
-// Local search ranks page keywords ahead of matches in the guide text.
-const orderKeywords: Record<string, string[]> = {
-  'add-a-new-order': ['submit order', 'place order', 'pending order', '掛單', '挂单', '下單', '下单'],
-  'add-a-deal': ['market order', 'market deal', '市價單', '市价单', '開倉', '开仓'],
-  'edit-an-existing-order': ['modify order', 'replace order', '改單', '改单', '修改掛單', '修改挂单'],
-  'liquidate-a-position': ['close position', '平倉', '平仓'],
-};
 const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
 const prodDemo = 'https://algomfv22.mfplatform.net';
 const publicServerUrls: Record<(typeof apiServices)[number]['id'], string> = {
@@ -46,43 +37,27 @@ const publicSpecs = await Promise.all(apiServices.map(async service => {
 rmSync(resolve(root, 'static/openapi'), {recursive: true, force: true});
 mkdirSync(resolve(root, 'static/openapi'), {recursive: true});
 for (const spec of publicSpecs) writeFileSync(spec.path, spec.contents);
-const outputRoots = [resolve(root, 'docs/api'), ...locales.map(locale =>
-  resolve(root, `i18n/${locale}/docusaurus-plugin-content-docs/current/api`))];
-// Only dedicated generated trees are replaced; specs and curated docs stay intact.
-for (const output of outputRoots) rmSync(output, {recursive: true, force: true});
-const result = spawnSync(process.execPath, ['node_modules/@docusaurus/core/bin/docusaurus.mjs',
-  'gen-api-docs', 'all'], {cwd: root, stdio: 'inherit'});
-if (result.status !== 0) throw new Error('OpenAPI page generation failed.');
-
+// Resolve cross-service links using the plugin's operation IDs before rendering any pages.
 const navigation: Record<string, unknown> = {};
-const published = new Map<string, ApiOperation>();
+const expectedPages: string[] = [];
 const responseExamples: Record<string, ReferenceResponse[]> = {};
 const methods = new Set(['get', 'post', 'put', 'patch', 'delete', 'head', 'options', 'trace']);
 const fxserverOrderOperations = new Set(['post /addOrder', 'post /editOrder', 'post /cancelOrder']);
 for (const service of apiServices) {
-  const directory = resolve(root, `docs/api/${service.id}`);
+  const options = openApiConfig[service.id];
+  const files = await readOpenapiFiles(resolve(root, options.specPath));
+  const [pages] = await processOpenapiFiles(files, options, options.sidebarOptions);
   const operations: ApiOperation[] = [];
-  for (const file of readdirSync(directory).filter(file => file.endsWith('.mdx'))) {
-    const contents = readFileSync(resolve(directory, file), 'utf8');
-    const frontMatter = contents.split(/^---\s*$/m)[1];
-    const front = parse(frontMatter);
-    if (!file.endsWith('.api.mdx')) {
-      front.api_overview = service.overview;
-      front.unlisted = true;
-    } else {
-      front.info_path = `docs/${service.overview}`;
-      if (service.id === 'fxserver' && Object.hasOwn(orderKeywords, front.id)) {
-        front.keywords = [...(front.keywords ?? []), ...orderKeywords[front.id]];
-      }
+  for (const page of pages) {
+    if (page.type === 'api' || page.type === 'info') {
+      expectedPages.push(`${service.id}/${page.id}.${page.type}.mdx`);
     }
-    writeFileSync(resolve(directory, file), contents.replace(/^---\r?\n[\s\S]*?\r?\n---/,
-      `---\n${stringify(front, {lineWidth: 0})}---`));
-    if (!file.endsWith('.api.mdx')) continue;
-    const api = JSON.parse(inflateSync(Buffer.from(front.api, 'base64')).toString('utf8'));
+    if (page.type !== 'api') continue;
+    const {id, title, api} = page;
     const examples = referenceResponses(api.responses ?? {});
-    if (examples.length) responseExamples[`api/${service.id}/${front.id}`] = examples;
-    operations.push({id: front.id, method: api.method, path: api.path,
-      title: front.title, tags: api.tags ?? [], operationId: api.operationId});
+    if (examples.length) responseExamples[`api/${service.id}/${id}`] = examples;
+    operations.push({id, method: api.method, path: api.path,
+      title, tags: api.tags ?? [], operationId: api.operationId});
   }
   const spec = parse(readFileSync(resolve(root, 'static', service.spec), 'utf8'));
   const expected = Object.values(spec.paths).flatMap(item => Object.keys(item as object)
@@ -112,25 +87,26 @@ for (const service of apiServices) {
   if (Object.keys(securitySchemes).length) aliases['section/Authentication'] = '#authentication';
   navigation[service.specId] = {...service, version: String(spec.info.version), securitySchemes,
     operations, groups, aliases};
-  for (const op of operations) published.set(`${service.id}/${op.id}`, op);
 }
 
-// Cross-service links need the complete public operation list.
-for (const service of apiServices) {
-  const directory = resolve(root, 'docs/api', service.id);
-  for (const file of readdirSync(directory).filter(file => file.endsWith('.mdx'))) {
-    const contents = readFileSync(resolve(directory, file), 'utf8');
-    const id = `${service.id}/${file.replace(/\.api\.mdx$/, '')}`;
-    for (const locale of ['en', ...locales] as const) {
-      const destination = locale === 'en' ? directory
-        : resolve(root, `i18n/${locale}/docusaurus-plugin-content-docs/current/api/${service.id}`);
-      mkdirSync(destination, {recursive: true});
-      writeFileSync(resolve(destination, file), addGuidance(contents, id, locale, published));
-    }
-  }
-}
 const generated = resolve(root, 'src/generated');
 mkdirSync(generated, {recursive: true});
 writeFileSync(resolve(generated, 'api-navigation.json'), JSON.stringify(navigation, null, 2) + '\n');
 writeFileSync(resolve(generated, 'api-response-examples.json'), JSON.stringify(responseExamples, null, 2) + '\n');
+
+// Only the plugin writes MDX. Discard stale pages before regenerating each locale.
+for (const outputDir of Object.values(apiRoots)) {
+  rmSync(resolve(root, outputDir), {recursive: true, force: true});
+}
+const result = spawnSync(process.execPath, ['node_modules/@docusaurus/core/bin/docusaurus.mjs',
+  'gen-api-docs', 'all'], {cwd: root, stdio: 'inherit'});
+if (result.status !== 0) throw new Error('OpenAPI page generation failed.');
+
+for (const [locale, outputDir] of Object.entries(apiRoots)) {
+  for (const page of expectedPages) {
+    if (!existsSync(resolve(root, outputDir, page))) {
+      throw new Error(`Missing generated page for ${locale}: ${page}`);
+    }
+  }
+}
 console.info(`Generated ${Object.values(navigation).length} API services in three locales.`);

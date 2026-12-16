@@ -33,10 +33,13 @@ The guides in `docs/` are curated for this developer platform and are not overwr
 `start`, `build`, `typecheck` and `test:i18n` bundle these committed specifications
 using the public tag allowlist in `redocly.yaml` and remove unused components.
 Reference pages, navigation and downloadable specs use the same filtered bundle.
-Run `bun run generate:api` after changing a spec while
-the dev server is running. Generated `docs/api/`, locale copies and navigation data
-are ignored; edit the source spec instead. Endpoint descriptions stay in canonical
-English; navigation and API controls use the selected site language. Published
+Run `bun run generate:api` after changing a spec while the dev server is running.
+The script indexes the filtered operations before Docusaurus renders each locale.
+Edit endpoint definitions in the source spec and localized summaries and related
+links in `scripts/api-guidance.ts`. The plugin generators in `api-services.ts`
+and `scripts/api-page.mustache` produce the final MDX directly. Generated pages
+and navigation data are ignored by Git. Endpoint descriptions stay in canonical
+English. Navigation and API controls use the selected site language. Published
 `/api/*` URLs and `/reference/*` bookmarks redirect to the matching docs, and the
 service overviews still resolve Redoc operation and tag hashes.
 Generated examples and downloads use the Prod Demo URLs set in `scripts/generate-api.ts`.

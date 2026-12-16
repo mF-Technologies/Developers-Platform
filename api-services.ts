@@ -1,4 +1,8 @@
-import {createApiPageMD} from 'docusaurus-plugin-openapi-docs/lib/markdown';
+import {readFileSync} from 'node:fs';
+import {apiGuidance} from './scripts/api-guidance';
+import type {ApiOperation} from './scripts/api-navigation';
+import type {APIOptions} from 'docusaurus-plugin-openapi-docs/src/types';
+import {createApiPageMD, createInfoPageMD} from 'docusaurus-plugin-openapi-docs/lib/markdown';
 import type {ParameterObject} from 'docusaurus-plugin-openapi-docs/src/openapi/types';
 
 // These examples follow the Chart Server guide and supplement the generated pages.
@@ -34,23 +38,67 @@ export const apiServices = [
     specId: 'realtime-chart-server-openapi'},
 ] as const;
 
-export const openApiConfig = Object.fromEntries(apiServices.map(service => [service.id, {
-  specPath: `static/${service.spec}`,
-  outputDir: `docs/api/${service.id}`,
-  hideSendButton: true,
-  externalJsonProps: false,
-  markdownGenerators: {
-    createApiPageMD: (page: Parameters<typeof createApiPageMD>[0]) => {
-      // The plugin serializes page.api after rendering the MDX.
-      if (service.id === 'chart') addChartPathParameters(page.api);
-      return createApiPageMD({
-        ...page,
-        api: {
-          ...page.api,
-          description: page.api.description?.trim() === page.title.trim() ? undefined : page.api.description,
-        },
-      });
+// Local search ranks page keywords ahead of matches in the guide text.
+const orderKeywords: Record<string, string[]> = {
+  'add-a-new-order': ['submit order', 'place order', 'pending order', '掛單', '挂单', '下單', '下单'],
+  'add-a-deal': ['market order', 'market deal', '市價單', '市价单', '開倉', '开仓'],
+  'edit-an-existing-order': ['modify order', 'replace order', '改單', '改单', '修改掛單', '修改挂单'],
+  'liquidate-a-position': ['close position', '平倉', '平仓'],
+};
+
+
+export const apiRoots = {
+  en: 'docs/api',
+  'zh-Hant': 'i18n/zh-Hant/docusaurus-plugin-content-docs/current/api',
+  'zh-Hans': 'i18n/zh-Hans/docusaurus-plugin-content-docs/current/api',
+} as const;
+
+// The generation command builds this index before invoking Docusaurus.
+function readPublicOperations() {
+  const navigation = JSON.parse(readFileSync('src/generated/api-navigation.json', 'utf8'));
+  const operations = new Map<string, ApiOperation>();
+  for (const service of apiServices) {
+    for (const op of navigation[service.specId].operations) operations.set(`${service.id}/${op.id}`, op);
+  }
+  return operations;
+}
+
+let published: ReturnType<typeof readPublicOperations> | undefined;
+
+function serviceConfig(service: typeof apiServices[number], locale: keyof typeof apiRoots) {
+  return {
+    specPath: `static/${service.spec}`,
+    outputDir: `${apiRoots[locale]}/${service.id}`,
+    template: 'scripts/api-page.mustache',
+    hideSendButton: true,
+    externalJsonProps: false,
+    markdownGenerators: {
+      createApiPageMD(page) {
+        if (service.id === 'chart') addChartPathParameters(page.api);
+        page.frontMatter.overview = service.overview;
+        if (service.id === 'fxserver' && Object.hasOwn(orderKeywords, page.id)) {
+          page.frontMatter.keywords = JSON.stringify(orderKeywords[page.id]);
+        }
+        published ??= readPublicOperations();
+        const {summary, related} = apiGuidance(`${service.id}/${page.id}`, locale, published);
+        const original = page.api.description?.trim() === page.title.trim() ? '' : page.api.description;
+        // Keep editorial text out of the serialized API operation.
+        const description = [summary, original].filter(Boolean).join('\n\n');
+        const body = createApiPageMD({...page, api: {...page.api, description}});
+        return [body.trimEnd(), related].filter(Boolean).join('\n\n');
+      },
+      createInfoPageMD(page) {
+        page.frontMatter.overview = service.overview;
+        return createInfoPageMD(page);
+      },
     },
-  },
-  sidebarOptions: {groupPathsBy: 'tag'},
-}]));
+    sidebarOptions: {groupPathsBy: 'tag'},
+  } satisfies APIOptions;
+}
+
+export const openApiConfig = Object.fromEntries(apiServices.flatMap(service =>
+  (Object.keys(apiRoots) as (keyof typeof apiRoots)[]).map(locale => [
+    locale === 'en' ? service.id : `${service.id}-${locale}`,
+    serviceConfig(service, locale),
+  ] as const),
+));
