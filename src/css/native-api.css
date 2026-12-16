@@ -349,6 +349,11 @@ main .col > div:has(> article > .theme-doc-markdown > .api-overview-version) {
 .api-parameters-table thead th:nth-child(1) { width: 26%; }
 .api-parameters-table thead th:nth-child(2) { width: 6rem; }
 .api-parameters-table thead th:nth-child(3) { width: 6rem; }
+@media (min-width: 997px) {
+  .api-parameters-table thead th:nth-child(1) { width: 23%; }
+  .api-parameters-table thead th:nth-child(2),
+  .api-parameters-table thead th:nth-child(3) { width: 5.625rem; }
+}
 .api-required-compact { display: none; }
 
 @media (max-width: 575px) {

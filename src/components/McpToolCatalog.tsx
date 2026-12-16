@@ -215,7 +215,7 @@ export default function McpToolCatalog(): React.JSX.Element {
   });
 
   return (
-    <div className={styles.catalog}>
+    <div className={styles.catalog} data-mcp-catalog="">
       <label className={styles.search}>
         {labels.search}
         <input type="search" value={query} onChange={event => setQuery(event.currentTarget.value)} />

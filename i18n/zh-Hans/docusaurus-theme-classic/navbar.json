@@ -1,8 +1,4 @@
 {
-  "title": {
-    "message": "开发者平台",
-    "description": "The title in the navbar"
-  },
   "logo.alt": {
     "message": "mF Technologies",
     "description": "The alt text of navbar logo"

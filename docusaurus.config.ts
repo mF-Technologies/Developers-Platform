@@ -22,6 +22,11 @@ const config: Config = {
     v4: true,
   },
 
+  // Share theme preferences across locale-specific base URLs.
+  storage: {
+    namespace: 'mft-developer-platform',
+  },
+
   url: siteUrl.origin,
   baseUrl: process.env.BASE_URL ?? inferredBaseUrl,
   organizationName: 'mF Technologies',
@@ -62,7 +67,7 @@ const config: Config = {
       language: ['en', 'zh'],
       indexBlog: false,
       highlightSearchTermsOnTargetPage: true,
-      searchBarShortcutHint: false,
+      searchBarShortcutHint: true,
     }],
   ],
 
@@ -110,7 +115,6 @@ const config: Config = {
       },
     ],
     navbar: {
-      title: 'DEVELOPER PLATFORM',
       logo: {
         alt: 'mF Technologies',
         src: 'img/mf-technologies.svg',
@@ -152,6 +156,7 @@ const config: Config = {
         },
         {
           type: 'localeDropdown',
+          className: 'navbar-language',
           position: 'right',
         },
         {
