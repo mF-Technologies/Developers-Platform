@@ -15,7 +15,7 @@ paths:
       description: 获取最近 5 分钟、60 分钟、1 天和 52 周的统计数据。
       operationId: getInstrumentLiveStatistics
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
@@ -24,17 +24,17 @@ paths:
                 properties:
                   5min:
                     description: 最近 5 分钟的统计数据
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   60min:
                     description: 最近 60 分钟的统计数据
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   1day:
                     description: 最近 1 天的统计数据
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   52week:
                     description: 最近 52 周的统计数据
-                    $ref: "#/components/schemas/liveStatistics"
-        "400":
+                    $ref: '#/components/schemas/liveStatistics'
+        '400':
           description: 品种名称无效或不支持该时间序列类型
   /api/instrumentnames:
     get:
@@ -44,7 +44,7 @@ paths:
       description: 查找每个平台合约 ID 对应的图表品种代码。
       operationId: getInstrumentNames
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
@@ -61,7 +61,7 @@ paths:
       description: 获取指定品种的开盘价。
       operationId: getInstrumentOpenPrice
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
@@ -71,9 +71,9 @@ paths:
                   open:
                     description: 该周期的开盘价
                     type: number
-        "400":
+        '400':
           description: 品种名称无效
-        "404":
+        '404':
           description: 未找到该品种的开盘价
   /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}:
     get:
@@ -83,15 +83,15 @@ paths:
       description: 按结束时间和数量查询历史 K 线。
       operationId: getChartBarsByEndTimeAndBarNumber
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/chartBarModel"
-        "400":
+                  $ref: '#/components/schemas/chartBarModel'
+        '400':
           description: 品种名称或周期类型无效
   /api/instrument/{instrument}/getLastBar/{periodType}:
     get:
@@ -101,7 +101,7 @@ paths:
       description: 从缓存中获取指定品种和周期的最新一根 K 线。
       operationId: getLastBar
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
@@ -127,7 +127,7 @@ paths:
                   close:
                     description: 该周期的收盘价
                     type: number
-        "400":
+        '400':
           description: 品种名称或周期类型无效
 components:
   schemas:

@@ -1,14 +1,14 @@
 import {describe, expect, test} from 'bun:test';
-import {existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
+import {existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {bundle, loadConfig} from '@redocly/openapi-core';
 import {LocalApiResolver} from './local-api-resolver';
-import {resolve} from 'node:path';
+import {basename, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {inflateSync} from 'node:zlib';
 import {parse} from 'yaml';
 import {apiServices, specPath} from '../api-services';
-import {checkTranslation, locales} from './public-specs';
+import {checkTranslation, locales, publicSpecs} from './public-specs';
 import {apiGuidance} from './api-guidance';
 import {legacyAliases, legacyApiRedirects, resolveLegacyHash, type ApiOperation} from './api-navigation';
 import navigation from '../src/generated/api-navigation.json';
@@ -87,6 +87,25 @@ describe('native API generation and bookmark compatibility', () => {
     }
   });
 
+  for (const level of ['root', 'path', 'operation']) {
+    test(`rejects a different public server at the ${level} level`, async () => {
+      const directory = mkdtempSync(resolve(tmpdir(), 'api-servers-'));
+      try {
+        const {spec} = apiServices[0];
+        const doc = parse(readFileSync(resolve(root, spec), 'utf8'));
+        const item = doc.paths[Object.keys(doc.paths)[0]];
+        const method = methods.find(key => item[key])!;
+        const target = level === 'root' ? doc : level === 'path' ? item : item[method];
+        target.servers = [{url: 'https://example.invalid'}];
+        mkdirSync(resolve(directory, 'en'));
+        writeFileSync(resolve(directory, 'en', basename(spec)), JSON.stringify(doc));
+        await expect(publicSpecs(root, directory)).rejects.toThrow('expected public server');
+      } finally {
+        rmSync(directory, {recursive: true, force: true});
+      }
+    });
+  }
+
   test('bundles nested YAML references within the public spec directory', async () => {
     const directory = mkdtempSync(resolve(tmpdir(), 'api refs-'));
     try {
@@ -122,12 +141,12 @@ paths:
   });
 
   for (const service of apiServices) {
-    test(`${service.id} download uses public server settings and omits Jackson annotations`, () => {
+    test(`${service.id} download matches the public snapshot byte for byte`, () => {
       for (const locale of locales) {
         const file = specPath(service, locale);
-        const download = readFileSync(resolve(root, 'static', file), 'utf8');
-        const spec = parse(download);
-        expect(download.match(/^[ \t]*x-(?:class|field)-extra-annotation:/gm)).toBeNull();
+        const download = readFileSync(resolve(root, 'static', file));
+        expect(download.equals(readFileSync(resolve(root, file)))).toBe(true);
+        const spec = parse(download.toString('utf8'));
         expect(spec.servers.map((server: {url: string}) => server.url)).toEqual(expectedPublicServers[service.id]);
         const serviceNav = navigation[service.specId];
         expect(serviceNav.downloads[locale]).toBe(file);

@@ -24,17 +24,23 @@ The repository includes public OpenAPI snapshots in English (`openapi/`),
 Traditional Chinese (`openapi/zh-Hant/`) and Simplified Chinese (`openapi/zh-Hans/`).
 Normal builds and CI use these files directly.
 
-To refresh all nine snapshots, use Node.js 22 or newer and Yarn or Corepack.
-Install the upstream document dependencies first. Set `PLATFORM_NEXT_DOCUMENT_DIR`
-to the trusted platform checkout's `document` directory if it is outside
-`../platform-next/document`. Run `bun run sync:content` here. This runs
-`yarn gen:public` in that directory and reads `public-api/generated/static/openapi/`.
+To refresh all nine snapshots from a trusted public export, set `PUBLIC_OPENAPI_DIR`
+to its extracted `public/openapi` directory containing `en`, `zh-Hant` and `zh-Hans`.
+Run `bun run sync:content` here. The script validates all nine standalone YAML
+files before copying them unchanged.
+
+Without `PUBLIC_OPENAPI_DIR`, the script runs `yarn gen:public` in the upstream
+document checkout and reads `public-api/generated/static/openapi/`. This option
+requires Node.js 22 or newer, Yarn or Corepack and the upstream document dependencies.
+Set `PLATFORM_NEXT_DOCUMENT_DIR` if the checkout is outside `../platform-next/document`.
 Review the changes and run `bun run test:i18n` before committing the snapshots.
 
 Maintain endpoint text, schema descriptions and translations upstream.
 Keep related links in `scripts/api-guidance.ts` and user guides in `docs/`.
-The sync and build both check localized contracts against English, apply
-the public allowlist in `redocly.yaml` and remove unused components and Java annotations.
+Sync and build check localized contracts against English and reject unexpected
+servers at the document, path or operation level. They also reject specs that
+would change under the public rules in `redocly.yaml`.
+Downloads preserve the upstream YAML, including vendor extensions.
 Run `bun run generate:api` after refreshing specs while the dev server is running.
 The plugin hooks in `api-services.ts` and `scripts/api-page.mustache` render
 the localized pages. Generated pages and navigation data are ignored by Git.

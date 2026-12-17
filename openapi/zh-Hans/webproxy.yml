@@ -16,7 +16,7 @@ paths:
       tags:
         - 账户
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -37,7 +37,7 @@ paths:
                     description: 账户显示货币
                   convOp:
                     type: string
-                    description: "`D` 表示除以汇率，其他值表示乘以汇率。"
+                    description: '`D` 表示除以汇率，其他值表示乘以汇率。'
                   convRate:
                     type: number
                     description: 换算汇率
@@ -52,10 +52,10 @@ paths:
                   - convOp
                   - convRate
                   - settleCurr
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/contractSetting:
     get:
       summary: 查询合约设置
@@ -65,18 +65,18 @@ paths:
       tags:
         - 配置
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/contractSummary"
-        "401":
+                  $ref: '#/components/schemas/contractSummary'
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/executedOrder:
     get:
       summary: 查询已成交订单
@@ -86,11 +86,11 @@ paths:
       tags:
         - 订单
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -108,7 +108,7 @@ paths:
                         - market
                         - stop
                         - limit
-                      description: "`market` 表示市价交易，`stop` 表示止损单，`limit` 表示限价单。"
+                      description: '`market` 表示市价交易，`stop` 表示止损单，`limit` 表示限价单。'
                     tranDate:
                       type: string
                       description: 交易日期
@@ -177,12 +177,12 @@ paths:
                     - executionTime
                     - appID
                     - trigger
-        "400":
+        '400':
           description: 输入无效
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/liquidation:
     get:
       summary: 查询平仓记录
@@ -192,11 +192,11 @@ paths:
       tags:
         - 交易历史
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -218,7 +218,7 @@ paths:
                       type: string
                       description: 原交易日期
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     liqBuySellType:
                       type: boolean
                       description: true 表示买入，false 表示卖出
@@ -232,7 +232,7 @@ paths:
                       type: string
                       description: 平仓交易日期
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     closeRate:
                       type: number
                       description: 平仓成交价
@@ -243,12 +243,12 @@ paths:
                       type: string
                       description: 系统日期
                       format: ISO 8601
-                      example: 2024-01-18T16:45:31.537Z
+                      example: '2024-01-18T16:45:31.537Z'
                     origTranDateTime:
                       type: string
                       description: 系统日期
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                     storage:
                       type: number
                       description: 每手仓储费
@@ -264,12 +264,12 @@ paths:
                     tpRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: 止盈价
                     slRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: 止损价
                   required:
                     - rateDecPt
@@ -291,12 +291,12 @@ paths:
                     - floatInterest
                     - tpRate
                     - slRate
-        "400":
+        '400':
           description: 输入无效
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/openPosition:
     get:
       summary: 查询未平仓头寸
@@ -306,10 +306,10 @@ paths:
       tags:
         - 持仓
       parameters:
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -379,12 +379,12 @@ paths:
                     - openTime
                     - commission
                     - storage
-        "400":
+        '400':
           description: 输入无效
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/cashMovement:
     get:
       summary: 查询资金流水
@@ -394,11 +394,11 @@ paths:
       tags:
         - 账户
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -424,7 +424,7 @@ paths:
                         - Rejected
                         - Pending
                         - Verified
-                      description: "`Confirmed` 表示入金成功，`Rejected` 表示入金被拒绝，`Pending` 表示入金处理中。"
+                      description: '`Confirmed` 表示入金成功，`Rejected` 表示入金被拒绝，`Pending` 表示入金处理中。'
                     linkType:
                       type: number
                       description: 不同数字表示不同的关联类型
@@ -435,7 +435,7 @@ paths:
                       description: 服务器记录的时间
                       type: string
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                   required:
                     - tranDate
                     - ref
@@ -444,12 +444,12 @@ paths:
                     - linkType
                     - amount
                     - systemTime
-        "400":
+        '400':
           description: 输入无效
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/lastConsecutiveTrade:
     get:
       summary: 查询最近连续交易信息
@@ -459,14 +459,14 @@ paths:
       tags:
         - 交易历史
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LastConsecutiveObject"
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+                $ref: '#/components/schemas/LastConsecutiveObject'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/statementSummary:
     get:
       summary: 查询结单摘要
@@ -476,11 +476,11 @@ paths:
       tags:
         - 交易历史
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
@@ -564,12 +564,12 @@ paths:
                   - storage
                   - equity
                   - usableMargin
-        "400":
+        '400':
           description: 输入无效
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/contractSetting/{contractCode}/tradingHour:
     get:
       tags:
@@ -585,7 +585,7 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: 操作成功
           content:
             application/json:
@@ -637,7 +637,7 @@ paths:
                     - startMinute
                     - endHour
                     - endMinute
-        "404":
+        '404':
           description: 找不到合约代码
   /api/tokens/auth:
     post:
@@ -649,7 +649,7 @@ paths:
       security:
         - ApiKeyAuth: []
       responses:
-        "200":
+        '200':
           description: 成功换取访问令牌
           content:
             application/json:
@@ -665,7 +665,7 @@ paths:
                 required:
                   - access_token
                   - expires_in
-        "401":
+        '401':
           description: 未授权
   /api/tokens/traderConfig:
     get:
@@ -677,7 +677,7 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: 成功获取交易配置
           content:
             application/json:
@@ -702,10 +702,10 @@ paths:
                   chartServerApiEndpoint:
                     description: 图表 API 基础地址
                     type: string
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/getContractSetting:
     get:
       summary: 查询指定合约设置
@@ -723,21 +723,21 @@ paths:
             type: string
           description: 合约代码
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContractSettingResponse"
-        "400":
+                $ref: '#/components/schemas/ContractSettingResponse'
+        '400':
           description: 查询参数 `contract` 为空
-        "401":
+        '401':
           description: 未授权
-        "404":
+        '404':
           description: 找不到合约设置
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
   /api/getPositionToday:
     get:
@@ -749,17 +749,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PositionTodayResponse"
-        "401":
+                $ref: '#/components/schemas/PositionTodayResponse'
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
   /api/getOrderToday:
     get:
@@ -771,17 +771,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrderTodayResponse"
-        "401":
+                $ref: '#/components/schemas/OrderTodayResponse'
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
   /api/getOrderDetail:
     get:
@@ -806,22 +806,22 @@ paths:
             type: string
           description: 订单类型（1 表示挂单，2 表示已成交，3 表示已取消）
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "#/components/schemas/WorkingOrderResponse"
-                  - $ref: "#/components/schemas/ExecutedOrderResponse"
-                  - $ref: "#/components/schemas/CancelledOrderResponse"
-        "400":
-          description: "`ref` 或 `type` 为空，或 `type` 不是 1、2、3 中的一个"
-        "401":
+                  - $ref: '#/components/schemas/WorkingOrderResponse'
+                  - $ref: '#/components/schemas/ExecutedOrderResponse'
+                  - $ref: '#/components/schemas/CancelledOrderResponse'
+        '400':
+          description: '`ref` 或 `type` 为空，或 `type` 不是 1、2、3 中的一个'
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
   /api/getLiquidationToday:
     get:
@@ -833,17 +833,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LiquidationTodayResponse"
-        "401":
+                $ref: '#/components/schemas/LiquidationTodayResponse'
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
   /api/getLiquidationDetail:
     get:
@@ -862,19 +862,19 @@ paths:
             type: string
           description: 平仓参考编号
       responses:
-        "200":
+        '200':
           description: 处理成功
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LiquidationDetailResponse"
-        "400":
+                $ref: '#/components/schemas/LiquidationDetailResponse'
+        '400':
           description: 查询参数 `ref` 为空或不是整数
-        "401":
+        '401':
           description: 未授权
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: 服务器内部错误
 components:
   securitySchemes:
@@ -1008,11 +1008,11 @@ components:
       discriminator:
         propertyName: exist
         mapping:
-          lastConsecutiveTradeExist: "#/components/schemas/LastConsecutiveExistObject"
-          lastConsecutiveTradeNotExist: "#/components/schemas/LastConsecutiveNotExistObject"
+          lastConsecutiveTradeExist: '#/components/schemas/LastConsecutiveExistObject'
+          lastConsecutiveTradeNotExist: '#/components/schemas/LastConsecutiveNotExistObject'
       oneOf:
-        - $ref: "#/components/schemas/LastConsecutiveExistObject"
-        - $ref: "#/components/schemas/LastConsecutiveNotExistObject"
+        - $ref: '#/components/schemas/LastConsecutiveExistObject'
+        - $ref: '#/components/schemas/LastConsecutiveNotExistObject'
     LastConsecutiveExistObject:
       type: object
       properties:
@@ -1160,7 +1160,7 @@ components:
         positions:
           type: array
           items:
-            $ref: "#/components/schemas/PositionSummary"
+            $ref: '#/components/schemas/PositionSummary'
           description: 持仓列表
     PositionSummary:
       type: object
@@ -1200,24 +1200,25 @@ components:
           type: string
           format: date-time
           description: 持仓交易日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     OrderTodayResponse:
       type: object
       properties:
         workingOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: 挂单
         executedOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: 已成交订单
         cancelledOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: 已取消订单
     OrderSummary:
       type: object
@@ -1252,7 +1253,8 @@ components:
           type: string
           format: date-time
           description: 订单交易日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     WorkingOrderResponse:
       type: object
       required:
@@ -1274,7 +1276,8 @@ components:
           type: string
           format: date-time
           description: 交易日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: 合约代码
           type: string
@@ -1299,12 +1302,14 @@ components:
           description: 订单成交时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: 订单创建时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: 最后修改订单的交易员 ID
           type: string
@@ -1312,7 +1317,8 @@ components:
           description: 订单最后修改时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 表示有效至周五，1 表示有效至取消，2 表示当日有效
@@ -1320,7 +1326,8 @@ components:
           description: 订单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true 表示限价单，false 表示止损单
@@ -1361,7 +1368,8 @@ components:
           description: 止盈单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: 止损触发价
           type: number
@@ -1373,7 +1381,8 @@ components:
           description: 止损单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         refRate:
           type: number
           format: double
@@ -1402,7 +1411,8 @@ components:
           type: string
           format: date-time
           description: 交易日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: 合约代码
           type: string
@@ -1427,12 +1437,14 @@ components:
           description: 订单成交时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: 订单创建时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: 最后修改订单的交易员 ID
           type: string
@@ -1440,7 +1452,8 @@ components:
           description: 订单最后修改时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 表示有效至周五，1 表示有效至取消，2 表示当日有效
@@ -1448,7 +1461,8 @@ components:
           description: 订单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true 表示限价单，false 表示止损单
@@ -1489,7 +1503,8 @@ components:
           description: 止盈单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: 止损触发价
           type: number
@@ -1501,7 +1516,8 @@ components:
           description: 止损单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         executedPrice:
           description: 实际成交价
           type: number
@@ -1534,7 +1550,8 @@ components:
           type: string
           format: date-time
           description: 交易日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: 合约代码
           type: string
@@ -1559,12 +1576,14 @@ components:
           description: 订单成交时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: 订单创建时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: 最后修改订单的交易员 ID
           type: string
@@ -1572,7 +1591,8 @@ components:
           description: 订单最后修改时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 表示有效至周五，1 表示有效至取消，2 表示当日有效
@@ -1580,7 +1600,8 @@ components:
           description: 订单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true 表示限价单，false 表示止损单
@@ -1622,7 +1643,8 @@ components:
           description: 止盈单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: 止损触发价
           type: number
@@ -1634,14 +1656,15 @@ components:
           description: 止损单到期时间
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     LiquidationTodayResponse:
       type: object
       properties:
         liquidations:
           type: array
           items:
-            $ref: "#/components/schemas/LiquidationSummary"
+            $ref: '#/components/schemas/LiquidationSummary'
           description: 平仓记录列表
     LiquidationSummary:
       type: object
@@ -1684,7 +1707,8 @@ components:
           type: string
           format: date-time
           description: 成交日期
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     LiquidationDetailResponse:
       type: object
       required:
@@ -1723,12 +1747,13 @@ components:
           description: 买单参考编号
         buyClientOrderId:
           type: integer
-          description: "`buyOrderNo` 对应交易的 `clientOrderId`。若未提供，JSON 中会省略此字段。"
+          description: '`buyOrderNo` 对应交易的 `clientOrderId`。若未提供，JSON 中会省略此字段。'
         buyExecutedTime:
           type: string
           format: date-time
           description: 买单成交时间
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         buyExecutedPrice:
           type: number
           format: double
@@ -1738,12 +1763,13 @@ components:
           description: 卖单参考编号
         sellClientOrderId:
           type: integer
-          description: "`sellOrderNo` 对应交易的 `clientOrderId`。若未提供，JSON 中会省略此字段。"
+          description: '`sellOrderNo` 对应交易的 `clientOrderId`。若未提供，JSON 中会省略此字段。'
         sellExecutedTime:
           type: string
           format: date-time
           description: 卖单成交时间
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         sellExecutedPrice:
           type: number
           format: double
@@ -1764,7 +1790,7 @@ components:
       schema:
         type: string
         format: YYYY-MM-DD.
-        example: 2023-07-01
+        example: '2023-07-01'
       required: true
       description: 报表开始日期
     endDate:
@@ -1773,7 +1799,7 @@ components:
       schema:
         type: string
         format: YYYY-MM-DD.
-        example: 2023-12-31
+        example: '2023-12-31'
       required: true
       description: 报表结束日期
     currency:

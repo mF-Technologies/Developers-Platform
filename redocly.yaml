@@ -1,6 +1,5 @@
 plugins:
   - ./redocly-plugins/tag-whitelist.cjs
-  - ./redocly-plugins/public-schema.cjs
 
 decorators:
   tag-whitelist/only:
@@ -15,4 +14,3 @@ decorators:
       - Account Updates
       - Chart Data
   remove-unused-components: on
-  public-schema/remove-jackson-annotations: on

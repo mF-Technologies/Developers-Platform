@@ -15,7 +15,7 @@ paths:
       description: Get statistics for the last 5 minutes, 60 minutes, day and 52 weeks.
       operationId: getInstrumentLiveStatistics
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -24,17 +24,17 @@ paths:
                 properties:
                   5min:
                     description: Statistics for the last 5 minutes
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   60min:
                     description: Statistics for the last 60 minutes
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   1day:
                     description: Statistics for the last day
-                    $ref: "#/components/schemas/liveStatistics"
+                    $ref: '#/components/schemas/liveStatistics'
                   52week:
                     description: Statistics for the last 52 weeks
-                    $ref: "#/components/schemas/liveStatistics"
-        "400":
+                    $ref: '#/components/schemas/liveStatistics'
+        '400':
           description: Invalid instrument name / Unsupported time series type
   /api/instrumentnames:
     get:
@@ -44,7 +44,7 @@ paths:
       description: Find the chart instrument code for each platform contract ID.
       operationId: getInstrumentNames
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -61,7 +61,7 @@ paths:
       description: Get the opening price for an instrument.
       operationId: getInstrumentOpenPrice
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -71,9 +71,9 @@ paths:
                   open:
                     description: Opening price for the period
                     type: number
-        "400":
+        '400':
           description: Invalid instrument name
-        "404":
+        '404':
           description: Instrument open price not found
   /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}:
     get:
@@ -83,15 +83,15 @@ paths:
       description: Retrieve a specified number of bars ending at a given time.
       operationId: getChartBarsByEndTimeAndBarNumber
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/chartBarModel"
-        "400":
+                  $ref: '#/components/schemas/chartBarModel'
+        '400':
           description: Invalid instrument name / Invalid period type
   /api/instrument/{instrument}/getLastBar/{periodType}:
     get:
@@ -101,7 +101,7 @@ paths:
       description: Get the latest cached bar for an instrument and period.
       operationId: getLastBar
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -127,7 +127,7 @@ paths:
                   close:
                     description: Closing price for the period
                     type: number
-        "400":
+        '400':
           description: Invalid instrument name / Invalid period type
 components:
   schemas:

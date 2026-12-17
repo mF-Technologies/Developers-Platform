@@ -2,7 +2,7 @@ import {readFileSync} from 'node:fs';
 import {resolve, basename} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {bundleFromString, loadConfig} from '@redocly/openapi-core';
-import {parse, stringify} from 'yaml';
+import {parse} from 'yaml';
 import {apiServices, apiRoots, specPath} from '../api-services';
 import {LocalApiResolver} from './local-api-resolver';
 
@@ -25,7 +25,7 @@ export function checkTranslation(english: unknown, translated: unknown, name: st
   }
 }
 
-// Normalize translated tags for the English allowlist, then restore them for downloads.
+// Validate a normalized copy. Only the original YAML is eligible for publication.
 export async function publicSpecs(root: string, upstream?: string) {
   const config = await loadConfig({configPath: resolve(root, 'redocly.yaml')});
   const output = new Map<string, string>();
@@ -34,7 +34,15 @@ export async function publicSpecs(root: string, upstream?: string) {
     for (const locale of locales) {
       const dest = specPath(service, locale);
       const file = upstream ? resolve(upstream, locale, basename(dest)) : resolve(root, dest);
-      const spec = parse(readFileSync(file, 'utf8'));
+      const source = readFileSync(file, 'utf8');
+      const spec = parse(source);
+      const expectedServer = 'https://algomfv22.mfplatform.net/' + prefixes[service.id];
+      function checkServers(servers: unknown, location: string) {
+        if (!Array.isArray(servers) || servers.length !== 1 || servers[0]?.url !== expectedServer) {
+          throw new Error(`${dest}: expected public server ${expectedServer} at ${location}`);
+        }
+      }
+      checkServers(spec.servers, 'root');
       const tags: string[] = spec.tags.map((tag: {name: string}) => tag.name);
       const canonical: string[] = locale === 'en' ? tags : english.tags.map((tag: {name: string}) => tag.name);
       if (new Set(tags).size !== tags.length || tags.length !== canonical.length) {
@@ -62,12 +70,14 @@ export async function publicSpecs(root: string, upstream?: string) {
       if (errors.length) throw new Error(`${dest}: ${errors.map(p => p.message).join('; ')}`);
       const published = result.bundle.parsed as typeof spec;
       if (!published.openapi || !Object.keys(published.paths).length ||
-          !isDeepStrictEqual(Object.keys(published.paths), Object.keys(spec.paths))) {
-        throw new Error(`${dest}: expected only public API paths`);
+          !isDeepStrictEqual(published, spec)) {
+        throw new Error(`${dest}: expected a self-contained public spec with only allowed operations and referenced components`);
       }
       for (const [path, item] of Object.entries<any>(published.paths)) {
+        if (item.servers !== undefined) checkServers(item.servers, path);
         for (const [method, op] of Object.entries<any>(item)) {
           if (!/^(get|put|post|delete|options|head|patch|trace)$/.test(method)) continue;
+          if (op.servers !== undefined) checkServers(op.servers, `${method} ${path}`);
           if (!op.operationId || !op.summary?.trim() || (service.id === 'chart' && method !== 'get')) {
             throw new Error(`${dest}: invalid public operation ${method} ${path}`);
           }
@@ -75,10 +85,7 @@ export async function publicSpecs(root: string, upstream?: string) {
       }
       if (locale === 'en') english = published;
       else checkTranslation(english, published, dest);
-      relabel(published, canonical, tags);
-      published.servers = [{url: 'https://algomfv22.mfplatform.net/' + prefixes[service.id],
-        description: spec.servers[0].description}];
-      output.set(dest, stringify(published, {lineWidth: 0}));
+      output.set(dest, source);
     }
   }
   return output;

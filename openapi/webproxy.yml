@@ -16,7 +16,7 @@ paths:
       tags:
         - Account
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -55,10 +55,10 @@ paths:
                   - convOp
                   - convRate
                   - settleCurr
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/contractSetting:
     get:
       summary: Get contract setting
@@ -68,18 +68,18 @@ paths:
       tags:
         - Configuration
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
                 type: array
                 items:
-                  $ref: "#/components/schemas/contractSummary"
-        "401":
+                  $ref: '#/components/schemas/contractSummary'
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/executedOrder:
     get:
       summary: List executed orders
@@ -89,11 +89,11 @@ paths:
       tags:
         - Orders
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -187,12 +187,12 @@ paths:
                     - executionTime
                     - appID
                     - trigger
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/liquidation:
     get:
       summary: List closed positions
@@ -202,11 +202,11 @@ paths:
       tags:
         - Trade History
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -228,7 +228,7 @@ paths:
                       type: string
                       description: Original transaction date
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     liqBuySellType:
                       type: boolean
                       description: |
@@ -245,7 +245,7 @@ paths:
                       type: string
                       description: Liquidated transaction date
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     closeRate:
                       type: number
                       description: Closed Rate
@@ -256,12 +256,12 @@ paths:
                       type: string
                       description: System date
                       format: ISO 8601
-                      example: 2024-01-18T16:45:31.537Z
+                      example: '2024-01-18T16:45:31.537Z'
                     origTranDateTime:
                       type: string
                       description: System date
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                     storage:
                       type: number
                       description: Storage fee per lot
@@ -277,12 +277,12 @@ paths:
                     tpRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: take profit rate
                     slRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: stop loss rate
                   required:
                     - rateDecPt
@@ -304,12 +304,12 @@ paths:
                     - floatInterest
                     - tpRate
                     - slRate
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/openPosition:
     get:
       summary: List open positions
@@ -319,10 +319,10 @@ paths:
       tags:
         - Positions
       parameters:
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -395,12 +395,12 @@ paths:
                     - openTime
                     - commission
                     - storage
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/cashMovement:
     get:
       summary: Get Cash Movement
@@ -410,11 +410,11 @@ paths:
       tags:
         - Account
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -456,7 +456,7 @@ paths:
                       description: Time recorded by the server
                       type: string
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                   required:
                     - tranDate
                     - ref
@@ -465,12 +465,12 @@ paths:
                     - linkType
                     - amount
                     - systemTime
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/lastConsecutiveTrade:
     get:
       summary: Get Last Consecutive Trade Information
@@ -480,14 +480,14 @@ paths:
       tags:
         - Trade History
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LastConsecutiveObject"
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+                $ref: '#/components/schemas/LastConsecutiveObject'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/statementSummary:
     get:
       summary: Get Statement Summary
@@ -497,11 +497,11 @@ paths:
       tags:
         - Trade History
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -585,12 +585,12 @@ paths:
                   - storage
                   - equity
                   - usableMargin
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/contractSetting/{contractCode}/tradingHour:
     get:
       tags:
@@ -606,7 +606,7 @@ paths:
           schema:
             type: string
       responses:
-        "200":
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -659,7 +659,7 @@ paths:
                     - startMinute
                     - endHour
                     - endMinute
-        "404":
+        '404':
           description: Contract code not found
   /api/tokens/auth:
     post:
@@ -671,7 +671,7 @@ paths:
       security:
         - ApiKeyAuth: []
       responses:
-        "200":
+        '200':
           description: Token exchange successful
           content:
             application/json:
@@ -687,7 +687,7 @@ paths:
                 required:
                   - access_token
                   - expires_in
-        "401":
+        '401':
           description: Unauthorized
   /api/tokens/traderConfig:
     get:
@@ -699,7 +699,7 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: Get trade config successful
           content:
             application/json:
@@ -724,10 +724,10 @@ paths:
                   chartServerApiEndpoint:
                     description: Chart API base URL
                     type: string
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
   /api/getContractSetting:
     get:
       summary: Get contract setting for a specific contract
@@ -745,21 +745,21 @@ paths:
             type: string
           description: Contract code
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/ContractSettingResponse"
-        "400":
+                $ref: '#/components/schemas/ContractSettingResponse'
+        '400':
           description: query string 'contract' is empty
-        "401":
+        '401':
           description: Unauthorized
-        "404":
+        '404':
           description: contract setting not found
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
   /api/getPositionToday:
     get:
@@ -771,17 +771,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/PositionTodayResponse"
-        "401":
+                $ref: '#/components/schemas/PositionTodayResponse'
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
   /api/getOrderToday:
     get:
@@ -793,17 +793,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/OrderTodayResponse"
-        "401":
+                $ref: '#/components/schemas/OrderTodayResponse'
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
   /api/getOrderDetail:
     get:
@@ -828,22 +828,22 @@ paths:
             type: string
           description: Order type (1=working, 2=executed, 3=cancelled)
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
                 oneOf:
-                  - $ref: "#/components/schemas/WorkingOrderResponse"
-                  - $ref: "#/components/schemas/ExecutedOrderResponse"
-                  - $ref: "#/components/schemas/CancelledOrderResponse"
-        "400":
+                  - $ref: '#/components/schemas/WorkingOrderResponse'
+                  - $ref: '#/components/schemas/ExecutedOrderResponse'
+                  - $ref: '#/components/schemas/CancelledOrderResponse'
+        '400':
           description: ref / type is empty or type not in 1 / 2 / 3
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
   /api/getLiquidationToday:
     get:
@@ -855,17 +855,17 @@ paths:
       security:
         - trader: []
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LiquidationTodayResponse"
-        "401":
+                $ref: '#/components/schemas/LiquidationTodayResponse'
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
   /api/getLiquidationDetail:
     get:
@@ -884,19 +884,19 @@ paths:
             type: string
           description: Liquidation reference number
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
               schema:
-                $ref: "#/components/schemas/LiquidationDetailResponse"
-        "400":
+                $ref: '#/components/schemas/LiquidationDetailResponse'
+        '400':
           description: query string 'ref' is empty or no integer
-        "401":
+        '401':
           description: Unauthorized
-        "429":
-          $ref: "#/components/responses/RateLimitedResponse"
-        "500":
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
           description: Internal Server Error
 components:
   securitySchemes:
@@ -1031,11 +1031,11 @@ components:
       discriminator:
         propertyName: exist
         mapping:
-          lastConsecutiveTradeExist: "#/components/schemas/LastConsecutiveExistObject"
-          lastConsecutiveTradeNotExist: "#/components/schemas/LastConsecutiveNotExistObject"
+          lastConsecutiveTradeExist: '#/components/schemas/LastConsecutiveExistObject'
+          lastConsecutiveTradeNotExist: '#/components/schemas/LastConsecutiveNotExistObject'
       oneOf:
-        - $ref: "#/components/schemas/LastConsecutiveExistObject"
-        - $ref: "#/components/schemas/LastConsecutiveNotExistObject"
+        - $ref: '#/components/schemas/LastConsecutiveExistObject'
+        - $ref: '#/components/schemas/LastConsecutiveNotExistObject'
     LastConsecutiveExistObject:
       type: object
       properties:
@@ -1184,7 +1184,7 @@ components:
         positions:
           type: array
           items:
-            $ref: "#/components/schemas/PositionSummary"
+            $ref: '#/components/schemas/PositionSummary'
           description: positions
     PositionSummary:
       type: object
@@ -1225,24 +1225,25 @@ components:
           type: string
           format: date-time
           description: Position TranDate
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     OrderTodayResponse:
       type: object
       properties:
         workingOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: Working orders
         executedOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: Executed orders
         cancelledOrders:
           type: array
           items:
-            $ref: "#/components/schemas/OrderSummary"
+            $ref: '#/components/schemas/OrderSummary'
           description: Cancelled orders
     OrderSummary:
       type: object
@@ -1278,7 +1279,8 @@ components:
           type: string
           format: date-time
           description: Order TranDate
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     WorkingOrderResponse:
       type: object
       required:
@@ -1300,7 +1302,8 @@ components:
           type: string
           format: date-time
           description: Transaction Date
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: Contract code
           type: string
@@ -1326,12 +1329,14 @@ components:
           description: Time the order was executed
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: Time the order was created
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: ID of the dealer who last edited the order
           type: string
@@ -1339,7 +1344,8 @@ components:
           description: Time the order was last updated
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 = Friday, 1 = Cancel, 2 = Day End
@@ -1347,7 +1353,8 @@ components:
           description: Order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true = limit order, false = stop order
@@ -1388,7 +1395,8 @@ components:
           description: Take-profit order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: Price that triggers a stop-loss order
           type: number
@@ -1400,7 +1408,8 @@ components:
           description: Stop-loss order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         refRate:
           type: number
           format: double
@@ -1429,7 +1438,8 @@ components:
           type: string
           format: date-time
           description: Transaction Date
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: Contract code
           type: string
@@ -1455,12 +1465,14 @@ components:
           description: Time the order was executed
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: Time the order was created
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: ID of the dealer who last edited the order
           type: string
@@ -1468,7 +1480,8 @@ components:
           description: Time the order was last updated
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 = Friday, 1 = Cancel, 2 = Day End
@@ -1476,7 +1489,8 @@ components:
           description: Order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true = limit order, false = stop order
@@ -1517,7 +1531,8 @@ components:
           description: Take-profit order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: Price that triggers a stop-loss order
           type: number
@@ -1529,7 +1544,8 @@ components:
           description: Stop-loss order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         executedPrice:
           description: Price at which the trade was filled
           type: number
@@ -1562,7 +1578,8 @@ components:
           type: string
           format: date-time
           description: Transaction Date
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         contract:
           description: Contract code
           type: string
@@ -1588,12 +1605,14 @@ components:
           description: Time the order was executed
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         createDate:
           description: Time the order was created
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         editAE:
           description: ID of the dealer who last edited the order
           type: string
@@ -1601,7 +1620,8 @@ components:
           description: Time the order was last updated
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         good:
           type: integer
           description: 0 = Friday, 1 = Cancel, 2 = Day End
@@ -1609,7 +1629,8 @@ components:
           description: Order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         limitOrStop:
           type: boolean
           description: true = limit order, false = stop order
@@ -1651,7 +1672,8 @@ components:
           description: Take-profit order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         stopLossPrice:
           description: Price that triggers a stop-loss order
           type: number
@@ -1663,14 +1685,15 @@ components:
           description: Stop-loss order expiration time
           type: string
           format: date-time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     LiquidationTodayResponse:
       type: object
       properties:
         liquidations:
           type: array
           items:
-            $ref: "#/components/schemas/LiquidationSummary"
+            $ref: '#/components/schemas/LiquidationSummary'
           description: List of liquidations
     LiquidationSummary:
       type: object
@@ -1715,7 +1738,8 @@ components:
           type: string
           format: date-time
           description: Deal tranDate
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
     LiquidationDetailResponse:
       type: object
       required:
@@ -1760,7 +1784,8 @@ components:
           type: string
           format: date-time
           description: Buy order executed time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         buyExecutedPrice:
           type: number
           format: double
@@ -1776,7 +1801,8 @@ components:
           type: string
           format: date-time
           description: Sell order executed time
-          example: 2026-04-28T00:00:00+08:00
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
         sellExecutedPrice:
           type: number
           format: double
@@ -1797,7 +1823,7 @@ components:
       schema:
         type: string
         format: YYYY-MM-DD.
-        example: 2023-07-01
+        example: '2023-07-01'
       required: true
       description: Report begin date
     endDate:
@@ -1806,7 +1832,7 @@ components:
       schema:
         type: string
         format: YYYY-MM-DD.
-        example: 2023-12-31
+        example: '2023-12-31'
       required: true
       description: Report end date
     currency:
