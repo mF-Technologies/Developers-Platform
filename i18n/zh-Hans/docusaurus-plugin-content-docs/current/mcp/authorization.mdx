@@ -1,0 +1,27 @@
+---
+title: 授权
+---
+
+import Link from '@docusaurus/Link';
+
+在交易终端的 **API Key Management** 创建具备 **Read** 权限的 API Key。将获得的设置存入客户端使用的本地账户文件。[设置客户端](../getting-started/connect-your-ai.mdx)
+
+## 交易权限
+
+| 操作 | Read | Read + Trade |
+| --- | --- | --- |
+| 查看余额、持仓和订单 | 可以 | 可以 |
+| 查看报价和历史价格 | 可以 | 可以 |
+| 提交、修改或取消订单 | 不可以 | 须在本地启用并逐笔确认 |
+
+可用行情取决于账户权限。启用交易前请核对是模拟还是真实账户。每笔交易都须在支持的确认表单中批准。[使用 AI 交易](./trading.mdx)
+
+## 移除访问
+
+移除或停用 MCP 设置可断开客户端连接。可在 API Key Management 撤销 API Key，以终止账户层级访问。保留结果未明的执行日志。
+
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
+
+## 客户端验证
+
+[最新版本说明](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest) 列出该版本的验证范围。自动安装测试不代表已验证特定 AI 客户端或人工交易确认。

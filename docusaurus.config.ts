@@ -1,7 +1,10 @@
+import {readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
 import type {Config} from '@docusaurus/types';
 import type * as Preset from '@docusaurus/preset-classic';
 import {themes as prismThemes} from 'prism-react-renderer';
-import {apis} from './openapi.config';
+import {apiServices, openApiConfig} from './api-services';
+import {legacyApiRedirects} from './scripts/api-navigation';
 
 const siteUrl = new URL(
   process.env.CI_PAGES_URL ??
@@ -13,7 +16,16 @@ const inferredBaseUrl = `${siteUrl.pathname.replace(/\/$/, '')}/`;
 const config: Config = {
   title: 'mF Technologies Developer Platform',
   tagline: 'Developer documentation for Trader OpenAPI',
-  favicon: 'img/mf-technologies-mark.svg',
+  favicon: 'img/mf-favicon.png',
+
+  future: {
+    v4: true,
+  },
+
+  // Share theme preferences across locale-specific base URLs.
+  storage: {
+    namespace: 'mft-developer-platform',
+  },
 
   url: siteUrl.origin,
   baseUrl: process.env.BASE_URL ?? inferredBaseUrl,
@@ -37,19 +49,7 @@ const config: Config = {
       {
         docs: {
           sidebarPath: './sidebars.ts',
-          async sidebarItemsGenerator({defaultSidebarItemsGenerator, ...args}) {
-            const items = await defaultSidebarItemsGenerator(args);
-
-            function removeHiddenItems(items: any[]): any[] {
-              return items
-                .filter((item) => !item.customProps?.hidden)
-                .map((item) => item.type === 'category'
-                  ? {...item, items: removeHiddenItems(item.items)}
-                  : item);
-            }
-
-            return removeHiddenItems(items);
-          },
+          docItemComponent: '@theme/ApiItem',
         },
         blog: false,
         theme: {
@@ -59,60 +59,54 @@ const config: Config = {
     ],
   ],
 
+  themes: [
+    'docusaurus-theme-openapi-docs',
+    '@docusaurus/theme-mermaid',
+    ['@easyops-cn/docusaurus-search-local', {
+      hashed: true,
+      language: ['en', 'zh'],
+      indexBlog: false,
+      highlightSearchTermsOnTargetPage: true,
+      searchBarShortcutHint: true,
+    }],
+  ],
+
   plugins: [
-    [
-      '@docusaurus/plugin-content-docs',
-      {
-        id: 'api',
-        path: 'generated/api',
-        routeBasePath: 'api',
-        sidebarPath: './api-sidebars.ts',
-        docItemComponent: '@theme/ApiItem',
-      },
-    ],
-    [
-      'docusaurus-plugin-openapi-docs',
-      {
-        id: 'openapi',
-        docsPluginId: 'api',
-        config: Object.fromEntries(apis.map(({id, spec}) => [id, {
-          specPath: `generated/openapi/${spec}`,
-          outputDir: `generated/api/${id}`,
-          sidebarOptions: {groupPathsBy: 'tag'},
-        }])),
-      },
-    ],
-    [
-      '@docusaurus/plugin-client-redirects',
-      {
-        redirects: apis.map(({id, intro}) => ({
-          from: `/reference/${id}`,
-          to: `/api/${id}/${intro}`,
-        })),
-      },
-    ],
-    function openApiWebpackPlugin() {
+    ['docusaurus-plugin-openapi-docs', {id: 'api', docsPluginId: 'classic', config: openApiConfig}],
+    function legacyApiRoutes(context) {
+      const navigationPath = resolve(context.siteDir, 'src/generated/api-navigation.json');
       return {
-        name: 'openapi-webpack',
-        configureWebpack() {
-          return {
-            resolve: {fallback: {path: require.resolve('path-browserify')}},
-          };
+        name: 'legacy-api-routes',
+        getPathsToWatch: () => [navigationPath],
+        async contentLoaded({actions}) {
+          const navigation = JSON.parse(readFileSync(navigationPath, 'utf8'));
+          for (const {path, destination} of legacyApiRedirects(apiServices, navigation)) {
+            actions.addRoute({
+              path: `${context.baseUrl}${path}`,
+              component: '@site/src/components/LegacyApiRoute.tsx',
+              exact: true,
+              props: {destination},
+            });
+          }
         },
       };
     },
   ],
-
-  themes: ['@docusaurus/theme-mermaid', 'docusaurus-theme-openapi-docs'],
 
   markdown: {
     mermaid: true,
   },
 
   themeConfig: {
+    api: {authPersistence: false, requestCredentials: 'omit'},
+    languageTabs: [
+      {language: 'curl', variant: 'curl', variants: ['curl'], logoClass: 'curl'},
+      {language: 'python', variant: 'requests', variants: ['requests'], logoClass: 'python'},
+      {language: 'javascript', variant: 'fetch', variants: ['fetch'], logoClass: 'javascript'},
+    ],
     colorMode: {
       defaultMode: 'light',
-      respectPrefersColorScheme: false,
+      respectPrefersColorScheme: true,
     },
     metadata: [
       {
@@ -121,7 +115,6 @@ const config: Config = {
       },
     ],
     navbar: {
-      title: 'DEVELOPER PLATFORM',
       logo: {
         alt: 'mF Technologies',
         src: 'img/mf-technologies.svg',
@@ -129,56 +122,90 @@ const config: Config = {
       },
       items: [
         {
-          type: 'docSidebar',
-          sidebarId: 'mainSidebar',
+          to: '/docs/intro',
           position: 'left',
-          label: 'Guides',
+          label: 'Docs',
+          className: 'navbar__section-link',
+          activeBaseRegex: '/docs/(intro|examples|guides|getting-started/(first-request|first-trade|get-prices|credential-safe-logging)|business-logic/[^/]+|realtime-chart-server/overview|fx-server/(general-rest-api-information|price-steaming))/?$',
         },
         {
-          to: '/docs/fx-server/openapi-trader',
-          label: 'Trader API',
+          type: 'dropdown',
+          label: 'API reference',
+          className: 'navbar__section-link',
           position: 'left',
+          activeBaseRegex: '/docs/(api/.*|api-reference|fx-server/openapi-trader|web-proxy/openapi|realtime-chart-server/openapi)/?$',
+          items: [
+            {label: 'API reference overview', to: '/docs/api-reference'},
+            ...apiServices.map(service => ({
+              label: service.label,
+              to: `/docs/${service.overview}`,
+              activeBaseRegex: `/docs/(api/${service.id}/.*|${service.overview})/?$`,
+            })),
+          ],
         },
         {
-          to: '/docs/web-proxy/openapi',
-          label: 'WebProxy API',
+          to: '/docs/mcp/overview',
+          label: 'MCP',
           position: 'left',
+          className: 'navbar__section-link',
+          activeBaseRegex: '/docs/(mcp/[^/]+|getting-started/connect-your-ai)/?$',
         },
         {
-          to: '/docs/realtime-chart-server/openapi',
-          label: 'Chart API',
-          position: 'left',
-        },
-        {
-          to: '/docs/getting-started/first-trade',
-          label: 'Start building',
+          type: 'search',
           position: 'right',
-          className: 'navbar__start-link',
         },
         {
           type: 'localeDropdown',
+          className: 'navbar-language',
           position: 'right',
+        },
+        {
+          href: 'https://github.com/mF-Technologies',
+          label: 'GitHub',
+          className: 'navbar-github',
+          title: 'GitHub',
+          'aria-label': 'GitHub',
+          position: 'right',
+          target: '_blank',
         },
       ],
     },
     footer: {
-      style: 'dark',
+      style: 'light',
       links: [
         {
-          title: 'Onboarding',
+          title: 'Get started',
           items: [
             {label: 'Platform overview', to: '/docs/intro'},
+            {label: 'First API request', to: '/docs/getting-started/first-request'},
             {label: 'Make your first trade', to: '/docs/getting-started/first-trade'},
+            {label: 'Get live prices', to: '/docs/getting-started/get-prices'},
+          ],
+        },
+        {
+          title: 'Guides',
+          items: [
             {label: 'REST essentials', to: '/docs/fx-server/general-rest-api-information'},
-            {label: 'Trader API Client Starter Kit', href: 'https://github.com/mF-Technologies/trader-api-client-starter-kit', target: '_blank'},
+            {label: 'Realtime Chart Server', to: '/docs/realtime-chart-server/overview'},
+            {label: 'Price streaming', to: '/docs/fx-server/price-steaming'},
           ],
         },
         {
           title: 'API reference',
           items: [
+            {label: 'API reference overview', to: '/docs/api-reference'},
             {label: 'FxServer Trader', to: '/docs/fx-server/openapi-trader'},
             {label: 'WebProxy', to: '/docs/web-proxy/openapi'},
             {label: 'Realtime Chart Server', to: '/docs/realtime-chart-server/openapi'},
+          ],
+        },
+        {
+          title: 'MCP & examples',
+          items: [
+            {label: 'Connect your AI tool', to: '/docs/getting-started/connect-your-ai'},
+            {label: 'MCP Tools', to: '/docs/mcp/tools'},
+            {label: 'Trade with AI', to: '/docs/mcp/trading'},
+            {label: 'Examples', to: '/docs/examples'},
           ],
         },
         {
@@ -187,21 +214,38 @@ const config: Config = {
             {label: 'Contracts', to: '/docs/business-logic/contract-overview'},
             {label: 'Currencies', to: '/docs/business-logic/currency-overview'},
             {label: 'Price concepts', to: '/docs/business-logic/price-concept'},
-            {label: 'Chart data and periods', to: '/docs/realtime-chart-server/overview'},
           ],
         },
       ],
-      copyright: `Copyright © ${new Date().getFullYear()} mF Technologies. Developer Platform.`,
+      copyright: `© ${new Date().getFullYear()} mF Technologies. All rights reserved.`,
     },
     docs: {
       sidebar: {
-        hideable: true,
+        hideable: false,
+        autoCollapseCategories: false,
       },
     },
     prism: {
-      theme: prismThemes.github,
-      darkTheme: prismThemes.oneDark,
-      additionalLanguages: ['bash'],
+      theme: {
+        ...prismThemes.github,
+        styles: [
+          ...prismThemes.github.styles,
+          {types: ['comment', 'prolog', 'doctype', 'cdata'], style: {color: '#606b77'}},
+          {types: ['namespace'], style: {opacity: 1}},
+          {types: ['string', 'attr-value'], style: {color: '#ad1554'}},
+          {types: ['entity', 'url', 'symbol', 'number', 'boolean', 'variable',
+            'constant', 'property', 'regex', 'inserted'], style: {color: '#126e6c'}},
+          {types: ['atrule', 'attr-name', 'selector'], style: {color: '#006a95'}},
+          {types: ['function', 'deleted', 'tag'], style: {color: '#b72d3b'}},
+        ],
+      },
+      darkTheme: {
+        ...prismThemes.oneDark,
+        plain: {color: '#cbd5df', backgroundColor: '#202d38'},
+        styles: [...prismThemes.oneDark.styles,
+          {types: ['comment', 'prolog', 'cdata'], style: {color: '#9aa9b5'}}],
+      },
+      additionalLanguages: ['bash', 'powershell'],
     },
     tableOfContents: {
       minHeadingLevel: 2,

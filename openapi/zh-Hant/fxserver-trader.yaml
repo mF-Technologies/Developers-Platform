@@ -1,0 +1,1934 @@
+openapi: 3.1.0
+info:
+  description: 使用 WebProxy 傳回的存取權杖提交和管理訂單、開倉、平倉，並即時接收帳戶更新。
+  title: FxServer Trader API
+  version: '1.0'
+servers:
+  - url: https://algomfv22.mfplatform.net/fapi
+    description: 生產示範環境
+paths:
+  /addOrder:
+    post:
+      tags:
+        - 交易
+      summary: 提交新訂單
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddOrderRequest'
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AddOrderResponse'
+        '202':
+          description: 請求已受理，等待處理
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DelayProcess'
+                  - $ref: '#/components/schemas/ManualProcess'
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/ShortMarginError'
+                  - $ref: '#/components/schemas/LiquidationExistError'
+                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
+                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
+                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
+                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
+                  - $ref: '#/components/schemas/InvalidAmountError'
+                  - $ref: '#/components/schemas/LimitOrOpLotError'
+                  - $ref: '#/components/schemas/CannotGetDealTokenError'
+                  - $ref: '#/components/schemas/CutLossProcessingError'
+                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
+                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
+                  - $ref: '#/components/schemas/InvalidAccountError'
+                  - $ref: '#/components/schemas/InvalidStopOrderError'
+                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
+                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
+                  - $ref: '#/components/schemas/OverrideFailError'
+                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
+                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
+                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
+                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
+                  - $ref: '#/components/schemas/LiquidationOnlyError'
+                  - $ref: '#/components/schemas/PriceCheckFailedError'
+                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
+        '401':
+          description: 未授權
+        '409':
+          $ref: '#/components/responses/DuplicateClientOrderIdError'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+      operationId: addOrder
+  /editOrder:
+    post:
+      tags:
+        - 交易
+      summary: 修改訂單
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditOrderRequest'
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditOrderResponse'
+        '202':
+          description: 請求已受理，等待處理
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/DelayProcess'
+                  - $ref: '#/components/schemas/ManualProcess'
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/ShortMarginError'
+                  - $ref: '#/components/schemas/InvalidRequestBodyError'
+                  - $ref: '#/components/schemas/LiquidationExistError'
+                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
+                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
+                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
+                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
+                  - $ref: '#/components/schemas/InvalidAmountError'
+                  - $ref: '#/components/schemas/LimitOrOpLotError'
+                  - $ref: '#/components/schemas/CannotGetDealTokenError'
+                  - $ref: '#/components/schemas/CutLossProcessingError'
+                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
+                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
+                  - $ref: '#/components/schemas/InvalidAccountError'
+                  - $ref: '#/components/schemas/InvalidStopOrderError'
+                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
+                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
+                  - $ref: '#/components/schemas/OverrideFailError'
+                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
+                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
+                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
+                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
+                  - $ref: '#/components/schemas/LiquidationOnlyError'
+                  - $ref: '#/components/schemas/PriceCheckFailedError'
+                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到訂單
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/DuplicateClientOrderIdError'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: editOrder
+  /cancelOrder:
+    post:
+      tags:
+        - 交易
+      summary: 取消訂單
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CancelOrderRequest'
+      responses:
+        '200':
+          description: 請求成功
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/InvalidRequestBodyError'
+                  - $ref: '#/components/schemas/CannotCancelOrderError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NonTradingHourError'
+                  - $ref: '#/components/schemas/OrderExecutionPendingError'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到訂單
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: cancelOrder
+  /addDeal:
+    post:
+      tags:
+        - 交易
+      summary: 新增交易
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AddDealRequest'
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                discriminator:
+                  propertyName: netting
+                  mapping:
+                    'false': '#/components/schemas/AddDealResponse'
+                    'true': '#/components/schemas/AddDealNettingResponse'
+                oneOf:
+                  - $ref: '#/components/schemas/AddDealResponse'
+                  - $ref: '#/components/schemas/AddDealNettingResponse'
+        '202':
+          description: 請求已受理，等待處理
+          content:
+            application/json:
+              schema:
+                discriminator:
+                  propertyName: type
+                  mapping:
+                    HEDGE: '#/components/schemas/HedgeProcess'
+                    DELAY: '#/components/schemas/DelayProcess'
+                    MANUAL: '#/components/schemas/ManualProcess'
+                oneOf:
+                  - $ref: '#/components/schemas/HedgeProcess'
+                  - $ref: '#/components/schemas/DelayProcess'
+                  - $ref: '#/components/schemas/ManualProcess'
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/ShortMarginError'
+                  - $ref: '#/components/schemas/InvalidRequestBodyError'
+                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
+                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
+                  - $ref: '#/components/schemas/InvalidAmountError'
+                  - $ref: '#/components/schemas/LimitOrOpLotError'
+                  - $ref: '#/components/schemas/CannotGetDealTokenError'
+                  - $ref: '#/components/schemas/ExceedAutoDealLimitError2'
+                  - $ref: '#/components/schemas/InvalidLastDealDurationError'
+                  - $ref: '#/components/schemas/CutLossProcessingError'
+                  - $ref: '#/components/schemas/AccountExpiredError'
+                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NotAvailableToAddDealError'
+                  - $ref: '#/components/schemas/NonTradingHourError'
+                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
+                  - $ref: '#/components/schemas/InvalidAccountError'
+                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
+                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
+                  - $ref: '#/components/schemas/OverrideFailError'
+                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
+                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
+                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
+                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
+                  - $ref: '#/components/schemas/LiquidationOnlyError'
+                  - $ref: '#/components/schemas/PriceCheckFailedError'
+                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
+                  - $ref: '#/components/schemas/PriceTagRequiredError'
+        '401':
+          description: 未授權
+        '409':
+          $ref: '#/components/responses/DuplicateClientOrderIdError'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+      operationId: addDeal
+  /editDealOcoPair:
+    post:
+      tags:
+        - 交易
+      summary: 修改交易的二選一訂單（OCO）
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EditDealOCOPairRequest'
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditDealOcoPairResponse'
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/ShortMarginError'
+                  - $ref: '#/components/schemas/InvalidRequestBodyError'
+                  - $ref: '#/components/schemas/LiquidationExistError'
+                  - $ref: '#/components/schemas/UnableToEditAlertedOrderError'
+                  - $ref: '#/components/schemas/CannotCancelOrderError'
+                  - $ref: '#/components/schemas/ExceedAutoDealLimitError'
+                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
+                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
+                  - $ref: '#/components/schemas/InvalidAmountError'
+                  - $ref: '#/components/schemas/LimitOrOpLotError'
+                  - $ref: '#/components/schemas/CannotGetDealTokenError'
+                  - $ref: '#/components/schemas/CutLossProcessingError'
+                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NotAvailableToAddOrModifyOrderError'
+                  - $ref: '#/components/schemas/NonTradingHourError'
+                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
+                  - $ref: '#/components/schemas/InvalidAccountError'
+                  - $ref: '#/components/schemas/InvalidStopOrderError'
+                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
+                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
+                  - $ref: '#/components/schemas/OverrideFailError'
+                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
+                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
+                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
+                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
+                  - $ref: '#/components/schemas/LiquidationOnlyError'
+                  - $ref: '#/components/schemas/OrderExecutionPendingError'
+                  - $ref: '#/components/schemas/PriceCheckFailedError'
+                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到浮動盈虧紀錄
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/DuplicateClientOrderIdError'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: editDealOcoPair
+  /liquidate:
+    post:
+      tags:
+        - 交易
+      summary: 平倉
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LiquidateRequest'
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                discriminator:
+                  propertyName: netting
+                  mapping:
+                    'false': '#/components/schemas/LiquidationResponse'
+                    'true': '#/components/schemas/LiquidationNettingResponse'
+                oneOf:
+                  - $ref: '#/components/schemas/LiquidationResponse'
+                  - $ref: '#/components/schemas/LiquidationNettingResponse'
+        '202':
+          description: 請求已受理，等待處理
+          content:
+            application/json:
+              schema:
+                discriminator:
+                  propertyName: type
+                  mapping:
+                    HEDGE: '#/components/schemas/HedgeProcess'
+                    DELAY: '#/components/schemas/DelayProcess'
+                    MANUAL: '#/components/schemas/ManualProcess'
+                oneOf:
+                  - $ref: '#/components/schemas/HedgeProcess'
+                  - $ref: '#/components/schemas/DelayProcess'
+                  - $ref: '#/components/schemas/ManualProcess'
+        '400':
+          description: 錯誤回應
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/InvalidPayloadError'
+                  - $ref: '#/components/schemas/GenericError'
+                  - $ref: '#/components/schemas/ShortMarginError'
+                  - $ref: '#/components/schemas/InvalidRequestBodyError'
+                  - $ref: '#/components/schemas/InvalidMinimumTradeLotError'
+                  - $ref: '#/components/schemas/InvalidIncrementTradeLotError'
+                  - $ref: '#/components/schemas/InvalidAmountError'
+                  - $ref: '#/components/schemas/LimitOrOpLotError'
+                  - $ref: '#/components/schemas/CannotGetDealTokenError'
+                  - $ref: '#/components/schemas/ExceedAutoDealLimitError2'
+                  - $ref: '#/components/schemas/InvalidLastDealDurationError'
+                  - $ref: '#/components/schemas/CutLossProcessingError'
+                  - $ref: '#/components/schemas/AccountExpiredError'
+                  - $ref: '#/components/schemas/AmountLessThanMinimumOrderSizeError'
+                  - $ref: '#/components/schemas/ClientLockedTradeError'
+                  - $ref: '#/components/schemas/NotAvailableToAddDealError'
+                  - $ref: '#/components/schemas/NonTradingHourError'
+                  - $ref: '#/components/schemas/NotAvailableToTradeThisContractError'
+                  - $ref: '#/components/schemas/InvalidAccountError'
+                  - $ref: '#/components/schemas/NoOpenPositionForLiquidationError'
+                  - $ref: '#/components/schemas/ExceedMaxOrderLotError'
+                  - $ref: '#/components/schemas/OverrideFailError'
+                  - $ref: '#/components/schemas/NoPrivilegeToOverrideError'
+                  - $ref: '#/components/schemas/FreeMarginDeficitExceedOverrideAmountError'
+                  - $ref: '#/components/schemas/ForbiddenToDoSelfOverridingError'
+                  - $ref: '#/components/schemas/NotAllowToDoTradesError'
+                  - $ref: '#/components/schemas/LiquidationOnlyError'
+                  - $ref: '#/components/schemas/PriceCheckFailedError'
+                  - $ref: '#/components/schemas/PartialLiquidationIsNotAllowedError'
+                  - $ref: '#/components/schemas/PriceTagRequiredError'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到浮動盈虧紀錄
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '409':
+          $ref: '#/components/responses/DuplicateClientOrderIdError'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: liquidate
+  /accountBalance:
+    get:
+      tags:
+        - 帳戶
+      summary: 查詢帳戶餘額
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AccountBalance'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到帳戶
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: accountBalance
+  /positionDetail:
+    get:
+      tags:
+        - 持倉
+      summary: 查詢持倉詳情
+      security:
+        - bearerAuth: []
+      parameters:
+        - in: query
+          name: ref
+          required: true
+          schema:
+            type: string
+          description: 持倉參考編號
+      responses:
+        '200':
+          description: 請求成功。新增交易後，系統更新可能略有延遲。
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OpenPositionV2'
+        '400':
+          description: 請求有誤，例如查詢參數 `ref` 不是整數
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '401':
+          description: 未授權
+        '404':
+          description: 找不到持倉詳情
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '503':
+          description: 服務無法使用或找不到交易員
+        '504':
+          description: 閘道逾時，交易員未及時回應
+      operationId: positionDetail
+  /updateEventStream:
+    get:
+      tags:
+        - 帳戶更新
+      summary: 訂閱持倉和訂單更新（SSE）
+      description: 將伺服器推送的每個事件的 `data` 欄位解析為 JSON。
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: 持倉和訂單更新。請將每個事件的 `data` 欄位解析為 JSON。
+          content:
+            text/event-stream:
+              schema:
+                $ref: '#/components/schemas/SseUpdateEvent'
+        '401':
+          description: 未授權
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      operationId: updateEventStream
+  /chartCode:
+    get:
+      tags:
+        - 圖表資料
+      summary: 根據合約代碼查詢圖表代碼
+      description: 傳回合約代碼與圖表代碼的對應關係，無需身分驗證。結果快取 30 分鐘，變更最多需要 30 分鐘才會顯示。
+      responses:
+        '200':
+          description: 請求成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ChartCodeMapping'
+        '500':
+          description: 伺服器內部錯誤
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      operationId: chartCode
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    AddOrderRequest:
+      type: object
+      required:
+        - contractCode
+        - price
+        - buyOrSell
+        - amount
+        - close
+        - limitOrStop
+        - goodTill
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        buyOrSell:
+          type: boolean
+          description: true 表示買入，false 表示賣出
+        contractCode:
+          type: string
+          description: 合約代碼，例如 `XAUUSD`
+        limitOrStop:
+          type: boolean
+          description: true 表示限價單，false 表示止損單
+        goodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        close:
+          type: boolean
+          description: true 表示平倉，false 表示開倉
+        takeProfitGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        price:
+          description: 訂單請求價格
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        refOrder:
+          type: string
+          description: 平倉訂單的參考編號，預設為 `-1`
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+    AddOrderResponse:
+      type: object
+      required:
+        - orderNo
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: string
+    DelayProcess:
+      type: object
+      description: 等待處理
+      properties:
+        type:
+          description: 交易處理方式
+          type: string
+          const: DELAY
+      required:
+        - type
+    ManualProcess:
+      type: object
+      description: 等待處理
+      properties:
+        type:
+          description: 交易處理方式
+          type: string
+          const: MANUAL
+      required:
+        - type
+    InvalidPayloadError:
+      type: object
+      description: 請求資料無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: INVALID_PAYLOAD
+        description:
+          description: 請求無效的詳細原因
+          type: string
+      required:
+        - msg
+    GenericError:
+      type: object
+      description: 一般錯誤
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+      required:
+        - msg
+    ShortMarginError:
+      type: object
+      description: 保證金不足，交易被拒絕。詳見 `extra`。
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '706'
+      required:
+        - msg
+    LiquidationExistError:
+      type: object
+      description: 該類型的平倉訂單已存在
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '600'
+      required:
+        - msg
+    UnableToEditAlertedOrderError:
+      type: object
+      description: 無法修改已觸發警報的訂單
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '601'
+      required:
+        - msg
+    ExceedAutoDealLimitError:
+      type: object
+      description: 超過自動交易限額（訂單路由限制）
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '618'
+      required:
+        - msg
+    InvalidMinimumTradeLotError:
+      type: object
+      description: 最小交易手數無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '620'
+      required:
+        - msg
+    InvalidIncrementTradeLotError:
+      type: object
+      description: 交易手數增量無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '621'
+      required:
+        - msg
+    InvalidAmountError:
+      type: object
+      description: 數量無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '622'
+      required:
+        - msg
+    LimitOrOpLotError:
+      type: object
+      description: 超過訂單總量、保證金、交易限額或淨持倉手數上限（帳戶或合約）
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '706'
+      required:
+        - msg
+    CannotGetDealTokenError:
+      type: object
+      description: 無法取得交易權杖
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '710'
+      required:
+        - msg
+    CutLossProcessingError:
+      type: object
+      description: 正在執行強制平倉
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '716'
+      required:
+        - msg
+    AmountLessThanMinimumOrderSizeError:
+      type: object
+      description: 數量低於最小下單量
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '720'
+      required:
+        - msg
+    ClientLockedTradeError:
+      type: object
+      description: 客戶交易已鎖定
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '723'
+      required:
+        - msg
+    NotAvailableToAddOrModifyOrderError:
+      type: object
+      description: 目前無法新增或修改訂單
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '931'
+      required:
+        - msg
+    NotAvailableToTradeThisContractError:
+      type: object
+      description: 目前無法交易此合約
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '934'
+      required:
+        - msg
+    InvalidAccountError:
+      type: object
+      description: 帳戶無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '935'
+      required:
+        - msg
+    InvalidStopOrderError:
+      type: object
+      description: 止損單無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '936'
+      required:
+        - msg
+    NoOpenPositionForLiquidationError:
+      type: object
+      description: 沒有可平倉的持倉
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '937'
+      required:
+        - msg
+    ExceedMaxOrderLotError:
+      type: object
+      description: 超過最大下單手數
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '939'
+      required:
+        - msg
+    OverrideFailError:
+      type: object
+      description: 特批失敗，密碼錯誤或特批使用者未啓用
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '940'
+      required:
+        - msg
+    NoPrivilegeToOverrideError:
+      type: object
+      description: 沒有特批權限
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '941'
+      required:
+        - msg
+    FreeMarginDeficitExceedOverrideAmountError:
+      type: object
+      description: 可用保證金缺口超過您的特批額度
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '943'
+      required:
+        - msg
+    ForbiddenToDoSelfOverridingError:
+      type: object
+      description: 不允許自行特批
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '945'
+      required:
+        - msg
+    NotAllowToDoTradesError:
+      type: object
+      description: 不允許交易
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '948'
+      required:
+        - msg
+    LiquidationOnlyError:
+      type: object
+      description: 僅允許平倉
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '954'
+      required:
+        - msg
+    PriceCheckFailedError:
+      type: object
+      description: 價格校驗失敗
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '1010'
+      required:
+        - msg
+    PartialLiquidationIsNotAllowedError:
+      type: object
+      description: 不允許部分平倉
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '1011'
+      required:
+        - msg
+    ErrorResponse:
+      type: object
+      description: 錯誤回應
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+      required:
+        - msg
+    EditOrderRequest:
+      type: object
+      required:
+        - orderNo
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        orderNo:
+          description: 訂單編號
+          type: string
+        price:
+          description: 訂單請求價格
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        goodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        takeProfitGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        stopLossGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+    EditOrderResponse:
+      type: object
+      required:
+        - orderNo
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: string
+    InvalidRequestBodyError:
+      type: object
+      description: 請求主體無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '400'
+      required:
+        - msg
+    CancelOrderRequest:
+      type: object
+      required:
+        - orderNo
+        - comment
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: string
+        comment:
+          description: 訂單備註
+          type: string
+    CannotCancelOrderError:
+      type: object
+      description: 無法取消訂單，`EnableAETrade` 為 0 或 `AlertPrice` 不為 null
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '602'
+      required:
+        - msg
+    NonTradingHourError:
+      type: object
+      description: 非交易時段
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '933'
+      required:
+        - msg
+    OrderExecutionPendingError:
+      type: object
+      description: 訂單等待執行
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '1002'
+      required:
+        - msg
+    AddDealRequest:
+      oneOf:
+        - $ref: '#/components/schemas/AddDealMarketRequest'
+        - $ref: '#/components/schemas/AddDealQuotedRequest'
+      discriminator:
+        propertyName: priceMode
+        mapping:
+          '1': '#/components/schemas/AddDealMarketRequest'
+          '2': '#/components/schemas/AddDealQuotedRequest'
+    AddDealMarketRequest:
+      type: object
+      required:
+        - priceMode
+        - contractCode
+        - amount
+        - buyOrSell
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        priceMode:
+          type: integer
+          const: 1
+          description: 1 表示市價模式。必須省略 `price` 和 `priceTag`，伺服器會使用最新報價。
+        contractCode:
+          description: 合約代碼
+          type: string
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        buyOrSell:
+          description: true 表示買入，false 表示賣出
+          type: boolean
+        acceptPips:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 允許的滑點（點）
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        takeProfitGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        stopLossGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+    AddDealQuotedRequest:
+      type: object
+      required:
+        - priceMode
+        - contractCode
+        - amount
+        - buyOrSell
+        - price
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        priceMode:
+          type: integer
+          const: 2
+          description: 2 表示報價模式。必須提供 `price`，伺服器啓用價格校驗時還須提供 `priceTag`。
+        contractCode:
+          description: 合約代碼
+          type: string
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        buyOrSell:
+          description: true 表示買入，false 表示賣出
+          type: boolean
+        acceptPips:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 允許的滑點（點）
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        takeProfitGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        stopLossGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        price:
+          description: 訂單請求價格
+          type: number
+          format: double
+        priceTag:
+          type: string
+          description: '報價權杖格式為 `${tag};${price}`，例如 `LLG1775716357987;4762.9`。若 `priceTag` 過期或無效，請求被拒絕並傳回 `{ "msg": "710" }`。若伺服器啓用價格校驗且 `priceTag` 為 null，則拒絕請求並傳回 `{ "msg": "2001" }`。'
+    AddDealResponse:
+      type: object
+      required:
+        - netting
+        - dealRef
+      properties:
+        netting:
+          description: 是否抵銷相反方向的持倉
+          type: boolean
+          const: false
+        dealRef:
+          description: 交易參考編號
+          type: string
+    AddDealNettingResponse:
+      type: object
+      required:
+        - netting
+        - liquidateRef
+      properties:
+        netting:
+          description: 是否抵銷相反方向的持倉
+          type: boolean
+          const: true
+        liquidateRef:
+          description: 平倉交易參考編號
+          type: string
+    HedgeProcess:
+      type: object
+      description: 正在對衝
+      properties:
+        type:
+          description: 交易處理方式
+          type: string
+          const: HEDGE
+        ref:
+          description: 對沖交易的參考編號清單
+          type: array
+          items:
+            type: string
+            description: 對衝交易參考編號
+        fail:
+          description: 對沖失敗詳情
+          type: array
+          items:
+            type: object
+            properties:
+              ref:
+                type: string
+                description: 交易參考編號
+              result:
+                description: 對沖失敗原因
+                oneOf:
+                  - $ref: '#/components/schemas/LPStatusOfflineReject'
+                  - $ref: '#/components/schemas/DelayProcess'
+                  - $ref: '#/components/schemas/GenericError'
+      required:
+        - ref
+        - fail
+    LPStatusOfflineReject:
+      type: object
+      properties:
+        type:
+          type: string
+          const: LP_STATUS_OFFLINE_REJECT
+          description: 流動性提供商（LP）已離線
+      required:
+        - type
+    ExceedAutoDealLimitError2:
+      type: object
+      description: 超過自動交易限額（交易路由限制）
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '713'
+      required:
+        - msg
+    InvalidLastDealDurationError:
+      type: object
+      description: 上次交易時長無效
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '715'
+      required:
+        - msg
+    AccountExpiredError:
+      type: object
+      description: 帳戶已過期
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '718'
+      required:
+        - msg
+    NotAvailableToAddDealError:
+      type: object
+      description: 目前無法新增交易
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '932'
+      required:
+        - msg
+    PriceTagRequiredError:
+      type: object
+      description: 當 `priceMode=2`（報價模式）且伺服器啓用價格校驗時，必須提供 `priceTag`。
+      properties:
+        msg:
+          description: 錯誤代碼或訊息
+          type: string
+          const: '2001'
+      required:
+        - msg
+    EditDealOCOPairRequest:
+      type: object
+      required:
+        - orderNo
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        orderNo:
+          description: 訂單編號
+          type: string
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        takeProfitGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        stopLossGoodTill:
+          type: integer
+          minimum: 0
+          maximum: 2
+          description: 0 表示有效至週五，1 表示有效至取消，2 表示當日有效
+    EditDealOcoPairResponse:
+      type: object
+      properties:
+        limitOrderRef:
+          description: 關聯限價單編號
+          type: string
+        stopOrderRef:
+          description: 關聯停損單編號
+          type: string
+    LiquidateRequest:
+      oneOf:
+        - $ref: '#/components/schemas/LiquidateMarketRequest'
+        - $ref: '#/components/schemas/LiquidateQuotedRequest'
+      discriminator:
+        propertyName: priceMode
+        mapping:
+          '1': '#/components/schemas/LiquidateMarketRequest'
+          '2': '#/components/schemas/LiquidateQuotedRequest'
+    LiquidateMarketRequest:
+      type: object
+      required:
+        - priceMode
+        - orderNo
+        - amount
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        priceMode:
+          type: integer
+          const: 1
+          description: 1 表示市價模式。必須省略 `price` 和 `priceTag`，伺服器會使用最新報價。
+        orderNo:
+          description: 訂單編號
+          type: string
+        acceptPips:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 允許的滑點（點）
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+    LiquidateQuotedRequest:
+      type: object
+      required:
+        - priceMode
+        - orderNo
+        - amount
+        - price
+      properties:
+        clientOrderId:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+          description: 使用者端產生的可選整數，用於檢測重複請求。請求受理後，同一帳戶在同一交易日內再次使用此編號會收到 409 錯誤。
+        priceMode:
+          type: integer
+          const: 2
+          description: 2 表示報價模式。必須提供 `price`，伺服器啓用價格校驗時還須提供 `priceTag`。
+        orderNo:
+          description: 訂單編號
+          type: string
+        acceptPips:
+          type: integer
+          minimum: 0
+          default: 0
+          description: 允許的滑點（點）
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        price:
+          description: 訂單請求價格
+          type: number
+          format: double
+          exclusiveMinimum: 0
+        priceTag:
+          type: string
+          description: '報價權杖格式為 `${tag};${price}`，例如 `LLG1775716357987;4762.9`。若 `priceTag` 過期或無效，請求被拒絕並傳回 `{ "msg": "710" }`。若伺服器啓用價格校驗且 `priceTag` 為 null，則拒絕請求並傳回 `{ "msg": "2001" }`。'
+    LiquidationResponse:
+      type: object
+      required:
+        - netting
+        - liqRef
+      properties:
+        netting:
+          description: 是否抵銷相反方向的持倉
+          type: boolean
+          const: false
+        liqRef:
+          description: 平倉交易參考編號
+          type: string
+    LiquidationNettingResponse:
+      type: object
+      required:
+        - netting
+      properties:
+        netting:
+          description: 是否抵銷相反方向的持倉
+          type: boolean
+          const: true
+        dealRef:
+          description: 交易參考編號
+          type: string
+    AccountBalance:
+      type: object
+      properties:
+        settleCurrency:
+          description: 結算貨幣
+          type: string
+        displayCurrency:
+          description: 帳戶金額的顯示貨幣
+          type: string
+        fixedSettlementExRate:
+          description: 結算使用的固定匯率
+          type: number
+          format: double
+        creditLimit:
+          description: 帳戶信用額度上限
+          type: number
+          format: double
+        freeMargin:
+          description: 可用於新交易的保證金
+          type: number
+          format: double
+        balance:
+          description: 未計入浮動損益的帳戶餘額
+          type: number
+          format: double
+        equity:
+          description: 計入浮動損益的帳戶淨值
+          type: number
+          format: double
+        dayPNL:
+          description: 當日交易損益
+          type: number
+          format: double
+        floatingPNL:
+          description: 未平倉部位的浮動損益
+          type: number
+          format: double
+        marginRatio:
+          type: number
+          format: double
+          description: 用小數表示的比例，例如 2.2 表示 220%
+        marginAlertRatio:
+          type: number
+          format: double
+          description: 用小數表示的比例，例如 1.0 表示 100%
+        marginCallRatio:
+          type: number
+          format: double
+          description: 用小數表示的比例，例如 0.75 表示 75%
+        marginCutRatio:
+          type: number
+          format: double
+          description: 用小數表示的比例，例如 0.5 表示 50%
+        marginState:
+          type: integer
+          description: 警報級別，0 表示正常，1 表示警報，2 表示追繳保證金，3 表示強制平倉
+        netting:
+          description: 是否抵銷相反方向的持倉
+          type: boolean
+    OpenPositionV2:
+      type: object
+      properties:
+        clientOrderId:
+          type: integer
+          description: 開倉請求提供的 `clientOrderId`。若未提供，則為 null。
+        interest:
+          description: 持倉利息
+          type: number
+          format: double
+        storage:
+          description: 持倉倉儲費
+          type: number
+          format: double
+        orderNo:
+          description: 訂單編號
+          type: integer
+        contractCode:
+          description: 合約代碼
+          type: string
+        buyOrSell:
+          description: true 表示買入，false 表示賣出
+          type: boolean
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        execPrice:
+          description: 實際成交價
+          type: number
+          format: double
+        floating:
+          description: 此持倉的浮動損益
+          type: number
+          format: double
+        revalueRate:
+          description: 持倉重估使用的價格
+          type: number
+          format: double
+        createdTime:
+          description: 建立時間
+          type: string
+          format: date-time
+        executedTime:
+          description: 交易成交時間
+          type: string
+          format: date-time
+        commission:
+          description: 交易佣金
+          type: number
+          format: double
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+        takeProfitGoodTill:
+          description: 有效期規則（0 至週五，1 至取消，2 至當日結束）
+          type: integer
+        stopLossGoodTill:
+          description: 有效期規則（0 至週五，1 至取消，2 至當日結束）
+          type: integer
+        takeProfitGoodTillDate:
+          description: 停利單到期時間
+          type: string
+          format: date-time
+        stopLossGoodTillDate:
+          description: 停損單到期時間
+          type: string
+          format: date-time
+        takeProfitOrder:
+          description: 關聯停利單詳情
+          $ref: '#/components/schemas/Order'
+        stopLossOrder:
+          description: 關聯停損單詳情
+          $ref: '#/components/schemas/Order'
+    Order:
+      type: object
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: integer
+        contractCode:
+          description: 合約代碼
+          type: string
+        buyOrSell:
+          description: true 表示買入，false 表示賣出
+          type: boolean
+        limitOrStop:
+          description: true 表示限價單，false 表示停損單
+          type: boolean
+        requestPrice:
+          description: 訂單請求價格
+          type: number
+          format: double
+        executedPrice:
+          description: 實際成交價
+          type: number
+          format: double
+        goodTill:
+          description: 有效期規則（0 至週五，1 至取消，2 至當日結束）
+          type: integer
+        goodTillDate:
+          description: 訂單到期時間
+          type: string
+          format: date-time
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        orderType:
+          description: 訂單類型代碼
+          type: integer
+        liquidationMethod:
+          description: 平倉方式代碼
+          type: integer
+        liquidationRef:
+          description: 平倉交易參考編號
+          type: string
+        createdTime:
+          description: 建立時間
+          type: string
+          format: date-time
+        executedTime:
+          description: 交易成交時間
+          type: string
+          format: date-time
+        takeProfitPrice:
+          description: 停利觸發價
+          type: number
+          format: double
+        stopLossPrice:
+          description: 停損觸發價
+          type: number
+          format: double
+    SseUpdateEvent:
+      type: object
+      description: 解析後的 SSE 事件幀，包含與事件名稱對應的 JSON 資料。
+      properties:
+        event:
+          description: 帳戶更新類型
+          type: string
+        data:
+          description: 帳戶更新詳情
+          anyOf:
+            - $ref: '#/components/schemas/PositionUpdate'
+            - $ref: '#/components/schemas/WorkingOrderUpdate'
+            - $ref: '#/components/schemas/ExecutedOrderUpdate'
+            - $ref: '#/components/schemas/CancelledOrderUpdate'
+            - $ref: '#/components/schemas/OrderExecuted'
+    PositionUpdate:
+      type: object
+      description: 事件：PositionUpdate
+      properties:
+        added:
+          type: array
+          description: 新增持倉
+          items:
+            $ref: '#/components/schemas/OpenPositionRecord'
+        modified:
+          type: array
+          description: 已更新的持倉
+          items:
+            $ref: '#/components/schemas/OpenPositionRecord'
+        deleted:
+          type: array
+          description: 已平倉的持倉參考編號
+          items:
+            type: integer
+        orderNos:
+          description: 本次更新涉及的訂單編號
+          type: array
+          items:
+            type: string
+    OpenPositionRecord:
+      type: object
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: integer
+        contract:
+          description: 合約代碼
+          type: string
+        tradeDate:
+          description: 交易所屬的交易日
+          type: string
+        buySell:
+          description: B 表示買入，S 表示賣出
+          type: string
+          enum:
+            - B
+            - S
+        amount:
+          description: 交易數量
+          type: number
+          format: double
+        execPrice:
+          description: 實際成交價
+          type: number
+          format: double
+        floating:
+          description: 此持倉的浮動損益
+          type: number
+          format: double
+        interest:
+          description: 持倉利息
+          type: number
+          format: double
+        commission:
+          description: 交易佣金
+          type: number
+          format: double
+        revalueRate:
+          description: 持倉重估使用的價格
+          type: number
+          format: double
+        storage:
+          description: 持倉倉儲費
+          type: number
+          format: double
+        initialRatio:
+          description: 初始保證金比例
+          type: number
+          format: double
+        contractSize:
+          description: 每手的單位數量
+          type: number
+          format: double
+        decimalPlace:
+          description: 合約價格的小數位數
+          type: integer
+        valueDate:
+          description: 交易交割日
+          type: string
+        newPosMargin:
+          description: 新開倉所需保證金
+          type: number
+          format: double
+        hedgePosMargin:
+          description: 對沖持倉所需保證金
+          type: number
+          format: double
+        floatInterest:
+          description: 未平倉期間累計的利息
+          type: number
+          format: double
+        latestMargin:
+          description: 最新保證金要求
+          type: number
+          format: double
+        account:
+          description: 交易帳戶識別碼
+          type: string
+        synNumber:
+          description: 持倉同步編號
+          type: string
+        clientOrderId:
+          type: integer
+          description: 開倉請求提供的 `clientOrderId`。若未提供，則為 null。
+        createdTime:
+          description: 建立時間
+          type: string
+          format: date-time
+        executedTime:
+          description: 交易成交時間
+          type: string
+          format: date-time
+    WorkingOrderUpdate:
+      type: object
+      description: 事件：WorkingOrderUpdate
+      required:
+        - orderNos
+        - orders
+      properties:
+        orderNos:
+          description: 本次更新涉及的訂單編號
+          type: array
+          items:
+            type: string
+        orders:
+          type: array
+          description: 掛單列表，順序與 `orderNos` 一致。
+          items:
+            $ref: '#/components/schemas/WorkingOrder'
+    WorkingOrder:
+      type: object
+      x-class-extra-annotation: '@com.fasterxml.jackson.annotation.JsonInclude(com.fasterxml.jackson.annotation.JsonInclude.Include.NON_NULL)'
+      required:
+        - orderNo
+      properties:
+        orderNo:
+          description: 訂單編號
+          type: string
+        clientOrderId:
+          description: 用戶端指定的訂單 ID
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 2147483647
+    ExecutedOrderUpdate:
+      type: object
+      description: 事件：ExecutedOrderUpdate
+      properties:
+        orderNos:
+          description: 本次更新涉及的訂單編號
+          type: array
+          items:
+            type: string
+    CancelledOrderUpdate:
+      type: object
+      description: 事件：CanceledOrderUpdate
+      properties:
+        orderNos:
+          description: 本次更新涉及的訂單編號
+          type: array
+          items:
+            type: string
+    OrderExecuted:
+      type: object
+      description: 事件：SystemMessage，訂單成交通知（系統訊息 `msgcd1=609`）
+      properties:
+        msg1:
+          type: integer
+          description: 訂單參考編號
+        msg2:
+          type: integer
+          description: 執行狀態
+    ChartCodeMapping:
+      type: object
+      description: 合約代碼與圖表代碼的對應關係。
+      additionalProperties:
+        type: string
+      example:
+        XAUUSD: XAUUSDUSD
+        EURUSD: EURUSDUSD
+        USDJPY: USDUSDJPY
+  responses:
+    DuplicateClientOrderIdError:
+      description: '`clientOrderId` 重複，使用此編號的請求已受理。'
+      content:
+        application/json:
+          schema:
+            type: object
+            required:
+              - msg
+            properties:
+              msg:
+                description: 錯誤代碼或訊息
+                type: string
+                const: DUPLICATE_CLIENT_ORDER_ID
+    RateLimitedResponse:
+      description: 請求頻率超過限制
+      content:
+        text/plain:
+          schema:
+            type: string
+          example: Rate limit exceeded
+tags:
+  - name: 帳戶
+  - name: 交易
+  - name: 持倉
+  - name: 帳戶更新
+  - name: 圖表資料

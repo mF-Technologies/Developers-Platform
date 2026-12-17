@@ -16,58 +16,21 @@ For trading operations, use the REST APIs in [Make your first trade](./first-tra
 Install the library from the package index with pip:
 
 ```powershell
-pip install fxserverclientpython --extra-index-url https://mf-technologies.github.io/Python-package-repositories/simple/
+python -m pip install fxserverclientpython --extra-index-url https://mf-technologies.github.io/Python-package-repositories/simple/
 ```
 
 ## 2. Get your connection settings
 
-1. Log in to your Trading Terminal.
-2. Open the API Key Management Page.
-3. Copy the configuration from the account portal website.
+Open **API Key Management** in Trading Terminal. Create a **Read** key and copy the Python settings for the same account. In `quickstart.py`, replace the two WebSocket URLs, WebProxy REST URL (including the path) and username. The WebProxy example uses Prod Demo.
 
-The configuration has this format:
+Enter `trade_key` and your Read API key when prompted. The SDK exchanges `valid_generated_token` (your API key) for an access token automatically. Use a `market` code from [your first API request](./first-request.md).
 
-```python
-user_config_dict = {
-    "endpoint": "wss://<your-fxserver-address>/websocket",
-    "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
-    "trade_key": "<your-trade-key>",
-    "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
-    "username": "<your-username>",
-    "valid_generated_token": "<your-generated-token>"
-}
-```
-
-Use the values from the API Key Management page.
-Do not create your own endpoints or credentials.
-The `valid_generated_token` value is the API key from that page.
-It is not the short-lived `access_token` from WebProxy `POST /api/tokens/auth`.
-
-The `FxServerClientLib.login()` method exchanges the API key through the configured WebProxy endpoint.
-The library then establishes the supported price session.
-Do not replace `valid_generated_token` with an access token.
-
-### Create a new API key
-
-The Read permission is sufficient to log in and get prices.
-
-1. On the API Key Management Page, select **Create**.
-2. Enter the necessary information.
-3. Select the Read permission.
-4. Save the API key in a secure location.
-5. Use the API key as the value for `valid_generated_token`.
-
-## 3. Connect and log in
-
-The examples below use a handler with `SecretFilter` to remove credentials from log output.
-For filter settings and limits, see [Credential-safe logging](./credential-safe-logging.md).
-Logging filters do not process output from `print()` or uncaught exceptions.
-
-Create a file named `quickstart.py` with this code:
+## 3. Run `quickstart.py`
 
 ```python
 import asyncio
 import logging
+from getpass import getpass
 from fxserverclientpython import FxServerClientLib, SecretFilter
 
 library_logger = logging.getLogger("fxserverclientpython")
@@ -82,16 +45,16 @@ async def main():
     loop = asyncio.get_running_loop()
     fxserver_client_lib = FxServerClientLib(loop)
 
-    # Replace these values with the configuration from the account portal.
     user_config_dict = {
         "endpoint": "wss://<your-fxserver-address>/websocket",
         "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
-        "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
+        "trade_key": getpass("Trade key: "),
+        "webproxy_endpoint": "https://algomfv22.mfplatform.net/wp",
         "username": "<your-username>",
-        "valid_generated_token": "<your-generated-token>"
+        "valid_generated_token": getpass("Read API key: ")
     }
 
+    contract_code = input("Contract code: ").strip()
     fxserver_client_lib.init(user_config_dict)
 
     try:
@@ -101,102 +64,25 @@ async def main():
         library_logger.exception("Login failed")
         return
 
+    for _ in range(100):
+        price = fxserver_client_lib.get_price_info(contract_code)
+        if price is not None:
+            break
+        await asyncio.sleep(0.1)
+    else:
+        raise TimeoutError(f"No price received for {contract_code}")
+
+    print(f"{contract_code} price:", price)
+
 if __name__ == "__main__":
     asyncio.run(main())
 ```
-
-Run the file:
 
 ```powershell
 python quickstart.py
 ```
 
-If login fails, do these checks:
-
-1. Make sure that the configuration matches the values from the account portal.
-2. Make sure that the API key is valid.
-
-If the API key has expired, get a new key from the account portal.
-
-## 4. Get the latest price for a symbol
-
-After login, use the exact contract code from the account's contract settings.
-Price updates arrive asynchronously.
-A `None` result can mean that no quote has arrived yet.
-
-In `main()`, add this code after the login exception handler, as shown in the complete example:
-
-```python
-    contract_code = "CONTRACT_CODE_FROM_CONTRACT_SETTINGS"
-
-    for _ in range(100):
-        price = fxserver_client_lib.get_price_info(contract_code)
-        if price is not None:
-            break
-        await asyncio.sleep(0.1)
-    else:
-        raise TimeoutError(f"No price received for {contract_code}")
-
-    print(f"{contract_code} price:", price)
-```
-
-If no quote arrives within about 10 seconds, the example raises `TimeoutError`.
-Before you retry, check the contract code and connection settings.
-
-### Complete example
-
-This example includes the login call and the price request:
-
-```python
-import asyncio
-import logging
-from fxserverclientpython import FxServerClientLib, SecretFilter
-
-library_logger = logging.getLogger("fxserverclientpython")
-library_logger.setLevel(logging.INFO)
-
-handler = logging.StreamHandler()
-handler.addFilter(SecretFilter())
-library_logger.addHandler(handler)
-library_logger.propagate = False
-
-async def main():
-    loop = asyncio.get_running_loop()
-    fxserver_client_lib = FxServerClientLib(loop)
-
-    user_config_dict = {
-        "endpoint": "wss://<your-fxserver-address>/websocket",
-        "price_agent_endpoint": "wss://<your-price-agent-address>/websocket",
-        "trade_key": "<your-trade-key>",
-        "webproxy_endpoint": "https://<your-webproxy-address>/webproxy",
-        "username": "<your-username>",
-        "valid_generated_token": "<your-generated-token>"
-    }
-
-    fxserver_client_lib.init(user_config_dict)
-
-    try:
-        await fxserver_client_lib.login()
-        print("Login successful")
-    except Exception:
-        library_logger.exception("Login failed")
-        return
-
-    contract_code = "CONTRACT_CODE_FROM_CONTRACT_SETTINGS"
-
-    for _ in range(100):
-        price = fxserver_client_lib.get_price_info(contract_code)
-        if price is not None:
-            break
-        await asyncio.sleep(0.1)
-    else:
-        raise TimeoutError(f"No price received for {contract_code}")
-
-    print(f"{contract_code} price:", price)
-
-if __name__ == "__main__":
-    asyncio.run(main())
-```
+If login fails, check the key and connection settings. If no quote arrives within 10 seconds, check the contract code and price connection.
 
 ## Next steps
 

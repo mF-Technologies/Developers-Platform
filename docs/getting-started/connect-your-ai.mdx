@@ -1,0 +1,177 @@
+---
+title: Connect your AI tool
+sidebar_label: Connect your AI tool
+description: Connect Codex, Cursor or Claude Code to your Trader account over Local HTTP.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import CodeBlock from '@theme/CodeBlock';
+import Link from '@docusaurus/Link';
+
+Connect your Trader account on Windows or Linux to check balances, positions and orders. Local HTTP starts in read-only mode.
+
+<Link to="#configure-mcp-client">Choose your AI client</Link>
+
+## 1. Get your API key
+
+In Trading Terminal, open **API Key Management** and create a key with **Read** permission. Use the same account for all fields. Never paste keys into an AI chat.
+
+<details id="account-settings">
+<summary>Where to find your account settings</summary>
+
+| Field | Source in API Key Management |
+| --- | --- |
+| `TRADER_API_KEY` | API key with Read permission |
+| `TRADER_API_USERNAME` | Your account username. Replace `<USERNAME>` with the actual value. |
+| `TRADER_API_TRADE_KEY` | Python API Key Configuration → `trade_key` |
+| `TRADER_API_WEB_PROXY_URL` | WebProxy REST (`webproxy_endpoint`) |
+| `TRADER_API_FXSERVER_REST_URL` | FxServer REST |
+| `TRADER_API_FXSERVER_WS_URL` | FxServer WebSocket (`endpoint`) |
+| `TRADER_API_PRICE_AGENT_WS_URL` | Price Agent WebSocket (`price_agent_endpoint`) |
+| `TRADER_API_CHART_SERVER_URL` | ChartServer REST |
+
+Copy the five URLs from **Connection Settings**, including their paths. Use the Read API key you created, even if the Python example shows `<VALID_GENERATED_TOKEN>`.
+
+</details>
+
+## 2. Install Trader API MCP
+
+Download the installer ZIP and `SHA256SUMS.txt` from [GitHub Releases](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest). Choose the `mft-trader-api-mcp-` ZIP under **Assets**.
+
+<details id="verify-download">
+<summary>Verify the ZIP before extracting</summary>
+
+In the download folder, run `Get-FileHash .\mft-trader-api-mcp-*.zip` in PowerShell or `sha256sum mft-trader-api-mcp-*.zip` on Linux. Only continue if the SHA-256 for your ZIP matches `SHA256SUMS.txt`.
+
+</details>
+
+Extract the ZIP and open a terminal in the extracted folder. The installer sets up uv and Python if needed.
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\install.ps1
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+sh ./install.sh
+```
+
+</TabItem>
+</Tabs>
+
+Choose your client and enter your account settings in the wizard. It saves them in `~/.mft-trader-api/.env` by default. Once the account check passes, the local server starts at `http://127.0.0.1:8765/mcp` by default.
+
+## 3. Connect your AI client {/*#configure-mcp-client*/}
+
+Keep your other MCP entries. After setup, fully quit the client and **open a new terminal**. Use the launch command each time you connect. Keep any `--env-file` and `--port` options from setup.
+
+<Tabs className="mcpHostTabs" groupId="trader-mcp-host">
+<TabItem value="codex" label="Codex" attributes={{className: 'mcpHostCodex'}} default>
+
+Choose **Update config.toml** in setup to add `mcp_servers.mft-trader-api`.
+
+**Codex CLI** Run this command if `codex` is on your PATH. Check the entry with `codex mcp list`.
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command codex.exe,codex.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "codex not found on PATH" }
+trader-api-mcp-http launch -- $client.Source
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- codex
+```
+
+</TabItem>
+</Tabs>
+
+**Codex Desktop** In the launch command from setup, replace `CLIENT` with the full path to the desktop app in quotes. The `codex` command above opens the CLI. Check that `mft-trader-api` connects in MCP settings. Desktop was not verified for v0.1.1.
+
+</TabItem>
+<TabItem value="cursor" label="Cursor" attributes={{className: 'mcpHostCursor'}}>
+
+Use either `~/.cursor/mcp.json` or the workspace’s `.cursor/mcp.json`. Add the generated entry under `mcpServers`. From the workspace folder, launch Cursor and enable `mft-trader-api` in MCP settings.
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command cursor.exe,cursor.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "cursor not found on PATH" }
+trader-api-mcp-http launch -- $client.Source .
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- cursor .
+```
+
+</TabItem>
+</Tabs>
+
+</TabItem>
+<TabItem value="claude-code" label="Claude Code" attributes={{className: 'mcpHostClaudeCode'}}>
+
+Add the generated entry under `mcpServers` in your project's `.mcp.json`. Launch Claude Code from that project, approve the entry if prompted, and check `/mcp`.
+
+<Tabs groupId="mcp-install-os">
+<TabItem value="windows" label="Windows (PowerShell)" default>
+
+```powershell
+$client = Get-Command claude.exe,claude.cmd -CommandType Application -ErrorAction SilentlyContinue |
+  Select-Object -First 1
+if (!$client) { throw "claude not found on PATH" }
+trader-api-mcp-http launch -- $client.Source
+```
+
+</TabItem>
+<TabItem value="linux" label="Linux">
+
+```sh
+trader-api-mcp-http launch -- claude
+```
+
+</TabItem>
+</Tabs>
+
+</TabItem>
+</Tabs>
+
+For another client, check that it supports Streamable HTTP on localhost and can send the required headers.
+
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
+
+[Client compatibility and verification](../mcp/authorization.mdx#mcp-host-status)
+
+## 4. Try your first request
+
+<CodeBlock className="mcpPrompt" language="text">{"Show my account balance. Do not place a trade."}</CodeBlock>
+
+Ask in a new chat. The connection is working when the client calls an mFT Trader API MCP tool and returns your account data.
+
+[Browse MCP Tools](../mcp/tools.mdx) · [Trade with AI](../mcp/trading.mdx)
+
+<details id="mcp-setup-troubleshooting">
+<summary>Troubleshoot setup</summary>
+
+- After a restart, the read-only launch command starts or reuses the server. Run `trader-api-mcp-http doctor` to check the server and account connection. Keep any `--env-file` and `--port` options from setup.
+- If setup fails, check the ZIP checksum, account settings, and any download error. If the HTTP client cannot connect, check that the setup reported a running server and start the client using the wizard’s launch command.
+- If the terminal cannot find the command, close and reopen the terminal app. If the client cannot connect, fully quit it and use the launch command from setup.
+
+</details>

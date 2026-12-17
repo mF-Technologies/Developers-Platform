@@ -1,0 +1,27 @@
+---
+title: Authorization
+---
+
+import Link from '@docusaurus/Link';
+
+Create an API key with **Read** permission in Trading Terminal under **API Key Management**. Keep the issued settings in the local account file used by your client. [Set up your client](../getting-started/connect-your-ai.mdx).
+
+## Trading access
+
+| Task | Read | Read + Trade |
+| --- | --- | --- |
+| Check balances, positions and orders | Yes | Yes |
+| View quotes and price history | Yes | Yes |
+| Place, edit or cancel orders | No | Local opt-in and approval required |
+
+Market data depends on your account. Confirm the account is demo or live before enabling trading. Each trade requires a supported approval form. [Trade with AI](./trading.mdx)
+
+## Remove access
+
+Remove or disable the MCP server entry to disconnect the client. Revoke the API key in API Key Management to withdraw access at the account level. Keep the journal for any unresolved execution.
+
+<Link id="mcp-host-status" className="mcpSectionAnchor" />
+
+## Client verification
+
+The [latest release notes](https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest) list the checks for that version. Automated installation tests do not verify a specific AI client or human trade approval.

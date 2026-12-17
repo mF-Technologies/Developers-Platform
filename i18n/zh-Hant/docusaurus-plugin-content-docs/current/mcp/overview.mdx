@@ -1,0 +1,21 @@
+---
+title: MCP 概覽
+---
+
+import CodeBlock from '@theme/CodeBlock';
+
+mFT Trader API MCP 透過本機 HTTP 將 AI 用戶端連接至交易帳戶，預設以唯讀模式啟動。 設定指南涵蓋 Codex、Cursor 及 Claude Code。
+
+[連接 AI 用戶端](../getting-started/connect-your-ai.mdx)後，試試以下問題。
+
+## 可以問什麼？
+
+<CodeBlock className="mcpPrompt" language="text">{"顯示我的帳戶結餘和持倉。"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"USDJPY 最新的買入價和賣出價是多少？"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"顯示我過去七天的交易紀錄。"}</CodeBlock>
+
+請使用帳戶支援的合約代碼。更多功能請參閱 [MCP 工具](./tools.mdx)。
+
+[交易](./trading.mdx)需要 [Trade 權限](./authorization.mdx)，並須在本機啟用及逐筆確認。

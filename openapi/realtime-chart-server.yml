@@ -1,65 +1,18 @@
 openapi: 3.1.0
 info:
-  description: |
-    This is chart server rest api documentations
+  description: Look up instrument codes, live statistics, opening prices and chart bars.
   version: 1.0.0
   title: Chart Server
+servers:
+  - url: https://algomfv22.mfplatform.net/capi
+    description: Prod Demo
 paths:
-  /api/instrument/{instrument}/tick:
-    put:
-      tags:
-        - Chart Maintenance
-      summary: Modify tick
-      description: Modify tick
-      operationId: putInstrumentTick
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                date:
-                  type: string
-                  description: format yyyy-MM-dd HH:mm
-                  examples:
-                    - 1990-01-01 01:01
-                open:
-                  type: number
-                high:
-                  type: number
-                low:
-                  type: number
-                close:
-                  type: number
-                scale:
-                  type: integer
-                  description: Scale. check scale mapping in document
-              required:
-                - date
-                - open
-                - high
-                - low
-                - close
-                - scale
-      responses:
-        '200':
-          description: Successful operation
-        '404':
-          description: Instrument not found / scale not found
-        '400':
-          description: Invalid date format / Invalid input
-        '401':
-          description: Unauthorized. Token is invalid.
-      security:
-        - dealer: []
-        - ftsweb: []
   /api/instrument/{instrument}/live-statistics:
     get:
       tags:
         - Chart Data
-      summary: Get instrument live statistics
-      description: Get instrument live statistics
+      summary: Get live statistics
+      description: Get statistics for the last 5 minutes, 60 minutes, day and 52 weeks.
       operationId: getInstrumentLiveStatistics
       responses:
         '200':
@@ -70,21 +23,25 @@ paths:
                 type: object
                 properties:
                   5min:
-                    "$ref": "#/components/schemas/liveStatistics"
+                    description: Statistics for the last 5 minutes
+                    $ref: '#/components/schemas/liveStatistics'
                   60min:
-                    "$ref": "#/components/schemas/liveStatistics"
+                    description: Statistics for the last 60 minutes
+                    $ref: '#/components/schemas/liveStatistics'
                   1day:
-                    "$ref": "#/components/schemas/liveStatistics"
+                    description: Statistics for the last day
+                    $ref: '#/components/schemas/liveStatistics'
                   52week:
-                    "$ref": "#/components/schemas/liveStatistics"
+                    description: Statistics for the last 52 weeks
+                    $ref: '#/components/schemas/liveStatistics'
         '400':
           description: Invalid instrument name / Unsupported time series type
   /api/instrumentnames:
     get:
       tags:
         - Chart Data
-      summary: Get Instrument Names
-      description: Get map of Platform contract id to chart instrument code mapping
+      summary: Look up instrument codes
+      description: Find the chart instrument code for each platform contract ID.
       operationId: getInstrumentNames
       responses:
         '200':
@@ -100,8 +57,8 @@ paths:
     get:
       tags:
         - Chart Data
-      summary: Get instrument open price
-      description: Get instrument open price
+      summary: Get the opening price
+      description: Get the opening price for an instrument.
       operationId: getInstrumentOpenPrice
       responses:
         '200':
@@ -112,6 +69,7 @@ paths:
                 type: object
                 properties:
                   open:
+                    description: Opening price for the period
                     type: number
         '400':
           description: Invalid instrument name
@@ -121,8 +79,8 @@ paths:
     get:
       tags:
         - Chart Data
-      summary: Get chart bars by end time and bar number
-      description: Get chart bars by end time and bar number
+      summary: Get historical chart bars
+      description: Retrieve a specified number of bars ending at a given time.
       operationId: getChartBarsByEndTimeAndBarNumber
       responses:
         '200':
@@ -132,15 +90,15 @@ paths:
               schema:
                 type: array
                 items:
-                  "$ref": "#/components/schemas/chartBarModel"
+                  $ref: '#/components/schemas/chartBarModel'
         '400':
           description: Invalid instrument name / Invalid period type
   /api/instrument/{instrument}/getLastBar/{periodType}:
     get:
       tags:
         - Chart Data
-      summary: Get the last chart bar from cache
-      description: Get the last chart bar from cach
+      summary: Get the latest chart bar
+      description: Get the latest cached bar for an instrument and period.
       operationId: getLastBar
       responses:
         '200':
@@ -151,55 +109,61 @@ paths:
                 type: object
                 properties:
                   symbol:
+                    description: Chart instrument code
                     type: string
                   time:
+                    description: Timestamp of the chart bar
                     type: integer
                     format: int64
                   open:
+                    description: Opening price for the period
                     type: number
                   high:
+                    description: Highest price during the period
                     type: number
                   low:
+                    description: Lowest price during the period
                     type: number
                   close:
+                    description: Closing price for the period
                     type: number
         '400':
           description: Invalid instrument name / Invalid period type
-
-
 components:
-  securitySchemes:
-    dealer:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-    ftsweb:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
   schemas:
     liveStatistics:
       type: object
       properties:
         open:
+          description: Opening price for the period
           type: number
         high:
+          description: Highest price during the period
           type: number
         low:
+          description: Lowest price during the period
           type: number
     chartBarModel:
       type: object
       properties:
         symbol:
+          description: Chart instrument code
           type: string
         time:
+          description: Timestamp of the chart bar
           type: integer
           format: int64
         open:
+          description: Opening price for the period
           type: number
         high:
+          description: Highest price during the period
           type: number
         low:
+          description: Lowest price during the period
           type: number
         close:
+          description: Closing price for the period
           type: number
+tags:
+  - name: Chart Data

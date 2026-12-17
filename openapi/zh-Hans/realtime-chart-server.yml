@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  description: 查询品种代码、实时统计数据、开盘价和 K 线。
+  version: 1.0.0
+  title: Chart Server
+servers:
+  - url: https://algomfv22.mfplatform.net/capi
+    description: 生产演示环境
+paths:
+  /api/instrument/{instrument}/live-statistics:
+    get:
+      tags:
+        - 图表数据
+      summary: 获取实时统计数据
+      description: 获取最近 5 分钟、60 分钟、1 天和 52 周的统计数据。
+      operationId: getInstrumentLiveStatistics
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  5min:
+                    description: 最近 5 分钟的统计数据
+                    $ref: '#/components/schemas/liveStatistics'
+                  60min:
+                    description: 最近 60 分钟的统计数据
+                    $ref: '#/components/schemas/liveStatistics'
+                  1day:
+                    description: 最近 1 天的统计数据
+                    $ref: '#/components/schemas/liveStatistics'
+                  52week:
+                    description: 最近 52 周的统计数据
+                    $ref: '#/components/schemas/liveStatistics'
+        '400':
+          description: 品种名称无效或不支持该时间序列类型
+  /api/instrumentnames:
+    get:
+      tags:
+        - 图表数据
+      summary: 查询品种代码
+      description: 查找每个平台合约 ID 对应的图表品种代码。
+      operationId: getInstrumentNames
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                  description: 图表品种代码
+  /api/instrument/{instrument}/open-price:
+    get:
+      tags:
+        - 图表数据
+      summary: 获取开盘价
+      description: 获取指定品种的开盘价。
+      operationId: getInstrumentOpenPrice
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  open:
+                    description: 该周期的开盘价
+                    type: number
+        '400':
+          description: 品种名称无效
+        '404':
+          description: 未找到该品种的开盘价
+  /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}:
+    get:
+      tags:
+        - 图表数据
+      summary: 获取历史 K 线
+      description: 按结束时间和数量查询历史 K 线。
+      operationId: getChartBarsByEndTimeAndBarNumber
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/chartBarModel'
+        '400':
+          description: 品种名称或周期类型无效
+  /api/instrument/{instrument}/getLastBar/{periodType}:
+    get:
+      tags:
+        - 图表数据
+      summary: 获取最新 K 线
+      description: 从缓存中获取指定品种和周期的最新一根 K 线。
+      operationId: getLastBar
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol:
+                    description: 图表品种代码
+                    type: string
+                  time:
+                    description: K 线时间戳
+                    type: integer
+                    format: int64
+                  open:
+                    description: 该周期的开盘价
+                    type: number
+                  high:
+                    description: 该周期的最高价
+                    type: number
+                  low:
+                    description: 该周期的最低价
+                    type: number
+                  close:
+                    description: 该周期的收盘价
+                    type: number
+        '400':
+          description: 品种名称或周期类型无效
+components:
+  schemas:
+    liveStatistics:
+      type: object
+      properties:
+        open:
+          description: 该周期的开盘价
+          type: number
+        high:
+          description: 该周期的最高价
+          type: number
+        low:
+          description: 该周期的最低价
+          type: number
+    chartBarModel:
+      type: object
+      properties:
+        symbol:
+          description: 图表品种代码
+          type: string
+        time:
+          description: K 线时间戳
+          type: integer
+          format: int64
+        open:
+          description: 该周期的开盘价
+          type: number
+        high:
+          description: 该周期的最高价
+          type: number
+        low:
+          description: 该周期的最低价
+          type: number
+        close:
+          description: 该周期的收盘价
+          type: number
+tags:
+  - name: 图表数据

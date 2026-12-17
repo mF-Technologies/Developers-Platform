@@ -1,7 +1,6 @@
 ---
 title: Realtime Chart Server
 description: Retrieve chart bars, live statistics, and open prices using chart codes and period types.
-pagination_next: realtime-chart-server/openapi
 ---
 
 Realtime Chart Server provides chart bars, open prices, and live statistics for supported instruments. Use its REST API with the chart code returned by FxServer.
@@ -38,13 +37,12 @@ See [`GET /chartCode` in the FxServer Trader API](../fx-server/openapi-trader.md
 
 ## Available data
 
-| Operation | Purpose |
-| --- | --- |
-| `GET /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | Return OHLC bars for an instrument and period. Request no more than 1,000 bars at a time. |
-| `GET /api/instrument/{instrument}/getLastBar/{periodType}` | Return the latest cached OHLC bar. |
-| `GET /api/instrument/{instrument}/live-statistics` | Return open, high, and low values for the supported statistics windows. |
-| `GET /api/instrument/{instrument}/open-price` | Return the service-defined open price for the instrument. |
-| `PUT /api/instrument/{instrument}/tick` | Update OHLC data for a chart bar. This operation requires a dealer or FTS Web bearer token. |
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}` | Return OHLC bars for an instrument and period. Request no more than 1,000 bars at a time. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/getLastBar/{periodType}` | Return the latest cached OHLC bar. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/live-statistics` | Return open, high, and low values for the supported statistics windows. |
+| <HttpMethod>GET</HttpMethod> | `/api/instrument/{instrument}/open-price` | Return the service-defined open price for the instrument. |
 
 See the [Realtime Chart Server API reference](./openapi.mdx) for request and response schemas.
 
@@ -53,7 +51,7 @@ See the [Realtime Chart Server API reference](./openapi.mdx) for request and res
 This request asks for 200 five-minute bars after `/chartCode` maps the `EURUSD` contract to `EURUSDUSD`. Period type `6` represents five minutes.
 
 ```bash
-curl "https://chart.example.com/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
+curl "https://algomfv22.mfplatform.net/capi/api/instrument/EURUSDUSD/getChartBarsByEndTimeAndBarNumber/6/200"
 ```
 
 Chart bars contain the chart code in `symbol`, a Unix timestamp in milliseconds, and OHLC values:
@@ -71,11 +69,11 @@ Chart bars contain the chart code in `symbol`, a Unix timestamp in milliseconds,
 ]
 ```
 
-Replace `chart.example.com` with the Realtime Chart Server host for your environment.
+This example uses Prod Demo. For another environment, replace `https://algomfv22.mfplatform.net/capi` with the full ChartServer REST URL from API Key Management.
 
 ## Period-type mapping
 
-Chart requests use `periodType`, while chart-bar correction requests use `scale`. Both fields use the following numeric mapping:
+Use these `periodType` values for chart requests.
 
 | Value | Period | Value | Period |
 | ---: | --- | ---: | --- |
@@ -91,26 +89,3 @@ Chart requests use `periodType`, while chart-bar correction requests use `scale`
 | `10` | 4 hours | `20` | 12 hours |
 
 An invalid period type in a chart read returns `400 Bad Request`. Deployments can enable different period types and retention limits, so use values supported by the target environment.
-
-## Correct a chart bar
-
-Chart-bar correction requires a dealer or FTS Web JWT. Format `date` as `yyyy-MM-dd HH:mm` and use the chart code in the request path.
-
-```bash
-curl --request PUT \
-  "https://chart.example.com/api/instrument/EURUSDUSD/tick" \
-  --header "Authorization: Bearer $CHART_CORRECTION_TOKEN" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "date": "2026-07-20 10:15",
-    "open": 1.1521,
-    "high": 1.1534,
-    "low": 1.1518,
-    "close": 1.1529,
-    "scale": 6
-  }'
-```
-
-> **Warning:** Chart-bar correction changes market data. Verify the environment,
-> chart code, timestamp, period type, and OHLC values before sending the
-> request.

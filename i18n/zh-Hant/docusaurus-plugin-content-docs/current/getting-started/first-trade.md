@@ -1,49 +1,54 @@
 ---
 sidebar_position: 1
 title: 完成第一筆交易
-description: 使用 API Key Management 建立的 API key，讀取合約設定並提交市價交易。
+description: 使用 API Key Management 建立的 API Key，讀取合約設定並提交市價交易。
 ---
 
-本指南由 API Key Management 頁面開始：取得 API key 及連線設定，交換成 access token，再向 FxServer 提交市價交易。
+從 API Key Management 取得 API Key 及連線設定後，用 API Key 換取 Access Token，再向 FxServer 提交市價交易。
 
-## 1. 建立並複製 API key
+:::warning
+請使用模擬帳戶。提交市價交易可能在真實帳戶建立持倉。若只需測試連線，請先[執行唯讀請求](./first-request.md)。
+:::
 
-登入 Trading Terminal，開啟 API Key Management 頁面。建立同時具有 `read` 及 `trade` 權限的 API key，然後複製系統為這個帳戶提供的 API key、WebProxy 及 FxServer REST 端點。
+## 1. 建立並複製 API Key
 
-API key 只會在建立時顯示一次。請安全儲存，不要放入用戶端程式碼、日誌或版本控制系統。
+登入 Trading Terminal，開啟 API Key Management 頁面。建立同時具有 `read` 及 `trade` 權限的 API Key，然後複製系統為這個帳戶提供的 API Key、WebProxy 及 FxServer REST 網址。
 
-將複製的資料存入安全的本機環境：
+API Key 只會在建立時顯示一次。請安全儲存，不要放入用戶端程式碼、日誌或版本控制系統。
 
-```bash
-export WEB_PROXY_URL="https://your-webproxy-host"
-export FXSERVER_URL="https://your-fxserver-host"
-export API_KEY="api-key-copied-from-api-key-management"
-```
-
-正式環境應由伺服器端秘密管理工具讀取這些資料。
-
-## 2. 交換 API key
+使用 Bash、cURL 和 `jq`。在終端機 A 設定模擬帳戶的完整 REST 網址。以下範例使用 Prod Demo。
 
 ```bash
-curl --request POST "$WEB_PROXY_URL/api/tokens/auth" \
-  --header "Authorization: Bearer $API_KEY"
+WEB_PROXY_URL="https://algomfv22.mfplatform.net/wp"
+FXSERVER_URL="https://algomfv22.mfplatform.net/fapi"
 ```
 
-由回應取得 `access_token`，供後續請求使用：
+## 2. 交換 API Key
+
+按提示輸入 API Key，輸入內容會隱藏。看到 `Authenticated` 才繼續。
 
 ```bash
-export ACCESS_TOKEN="access-token-from-the-token-exchange-response"
+{
+  set +x
+  read -rsp "Demo API key: " key
+  echo
+  token=$(printf 'Authorization: Bearer %s\n' "$key" |
+    curl -fsS -X POST -H @- "$WEB_PROXY_URL/api/tokens/auth" |
+    jq -er '.access_token // empty')
+  unset key
+  [[ -n $token ]] && echo "Authenticated" || echo "Authentication failed. Stop here."
+}
 ```
 
-`expires_in` 以分鐘為單位。Access token 過期後，再次使用原有 API key 交換即可。
+`expires_in` 以分鐘為單位。Access Token 過期後，重複第 2 步即可。
 
 ## 3. 讀取合約設定
 
-這個端點會回傳所有可用合約的設定。找出 `market` 與你要交易的合約相符的記錄：
+這個 API Endpoint 會回傳所有可用合約的設定。找出 `market` 與你要交易的合約相符的記錄：
 
 ```bash
-curl "$WEB_PROXY_URL/api/contractSetting" \
-  --header "Authorization: Bearer $ACCESS_TOKEN"
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -fsS -H @- "$WEB_PROXY_URL/api/contractSetting"
 ```
 
 `amount` 使用合約單位，計算方式如下：
@@ -58,11 +63,20 @@ incrementAmount = minLotIncrementUnit × contractSize
 
 ## 4. 提交市價交易
 
+另開終端機 B，使用同一模擬帳戶重做步驟 1 和 2，再啟動帳戶事件串流。
+
+```bash
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -iN -H @- -H 'Accept: text/event-stream' "$FXSERVER_URL/updateEventStream"
+```
+
+等候 HTTP `200` 和 `text/event-stream`。保持 B 連線，回到終端機 A 核對合約、數量和方向，再提交模擬交易。
+
 市價模式會使用 FxServer 的最新報價。將 `priceMode` 設為 `1`，並省略 `price` 及 `priceTag`。請將 `123456` 替換為這個邏輯請求的唯一整數。
 
 ```bash
-curl --request POST "$FXSERVER_URL/addDeal" \
-  --header "Authorization: Bearer $ACCESS_TOKEN" \
+printf 'Authorization: Bearer %s\n' "$token" |
+  curl -sS -H @- -w '\nHTTP %{http_code}\n' "$FXSERVER_URL/addDeal" \
   --header 'Content-Type: application/json' \
   --data '{
     "clientOrderId": 123456,
@@ -73,7 +87,7 @@ curl --request POST "$FXSERVER_URL/addDeal" \
   }'
 ```
 
-每個邏輯請求只使用一個 `clientOrderId`。如果無法確認處理結果，重試時應沿用同一個 ID，不要產生新 ID。`409 Conflict` 表示伺服器已接受這個帳戶及交易日期下的相同 ID；請先對帳，再進行下一步。
+每個邏輯請求使用一個 `clientOrderId`。結果未明時，先核對原始請求。只可在同一帳戶及同一交易日沿用原有 ID 重試同一請求。若交易日已轉換或無法確認，請勿自動重試。
 
 ## 5. 處理交易結果
 
@@ -84,47 +98,14 @@ curl --request POST "$FXSERVER_URL/addDeal" \
 - `409 Conflict` 表示伺服器已接受相同 `clientOrderId`。
 - `429 Too Many Requests` 表示請求已超出速率限制。
 
-連接 `GET /updateEventStream` 接收持倉、掛單、執行及取消更新。儲存交易請求成功時回傳的參考編號，並將事件串流與實際持倉及掛單狀態對帳。
+收到 `200` 時，記下 `dealRef`，淨額結算時則記下 `liquidateRef`。收到 `202` 時，留意終端機 B。若有新持倉，核對 `PositionUpdate` 的 `data.added[]` 中的 `clientOrderId` 是否與請求相符。
 
-## 選用：以程式建立 API key
-
-API Key Management 頁面是建議的入門方式。需要透過 WebProxy 建立 API key 的整合，可以先建立登入 session：
-
-```bash
-export TRADER_USER="your-user-id"
-export TRADER_PASSWORD="your-password"
-
-curl --request POST "$WEB_PROXY_URL/api/session" \
-  --header 'Content-Type: application/json' \
-  --data "{
-    \"checks\": {
-      \"user\": {\"userId\": \"$TRADER_USER\"},
-      \"password\": {\"password\": \"$TRADER_PASSWORD\"}
-    }
-  }"
-```
-
-儲存回應中的 `sessionToken`。如果回應包含 `challenge`，繼續前先使用 `PATCH /api/session/{sessionId}` 完成所需的 OTP 驗證，然後建立 API key：
-
-```bash
-export SESSION_TOKEN="session-token-from-the-login-response"
-
-curl --request POST "$WEB_PROXY_URL/api/tokens/new" \
-  --header "Authorization: Bearer $SESSION_TOKEN" \
-  --header 'Content-Type: application/json' \
-  --data '{
-    "name": "local-onboarding",
-    "permissions": ["read", "trade"],
-    "expirationDate": "2030-12-31"
-  }'
-```
-
-回應內容以純文字提供 API key。請安全儲存，將它設為 `API_KEY`，再由[交換 API key](#2-交換-api-key)繼續。
+淨額結算可能只改變現有持倉。若串流中斷或找不到相符事件，請在 Trading Terminal 核對持倉和交易紀錄。結果未明時切勿重新提交。完成後按 `Ctrl+C` 停止串流，並在兩個終端機執行 `unset token`。
 
 ## 後續步驟
 
 - 閱讀 [取得即時價格](./get-prices)，安裝 `fxserverclientpython` 並取得即時價格。
 - 閱讀 [REST API 基礎](../fx-server/general-rest-api-information)，了解回應處理、重試及報價模式。
-- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的請求及事件 schema。
-- 查看 [WebProxy API](../web-proxy/openapi) 的帳戶資料、合約設定、API keys 及 token 交換流程。
+- 查看 [FxServer Trader API](../fx-server/openapi-trader) 的請求及事件資料結構。
+- 查看 [WebProxy API](../web-proxy/openapi) 的帳戶資料、合約設定及 Token 交換流程。
 - 開啟 [Trader API Client Starter Kit](https://github.com/mF-Technologies/trader-api-client-starter-kit)，參考可執行的 REST、市場數據及 algo 流程。

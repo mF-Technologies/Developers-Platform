@@ -1,0 +1,2 @@
+openapi/**/*.yaml text eol=lf
+openapi/**/*.yml text eol=lf

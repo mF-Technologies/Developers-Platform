@@ -1,1483 +1,12 @@
 openapi: 3.1.0
 info:
-  description: |
-    This is a Web Proxy
-
-    # Authentication
-
-    Some api requires user login as trader.
-
-    <SecurityDefinitions />
+  description: Exchange your API key for an access token. Use WebProxy to check contract settings, view your account and review orders, positions and trade history.
   version: 1.0.0
   title: Web Proxy
 servers:
-  - url: "https://localhost/"
-externalDocs:
-  description: FAQ docs
-  url: /docs/fx-server/general-rest-api-information
-components:
-  responses:
-    RateLimitedResponse:
-      description: Rate limit exceeded
-      content:
-        text/plain:
-          schema:
-            type: string
-          example: Rate limit exceeded
-  securitySchemes:
-    superadmin:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-      description: >-
-        Server-to-server token issued out of band, subject `Superadmin` and issuer `MF`. It speaks for
-        an operator-level principal that is neither a trader nor a dealer, so it carries no `roles`
-        claim and is rejected by every trader endpoint. See section 2.4 of General REST API
-        Information.
-    trader:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-    guest:
-      type: http
-      scheme: none
-    ApiKeyAuth:
-      type: http
-      scheme: bearer
-      bearerFormat: JWT
-  parameters:
-    lang:
-      in: path
-      name: lang
-      schema:
-        type: string
-        enum:
-          - zh-cn
-          - zh-tw
-          - en
-      required: true
-      description: Webpage display language
-    RC4_token:
-      in: query
-      name: token
-      schema:
-        type: string
-      required: true
-      description: RC4_token
-    beginDate:
-      in: query
-      name: beginDate
-      schema:
-        type: string
-        format: YYYY-MM-DD.
-        example: 2023-07-01
-      required: true
-      description: Report begin date
-    endDate:
-      in: query
-      name: endDate
-      schema:
-        type: string
-        format: YYYY-MM-DD.
-        example: 2023-12-31
-      required: true
-      description: Report end date
-    currency:
-      in: query
-      name: currency
-      description: optional convertion for all amount. default to settle currency
-      schema:
-        type: string
-        enum:
-          - display
-          - settle
-    token:
-      in: query
-      name: token
-      schema:
-        type: string
-      required: true
-      description: authentication token of fts user
-  schemas:
-    UserListResponse:
-      type: object
-      properties:
-        reportGroup:
-          type: string
-        aeList:
-          type: array
-          items:
-            type: string
-        userList:
-          type: array
-          items:
-            type: string
-      required:
-        - reportGroup
-        - aeList
-        - userList
-    AETreeResponse:
-      type: object
-      properties:
-        directAE:
-          type: string
-          nullable: true
-          description: Direct account executive for the requested account or AE
-        aeList:
-          type: array
-          items:
-            type: string
-          description: Account executive hierarchy from the requested user upward
-      required:
-        - aeList
-    contractSummary:
-      type: object
-      properties:
-        market:
-          type: string
-          description: Contract code
-        enabled:
-          type: boolean
-        interestPageVisible:
-          type: boolean
-          description: Whether to display the contract on the floating interest page.
-        contractSize:
-          type: number
-          description: AKA lot size
-        decimalPlace:
-          type: number
-        productName:
-          type: string
-        nameEng:
-          type: string
-          description: Contract name in English
-        nameTC:
-          type: string
-          description: Contract name in Traditional Chinese
-        nameSC:
-          type: string
-          description: Contract name in Simplified Chinese
-        orderPips:
-          type: number
-          description: Order Pips
-        baseCurr:
-          type: string
-          description: Base currency
-        counterCurr:
-          type: string
-          description: Counter currency
-        minTradeLot:
-          type: number
-          description: Min trade lot
-        minLotIncrementUnit:
-          type: number
-          description: Min lot increment unit
-        netType:
-          type: number
-          description: Net Type. Method for margin calculation
-        bidInterest:
-          type: number
-          description: Interest rate on bid
-        askInterest:
-          type: number
-          description: Interest rate on ask
-        interestMethod:
-          type: number
-          description: Interest method
-        storage:
-          type: number
-          description: Storage fee for each lot
-        newPosMargin:
-          type: number
-          description: New position margin requirement
-        category:
-          type: integer
-          description: >
-            Category / Currency Type:
-            * `0` - Forex
-            * `1` - Bullion
-            * `2` - Commodity
-            * `4` - CFDUS
-            * `5` - CFDHK
-            * `6` - Crypto
-          enum: [ 0, 1, 2, 4, 5, 6 ]
-        askAdjust:
-          type: number
-          description: Adjust of Ask Price
-        bidAdjust:
-          type: number
-          description: Adjust of Bid Price
-        lastTradingDay:
-          type: string
-          description: Last trading day for future contract
-          format: YYYY-MM-DD HH:MM
-          nullable: true
-      required:
-        - market
-        - enabled
-        - interestPageVisible
-        - contractSize
-        - decimalPlace
-        - productName
-        - nameEng
-        - nameTC
-        - nameSC
-        - orderPips
-        - baseCurr
-        - counterCurr
-        - minTradeLot
-        - minLotIncrementUnit
-        - netType
-        - bidInterest
-        - askInterest
-        - interestMethod
-        - storage
-        - newPosMargin
-        - category
-        - askAdjust
-        - bidAdjust
-    ContractSettingResponse:
-      type: object
-      properties:
-        market:
-          type: string
-          description: Contract code
-        enabled:
-          type: boolean
-        contractSize:
-          type: number
-          description: AKA lot size
-        decimalPlace:
-          type: number
-        productName:
-          type: string
-        nameEng:
-          type: string
-          description: Contract name in English
-        nameTC:
-          type: string
-          description: Contract name in Traditional Chinese
-        nameSC:
-          type: string
-          description: Contract name in Simplified Chinese
-        orderPips:
-          type: number
-          description: Order Pips
-        baseCurr:
-          type: string
-          description: Base currency
-        counterCurr:
-          type: string
-          description: Counter currency
-        netType:
-          type: number
-          description: Net Type. Method for margin calculation
-        bidInterest:
-          type: number
-          description: Interest rate on bid
-        askInterest:
-          type: number
-          description: Interest rate on ask
-        interestMethod:
-          type: number
-          description: Interest method
-        storage:
-          type: number
-          description: Storage fee for each lot
-        newPosMargin:
-          type: number
-          description: New position margin requirement
-        category:
-          type: integer
-          description: >
-            Category / Currency Type:
-            * `0` - Forex
-            * `1` - Bullion
-            * `2` - Commodity
-            * `4` - CFDUS
-            * `5` - CFDHK
-            * `6` - Crypto
-          enum: [ 0, 1, 2, 4, 5, 6 ]
-        tradable:
-          type: boolean
-          description: Customer Group Contract Enable trade setting
-        maxLotPerTrade:
-          type: number
-          description: Max Lot PerTrade
-        minTradeLot:
-          type: number
-          description: Min trade lot
-        minLotIncrementUnit:
-          type: number
-          description: Min lot increment unit
-        maxOrderLot:
-          type: number
-          description: Max Order Lot
-        tradeLimitLot:
-          type: number
-          description: Trade Limit Lot
-        maxNetOpenPositionLot:
-          type: number
-          description: Max Net Position Lot
-        lastTradingDay:
-          type: string
-          description: Last trading day for future contract
-          format: YYYY-MM-DD HH:MM
-          nullable: true
-      required:
-        - market
-        - enabled
-        - contractSize
-        - decimalPlace
-        - productName
-        - nameEng
-        - nameTC
-        - nameSC
-        - orderPips
-        - baseCurr
-        - counterCurr
-        - minTradeLot
-        - minLotIncrementUnit
-        - netType
-        - bidInterest
-        - askInterest
-        - interestMethod
-        - storage
-        - newPosMargin
-        - category
-        - tradable
-        - maxLotPerTrade
-        - maxOrderLot
-        - tradeLimitLot
-        - maxNetOpenPositionLot
-    sessionChecks:
-      type: object
-      properties:
-        user:
-          type: object
-          description: checks the user and updates the session on success
-          properties:
-            userId:
-              type: string
-              description: User ID
-            loginName:
-              type: string
-              description: Email
-        password:
-          type: object
-          description: Checks the password and updates the session on success. Requires that the user is already checked, either in the previous or the same request.
-          properties:
-            password:
-              type: string
-              description: Password
-        otpSms:
-          type: object
-          description: Checks the One-Time Password sent over SMS and updates the session on success. Requires that the user is already checked, either in the previous or the same request.
-          properties:
-            code:
-              type: string
-        otpEmail:
-          type: object
-          description: Checks the One-Time Password sent over Email and updates the session on success. Requires that the user is already checked, either in the previous or the same request.
-          properties:
-            code:
-              type: string
-    TokenRequest:
-      type: object
-      required:
-        - name
-        - permissions
-      properties:
-        name:
-          type: string
-          maxLength: 50
-        permissions:
-          type: array
-          items:
-            type: string
-            enum: [read, trade, withdraw]
-          description: List of permissions granted to this token
-          example: ["read", "trade", "withdraw"]
-        expirationDate:
-          type: string
-          format: date
-          nullable: true
-          description: Optional date when the token should expire
-          example: "2025-05-31"
-    TokenMetaData:
-      type: object
-      properties:
-        name:
-          type: string
-          description: Token name
-          example: "ApiKey"
-        permissions:
-          type: array
-          items:
-            type: string
-            enum: [read, trade, withdraw]
-          example: ["read", "trade"]
-        active:
-          type: boolean
-          description: Whether the token is active
-          example: true
-        expirationDate:
-          type: string
-          format: date
-          nullable: true
-          description: Optional date when the token expires
-          example: "2026-12-31"
-        creationDate:
-          type: string
-          format: date
-          description: Timestamp when the token was created
-          example: "2025-04-15 00:00:00 +08:00"
-        lastUsedTime:
-          type: string
-          format: date-time
-          description: Timestamp of the last usage of this token
-          example: "2025-04-15 11:00:48 +08:00"
-        tokenId:
-          type: string
-          description: Unique identifier for the token
-          example: "tk_7f4b8e2"
-        userName:
-          type: string
-          description: Username for the token
-    LastConsecutiveObject:
-      type: object
-      discriminator:
-        propertyName: exist
-        mapping:
-          lastConsecutiveTradeExist: '#/components/schemas/LastConsecutiveExistObject'
-          lastConsecutiveTradeNotExist: '#/components/schemas/LastConsecutiveNotExistObject'
-      oneOf:
-        - $ref: '#/components/schemas/LastConsecutiveExistObject'
-        - $ref: '#/components/schemas/LastConsecutiveNotExistObject'
-    LastConsecutiveExistObject:
-      type: object
-      properties:
-        exist:
-          type: boolean
-          description: whether this traders has last trade record
-        account:
-          type: string
-          description: account name
-          example: peter
-        pnl:
-          type: number
-          description: consecutive pnl in last trade. Positive means profit, negative is loss.
-          example: 1000
-        tradeCount:
-          type: number
-          description: consecutive trade count in last trade. Positive means win, negative is loss.
-          example: 3
-    LastConsecutiveNotExistObject:
-      type: object
-      properties:
-        exist:
-          type: boolean
-          example: false
-          description: whether this traders has last trade record
-    PositionSummary:
-      type: object
-      required:
-        - ref
-        - contract
-        - buySell
-        - price
-        - amount
-        - accPL
-      properties:
-        ref:
-          type: integer
-          description: Position reference number
-        contract:
-          type: string
-          description: Contract code
-        buySell:
-          type: boolean
-          description: buy(true), sell(false)
-        price:
-          type: number
-          format: double
-          description: Position price
-        amount:
-          type: number
-          format: double
-          description: Position amount
-        accPL:
-          type: number
-          format: double
-          description: Accumulated profit/loss
-        clientOrderId:
-          type: integer
-          description: >
-            clientOrderId supplied on the request that opened this position.
-            Omitted from the JSON when the position was opened without one.
-        tranDate:
-          type: string
-          format: date-time
-          description: Position TranDate
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-    OrderSummary:
-      type: object
-      required:
-        - ref
-        - contract
-        - buySell
-        - requestPrice
-        - amount
-      properties:
-        ref:
-          type: integer
-          description: Order reference number
-        contract:
-          type: string
-          description: Contract code
-        buySell:
-          type: boolean
-          description: "true = buy, false = sell"
-        requestPrice:
-          type: number
-          format: double
-          description: Requested price
-        amount:
-          type: number
-          format: double
-          description: Order amount
-        clientOrderId:
-          type: integer
-          description: >
-            clientOrderId supplied on the request that created this order.
-            Omitted from the JSON when the order was created without one.
-        tranDate:
-          type: string
-          format: date-time
-          description: Order TranDate
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-    PositionTodayResponse:
-      type: object
-      properties:
-        positions:
-          type: array
-          items:
-            $ref: '#/components/schemas/PositionSummary'
-          description: positions
-    OrderTodayResponse:
-      type: object
-      properties:
-        workingOrders:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrderSummary'
-          description: Working orders
-        executedOrders:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrderSummary'
-          description: Executed orders
-        cancelledOrders:
-          type: array
-          items:
-            $ref: '#/components/schemas/OrderSummary'
-          description: Cancelled orders
-
-    WorkingOrderResponse:
-      type: object
-      required:
-        - ref
-        - tranDate
-        - contract
-        - buyOrSell
-        - requestPrice
-        - amount
-        - ae
-        - execDate
-        - createDate
-        - limitOrStop
-      properties:
-        # --- Common Fields ---
-        ref:
-          type: integer
-          description: "Order Reference ID"
-        tranDate:
-          type: string
-          format: date-time
-          description: "Transaction Date"
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        contract:
-          type: string
-        buyOrSell:
-          type: boolean
-          description: "true = buy, false = sell"
-        requestPrice: # rate
-          type: number
-          format: double
-        amount:
-          type: number
-          format: double
-        ae:
-          type: string
-          description: "Account Executive (InputAE)"
-        clientOrderId:
-          type: integer
-          description: >
-            clientOrderId supplied on the request that created this order.
-            Omitted from the JSON when the order was created without one.
-        execDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        createDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        editAE:
-          type: string
-        editDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        good:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        goodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        limitOrStop: # stopOrder
-          type: boolean
-          description: "true = limit order, false = stop order"
-        rateDecPt:
-          type: integer
-        liqMethod:
-          type: integer
-        ocoRef:
-          type: integer
-        liqRate:
-          type: number
-          format: double
-        contractSize:
-          type: number
-          format: double
-        trailingStopSize:
-          type: integer
-        comment:
-          type: string
-        liqList:
-          type: string
-        takeProfitPrice:
-          type: number
-          format: double
-        takeProfitGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        takeProfitGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        stopLossPrice:
-          type: number
-          format: double
-        stopLossGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        stopLossGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        # Working Order Only
-        refRate:
-          type: number
-          format: double
-          description: "Reference Rate (Working Order only)"
-        createSysDate:
-          type: string
-          description: "System Date string (Working Order only)"
-
-    ExecutedOrderResponse:
-      type: object
-      required:
-        - ref
-        - tranDate
-        - contract
-        - buyOrSell
-        - requestPrice
-        - amount
-        - ae
-        - execDate
-        - createDate
-        - limitOrStop
-      properties:
-        # --- Common Fields ---
-        ref:
-          type: integer
-          description: "Order Reference ID"
-        tranDate:
-          type: string
-          format: date-time
-          description: "Transaction Date"
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        contract:
-          type: string
-        buyOrSell:
-          type: boolean
-          description: "true = buy, false = sell"
-        requestPrice: #rate
-          type: number
-          format: double
-        amount:
-          type: number
-          format: double
-        ae:
-          type: string
-          description: "Account Executive (EditAE)"
-        clientOrderId:
-          type: integer
-          description: >
-            clientOrderId supplied on the request that created this order.
-            Omitted from the JSON when the order was created without one.
-        execDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        createDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        editAE:
-          type: string
-        editDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        good:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        goodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        limitOrStop: # stopOrder
-          type: boolean
-          description: "true = limit order, false = stop order"
-        rateDecPt:
-          type: integer
-        liqMethod:
-          type: integer
-        ocoRef:
-          type: integer
-        liqRate:
-          type: number
-          format: double
-        contractSize:
-          type: number
-          format: double
-        trailingStopSize:
-          type: integer
-        comment:
-          type: string
-        liqList:
-          type: string
-        takeProfitPrice:
-          type: number
-          format: double
-        takeProfitGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        takeProfitGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        stopLossPrice:
-          type: number
-          format: double
-        stopLossGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        stopLossGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        # Executed Order Only
-        executedPrice:
-          type: number
-          format: double
-        executedAmount:
-          type: number
-          format: double
-        executedDealRef:
-          type: integer
-
-    CancelledOrderResponse:
-      type: object
-      required:
-        - ref
-        - tranDate
-        - contract
-        - buyOrSell
-        - requestPrice
-        - amount
-        - ae
-        - execDate
-        - createDate
-        - limitOrStop
-      properties:
-        # --- Common Fields ---
-        ref:
-          type: integer
-          description: "Order Reference ID"
-        tranDate:
-          type: string
-          format: date-time
-          description: "Transaction Date"
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        contract:
-          type: string
-        buyOrSell:
-          type: boolean
-          description: "true = buy, false = sell"
-        requestPrice: # rate
-          type: number
-          format: double
-        amount:
-          type: number
-          format: double
-        ae:
-          type: string
-          description: "Account Executive (DeleteAE)"
-        clientOrderId:
-          type: integer
-          description: >
-            clientOrderId supplied on the request that created this order.
-            Omitted from the JSON when the order was created without one.
-        execDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        createDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        editAE:
-          type: string
-        editDate:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        good:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        goodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        limitOrStop: # stopOrder
-          type: boolean
-          description: "true = limit order, false = stop order"
-        rateDecPt:
-          type: integer
-        liqMethod:
-          type: integer
-          default: -1
-        ocoRef:
-          type: integer
-        liqRate:
-          type: number
-          format: double
-        contractSize:
-          type: number
-          format: double
-        trailingStopSize:
-          type: integer
-        comment:
-          type: string
-        liqList:
-          type: string
-        takeProfitPrice:
-          type: number
-          format: double
-        takeProfitGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        takeProfitGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        stopLossPrice:
-          type: number
-          format: double
-        stopLossGood:
-          type: integer
-          description: "0 = Friday, 1 = Cancel, 2 = Day End"
-        stopLossGoodTill:
-          type: string
-          format: date-time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-
-    LiquidationSummary:
-      type: object
-      required:
-        - liqRef
-        - origRef
-        - baseCurr
-        - origBuyAmount
-        - origSellAmount
-        - accPL
-      properties:
-        liqRef:
-          type: integer
-          description: Liquidation reference number
-        origRef:
-          type: integer
-          description: Original reference number
-        baseCurr:
-          type: string
-          description: Base currency
-        origBuyAmount:
-          type: number
-          format: double
-          description: Original buy amount
-        origSellAmount:
-          type: number
-          format: double
-          description: Original sell amount
-        accPL:
-          type: number
-          format: double
-          description: Accumulated profit/loss
-        liqClientOrderId:
-          type: integer
-          description: >
-            clientOrderId of the liquidating deal (liqRef).
-            Omitted from the JSON when that deal carried none.
-        origClientOrderId:
-          type: integer
-          description: >
-            clientOrderId of the original deal being closed (origRef).
-            Omitted from the JSON when that deal carried none.
-        tranDate:
-          type: string
-          format: date-time
-          description: Deal tranDate
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-    LiquidationTodayResponse:
-      type: object
-      properties:
-        liquidations:
-          type: array
-          items:
-            $ref: '#/components/schemas/LiquidationSummary'
-          description: List of liquidations
-    LiquidationDetailResponse:
-      type: object
-      required:
-        - contractCode
-        - amount
-        - commission
-        - pnl
-        - interest
-        - buyOrderNo
-        - buyExecutedPrice
-        - sellOrderNo
-        - sellExecutedPrice
-        - buyAsNewOrder
-      properties:
-        contractCode:
-          type: string
-          description: Contract code
-        amount:
-          type: number
-          format: double
-          description: Liquidation amount
-        commission:
-          type: number
-          format: double
-          description: Commission
-        pnl:
-          type: number
-          format: double
-          description: Profit/loss
-        interest:
-          type: number
-          format: double
-          description: Interest
-        buyOrderNo:
-          type: string
-          description: Buy order reference number
-        buyClientOrderId:
-          type: integer
-          description: >
-            clientOrderId of the deal behind buyOrderNo.
-            Omitted from the JSON when that deal carried none.
-        buyExecutedTime:
-          type: string
-          format: date-time
-          description: Buy order executed time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        buyExecutedPrice:
-          type: number
-          format: double
-          description: Buy executed price
-        sellOrderNo:
-          type: string
-          description: Sell order reference number
-        sellClientOrderId:
-          type: integer
-          description: >
-            clientOrderId of the deal behind sellOrderNo.
-            Omitted from the JSON when that deal carried none.
-        sellExecutedTime:
-          type: string
-          format: date-time
-          description: Sell order executed time
-          x-field-extra-annotation: |-
-            @com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ssXXX")
-          example: 2026-04-28T00:00:00+08:00
-        sellExecutedPrice:
-          type: number
-          format: double
-          description: Sell executed price
-        newPosRemarks:
-          type: string
-          description: New position remarks
-        liqPosRemarks:
-          type: string
-          description: Liquidation position remarks
-        buyAsNewOrder:
-          type: boolean
-          description: Whether buy is a new order
+  - url: https://algomfv22.mfplatform.net/wp
+    description: Prod Demo
 paths:
-  /api/countries:
-    get:
-      tags:
-        - Demo Account
-      summary: Get Country option List
-      description: Get Country option List
-      operationId: getCountries
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: string
-                    description: Countries code
-                  en:
-                    type: string
-                    description: Countries English name
-                  zh-cn:
-                    type: string
-                    description: Countries Simplified Chinese name
-                  zh-tw:
-                    type: string
-                    description: Countries Traditional Chinese name
-                required:
-                  - code
-                  - en
-                  - zh-cn
-                  - zh-tw
-        "400":
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  serverMessage:
-                    type: string
-                    description: Error message from server
-                required:
-                  - serverMessage
-      security:
-        - guest: []
-  /api/province:
-    get:
-      tags:
-        - Demo Account
-      summary: Get Province
-      description: Get Province option list
-      operationId: getProvince
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  code:
-                    type: string
-                    description: Province code
-                  en:
-                    type: string
-                    description: Province English name
-                  zh-cn:
-                    type: string
-                    description: Province Simplified Chinese name
-                  zh-tw:
-                    type: string
-                    description: Province Traditional Chinese name
-                required:
-                  - code
-                  - en
-                  - zh-cn
-                  - zh-tw
-        "400":
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  serverMessage:
-                    type: string
-                    description: Error message from server
-                required:
-                  - serverMessage
-      security:
-        - guest: []
-  /api/challenge:
-    get:
-      tags:
-        - Demo Account
-      summary: Get Captcha Challenge
-      description: Get Captch image and type
-      operationId: getChallenge
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  image:
-                    type: string
-                    description: Captcha image url
-                  type:
-                    type: string
-                    const: text
-                    description: type of Captcha challenge
-                  token:
-                    type: string
-                    description: A token representing challenge
-                required:
-                  - image
-                  - type
-                  - token
-        "400":
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  serverMessage:
-                    type: string
-                    description: Error message from server
-                required:
-                  - serverMessage
-      security:
-        - guest: []
-  /api/registerAccount:
-    post:
-      tags:
-        - Demo Account
-      summary: Register Demo Account
-      description: >-
-        Register a demo account using captcha or AppGateway authentication. When either
-        challengeToken or verificationCode is supplied (including an empty string), both
-        fields are required and captcha is validated. When both fields are omitted or
-        null, a valid Superadmin JWT is required. Invalid or incomplete captcha never
-        falls back to token authentication.
-      operationId: registerDemo
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  acc:
-                    type: string
-                    description: Account ID of registered account
-                  password:
-                    type: string
-                    description: Password of registered account
-                  traderURL:
-                    type: string
-                    description: Trader terminal download url
-                  mf4URL:
-                    type: string
-                    description: mF4 terminal download url
-                required:
-                  - mf4URL
-                  - traderURL
-        "400":
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  description:
-                    type: number
-                    description: Error code
-                required:
-                  - description
-        "401":
-          description: Captcha omitted and AppGateway token missing or invalid
-        "403":
-          description: Captcha verification fail
-      security:
-        - guest: []
-        - superadmin: []
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                request:
-                  type: object
-                  properties:
-                    type:
-                      type: string
-                      const: demo
-                    title:
-                      type: string
-                      enum: [MR, MRS, MISS, MS]
-                      description: Applicant title
-                    lastNameChinese:
-                      type: string
-                      description: Applicant Chinese last name
-                    firstNameChinese:
-                      type: string
-                      description: Applicant Chinese first name
-                    lastNameEng:
-                      type: string
-                      description: Applicant English last name
-                    firstNameEng:
-                      type: string
-                      description: Applicant English first name
-                    region:
-                      type: string
-                      description: Applicant living region
-                    province:
-                      type: string
-                      description: Applicant living province
-                    address:
-                      type: string
-                      description: Applicant living address
-                    phoneNumber:
-                      type: string
-                      description: Applicant contact number
-                    emailAddress:
-                      type: string
-                      description: Applicant email address
-                    verificationCode:
-                      type: string
-                      nullable: true
-                      description: Captcha answer. Omit or set null together with challengeToken for AppGateway authentication.
-                    challengeToken:
-                      type: string
-                      nullable: true
-                      description: Captcha challenge token. Omit or set null together with verificationCode for AppGateway authentication.
-                    lang:
-                      type: string
-                      description: Email language
-                    companyCode:
-                      type: string
-                      description: Company Code
-                  required:
-                    - type
-                    - title
-                    - lastNameChinese
-                    - firstNameChinese
-                    - lastNameEng
-                    - firstNameEng
-                    - region
-                    - phoneNumber
-                    - emailAddress
-                    - lang
-                    - companyCode
-              required:
-                - request
-  /api/cancelAccount:
-    post:
-      tags:
-        - Demo Account
-      summary: Cancel Demo Account
-      description: Post request that allow guest to cancel demo account
-      operationId: cancelDemo
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    description: The cancellation ID from server
-                required:
-                  - id
-        "400":
-          description: Invalid input
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  errorCode:
-                    type: number
-                    description: Error code
-        "403":
-          description: Captcha verification fail
-      security:
-        - guest: []
-      requestBody:
-        content:
-          multipart/form-data:
-            schema:
-              type: object
-              properties:
-                request:
-                  type: object
-                  properties:
-                    type:
-                      type: string
-                      const: demo
-                    accountNumber:
-                      type: string
-                      description: Account number
-                    emailAddress:
-                      type: string
-                      description: Applicant email address
-                    phoneNumber:
-                      type: string
-                      description: Applicant contact number
-                    cancelReason:
-                      type: string
-                      description: Reason of cancelling account
-                    verificationCode:
-                      type: string
-                      description: Verification code from user
-                    challengeToken:
-                      type: string
-                      description: A token representing challenge
-                    companyCode:
-                      type: string
-                      description: Company Code
-                  required:
-                    - type
-                    - accountNumber
-                    - emailAddress
-                    - phoneNumber
-                    - verificationCode
-                    - challengeToken
-                    - companyCode
-              required:
-                - request
-  /api/forgotPassword:
-    post:
-      tags:
-        - Trader
-        - Account Recovery
-      summary: Forgot Live Account Password
-      description: Post request that allow guest to send forgot live account password message
-      operationId: forgotPasswordLive
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  id:
-                    type: string
-                    description: The forget live account password application ID from server
-                required:
-                  - serverMessage
-      security:
-        - guest: []
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                type:
-                  type: string
-                  const: live
-                user:
-                  type: string
-                  description: User account
-                idNumber:
-                  type: string
-                  description: User ID number
-              required:
-                - type
-                - user
-                - idNumber
   /api/accountInformation:
     get:
       summary: Get Account Information
@@ -1485,10 +14,9 @@ paths:
       security:
         - trader: []
       tags:
-        - Trader
         - Account
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -1509,7 +37,7 @@ paths:
                     description: User account display currency
                   convOp:
                     type: string
-                    description: >
+                    description: |
                       Dictionary:
                         * D: Stand for divide the convertion rate
                         * other: Stand for mulitiply the convertion rate
@@ -1527,18 +55,17 @@ paths:
                   - convOp
                   - convRate
                   - settleCurr
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
   /api/contractSetting:
-    get: 
+    get:
       summary: Get contract setting
       operationId: getContractSetting
       security:
         - trader: []
-      tags: 
-        - Trader
+      tags:
         - Configuration
       responses:
         '200':
@@ -1555,19 +82,18 @@ paths:
           $ref: '#/components/responses/RateLimitedResponse'
   /api/executedOrder:
     get:
-      summary: Get Account Executed Order
+      summary: List executed orders
       operationId: getExecutedOrder
       security:
         - trader: []
       tags:
-        - Trader
         - Orders
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -1581,8 +107,11 @@ paths:
                       description: Reference number
                     type:
                       type: string
-                      enum: [market, stop, limit]
-                      description: >
+                      enum:
+                        - market
+                        - stop
+                        - limit
+                      description: |
                         Dictionary:
                           * market: Stand for market deal
                           * stop: Stand for stop order
@@ -1598,7 +127,7 @@ paths:
                       description: Day range commission
                     buySellType:
                       type: boolean
-                      description: >
+                      description: |
                         Dictionary:
                           * true: Stand for buy
                           * false: Stand for sell
@@ -1614,7 +143,9 @@ paths:
                     newLiq:
                       type: string
                       description: New or Liq
-                      enum: [New, Liq]
+                      enum:
+                        - New
+                        - Liq
                     executionTime:
                       type: string
                       description: Order execution time
@@ -1633,7 +164,15 @@ paths:
                     trigger:
                       type: string
                       description: Order trigger type
-                      enum: [ORDER, CUTLOSS, DAYEND, AUTO, SEMI, AE, DEALER, MANUAL]
+                      enum:
+                        - ORDER
+                        - CUTLOSS
+                        - DAYEND
+                        - AUTO
+                        - SEMI
+                        - AE
+                        - DEALER
+                        - MANUAL
                   required:
                     - ref
                     - type
@@ -1648,27 +187,26 @@ paths:
                     - executionTime
                     - appID
                     - trigger
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
   /api/liquidation:
     get:
-      summary: Get Account Liquidation
+      summary: List closed positions
       operationId: getLiquidation
       security:
         - trader: []
       tags:
-        - Trader
         - Trade History
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -1690,10 +228,10 @@ paths:
                       type: string
                       description: Original transaction date
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     liqBuySellType:
                       type: boolean
-                      description: >
+                      description: |
                         Dictionary:
                           * true: Stand for buy
                           * false: Stand for sell
@@ -1707,44 +245,44 @@ paths:
                       type: string
                       description: Liquidated transaction date
                       format: YYYY-MM-DD.
-                      example: 2023-11-01
+                      example: '2023-11-01'
                     closeRate:
                       type: number
                       description: Closed Rate
                     PL:
                       type: number
                       description: Profit/Loss
-                    liqTranDateTime: 
+                    liqTranDateTime:
                       type: string
                       description: System date
                       format: ISO 8601
-                      example: 2024-01-18T16:45:31.537Z
-                    origTranDateTime: 
+                      example: '2024-01-18T16:45:31.537Z'
+                    origTranDateTime:
                       type: string
                       description: System date
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                     storage:
                       type: number
                       description: Storage fee per lot
-                      example: 10.0
+                      example: 10
                     commission:
                       type: number
                       description: commission fee
-                      example: 10.0
+                      example: 10
                     floatInterest:
                       type: number
                       description: accumulated amount of interest
-                      example: 10.0
+                      example: 10
                     tpRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: take profit rate
                     slRate:
                       oneOf:
                         - type: number
-                        - type: "null"
+                        - type: 'null'
                       description: stop loss rate
                   required:
                     - rateDecPt
@@ -1766,26 +304,25 @@ paths:
                     - floatInterest
                     - tpRate
                     - slRate
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
   /api/openPosition:
     get:
-      summary: Get Open Position Section Data
+      summary: List open positions
       operationId: getOpenPosition
       security:
         - trader: []
       tags:
-        - Trader
         - Positions
       parameters:
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -1799,7 +336,7 @@ paths:
                       description: Reference number
                     buySellType:
                       type: boolean
-                      description: >
+                      description: |
                         Dictionary:
                           * true: Stand for buy
                           * false: Stand for sell
@@ -1858,9 +395,9 @@ paths:
                     - openTime
                     - commission
                     - storage
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
@@ -1871,14 +408,13 @@ paths:
       security:
         - trader: []
       tags:
-        - Trader
         - Account
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -1899,8 +435,12 @@ paths:
                       description: Remark
                     status:
                       type: string
-                      enum: [Confirmed, Rejected, Pending, Verified]
-                      description: >
+                      enum:
+                        - Confirmed
+                        - Rejected
+                        - Pending
+                        - Verified
+                      description: |
                         Dictionary:
                           * Confirmed: Stand for deposit success
                           * Rejected: Stand for deposit fail
@@ -1913,9 +453,10 @@ paths:
                       type: number
                       description: Deposit amount
                     systemTime:
+                      description: Time recorded by the server
                       type: string
                       format: ISO 8601
-                      example: 2024-01-18T16:50:31.537Z
+                      example: '2024-01-18T16:50:31.537Z'
                   required:
                     - tranDate
                     - ref
@@ -1924,9 +465,9 @@ paths:
                     - linkType
                     - amount
                     - systemTime
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
@@ -1935,9 +476,8 @@ paths:
       summary: Get Last Consecutive Trade Information
       operationId: getLastConsecutiveTrade
       security:
-        - trader: [ ]
+        - trader: []
       tags:
-        - Trader
         - Trade History
       responses:
         '200':
@@ -1948,7 +488,6 @@ paths:
                 $ref: '#/components/schemas/LastConsecutiveObject'
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
-
   /api/statementSummary:
     get:
       summary: Get Statement Summary
@@ -1956,14 +495,13 @@ paths:
       security:
         - trader: []
       tags:
-        - Trader
         - Trade History
       parameters:
-        - $ref: "#/components/parameters/beginDate"
-        - $ref: "#/components/parameters/endDate"
-        - $ref: "#/components/parameters/currency"
+        - $ref: '#/components/parameters/beginDate'
+        - $ref: '#/components/parameters/endDate'
+        - $ref: '#/components/parameters/currency'
       responses:
-        "200":
+        '200':
           description: successfully processed
           content:
             application/json:
@@ -2027,7 +565,6 @@ paths:
                   usableMargin:
                     type: number
                     description: Usable margin
-
                 required:
                   - lastBalanceUS
                   - dayPL
@@ -2048,143 +585,17 @@ paths:
                   - storage
                   - equity
                   - usableMargin
-        "400":
+        '400':
           description: Invalid Input
-        "401":
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
-  /web/mF4/download_page_{lang}.html:
-    get:
-      summary: Get mF4 Download page
-      operationId: downloadmF4Page
-      tags:
-        - Web UI
-      security:
-        - guest: []
-      parameters:
-        - $ref: "#/components/parameters/lang"
-      responses:
-        "200":
-          description: successfully processed
-          content:
-            text/html:
-              schema:
-                type: string
-                description: Webpage to download mF4 application
-        "404":
-          description: Page not found
-  /api/reportGroup/{reportGroup}/buySellRatio/{contract}:
-    get:
-      summary: "Buy Sell Ratio"
-      description: Buy sell ratio for trader sentiment
-      operationId: getBuySellRatioByReportGroup
-      tags:
-        - Report Group
-      parameters:
-        - name: reportGroup
-          in: path
-          description: Name of the reportGroup
-          required: true
-          schema:
-            type: string
-        - name: contract
-          in: path
-          description: Contract code
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  buyRatio:
-                    type: number
-                    description: Ratio of buy. BuyAmount / (BuyAmount + SellAmount) * 100), precise to 2 decimal places
-                    example: 60.18
-                  sellRatio:
-                    type: number
-                    description: Ratio of sell. SellAmount / (BuyAmount + SellAmount) * 100), precise to 2 decimal places
-                    example: 39.82
-        404:
-          description: report group not found / contract not found
-  /api/reportGroup/{reportGroup}/contractSetting:
-    get:
-      summary: Report group contract setting
-      description: Contract setting for guest
-      operationId: getReportGroupContractSetting
-      tags:
-        - Report Group
-      parameters:
-        - name: reportGroup
-          in: path
-          description: Name of the reportGroup
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: successfully processed
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/contractSummary'
-        '401':
-          description: Unauthorized
-  /api/reportGroup/{reportGroup}/contractList:
-    get:
-      summary: Report group contract list
-      description: Contract list for guest
-      operationId: getReportGroupContractList
-      tags:
-        - Report Group
-      parameters:
-        - name: reportGroup
-          in: path
-          description: Name of the reportGroup
-          required: true
-          schema:
-            type: string
-      responses:
-        200:
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: array
-                description: list of contract code
-                items:
-                  type: string
-        404:
-          description: report group not found
-  /api/companySetting:
-    get: 
-      tags:
-        - Company Settings
-      summary: Company Setting (Company Name)
-      description: Company setting (So far company name only)
-      operationId: getCompanySetting
-      responses:
-        200: 
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                 companyName:
-                  type: string
   /api/contractSetting/{contractCode}/tradingHour:
     get:
       tags:
         - Configuration
-      summary: Contract setting trading hour
+      summary: Get trading hours for a contract
       description: Contract setting trading hour
       operationId: getContractSettingTradingHour
       parameters:
@@ -2195,7 +606,7 @@ paths:
           schema:
             type: string
       responses:
-        200:
+        '200':
           description: Successful operation
           content:
             application/json:
@@ -2206,20 +617,21 @@ paths:
                   type: object
                   properties:
                     id:
+                      description: Trading session ID
                       type: number
                     weekday:
                       type: integer
                       format: int32
-                      description: >
-                        Day of the week:
-                        * `1` - Sunday
-                        * `2` - Monday
-                        * `3` - Tuesday
-                        * `4` - Wednesday
-                        * `5` - Thursday
-                        * `6` - Friday
-                        * `7` - Saturday
-                      enum: [ 1, 2, 3, 4, 5, 6, 7 ]
+                      description: |
+                        Day of the week: * `1` - Sunday * `2` - Monday * `3` - Tuesday * `4` - Wednesday * `5` - Thursday * `6` - Friday * `7` - Saturday
+                      enum:
+                        - 1
+                        - 2
+                        - 3
+                        - 4
+                        - 5
+                        - 6
+                        - 7
                     startHour:
                       type: integer
                       description: Start hour
@@ -2247,347 +659,19 @@ paths:
                     - startMinute
                     - endHour
                     - endMinute
-        404:
+        '404':
           description: Contract code not found
-  /api/session:
-    post:
-      summary: Create a new session
-      description: Create a new session
-      operationId: postSession
-      tags:
-        - Trader
-        - Session
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                checks:
-                  $ref: '#/components/schemas/sessionChecks'
-                userAgent:
-                  type: object
-                  properties:
-                    fingerprintId:
-                      type: string
-                    ip:
-                      type: string
-      responses:
-        200:
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  sessionId:
-                    type: string
-                  sessionToken:
-                    type: string
-                  challenge:
-                    type: object
-                    properties:
-                      otpSms:
-                        type: string
-                        description: OTP is required. Sending via SMS. Return prefix code of otp.
-                      otpEmail:
-                        type: string
-                        description: OTP is required. Sending via Email. Return prefix code of otp.
-                  isFix:
-                    type: boolean
-                  reportGroupId:
-                    type: integer
-                    description: Report Group Id
-                  reportGroup:
-                    type: string
-                    description: Report Group Name
-                required:
-                  - sessionId
-                  - sessionToken
-                  - isFix
-                  - reportGroupId
-                  - reportGroup
-  /api/session/{sessionId}:
-    patch:
-      summary: Update an existing session with new information.
-      description: Update an existing session with new information.
-      operationId: patchSession
-      tags:
-        - Trader
-        - Session
-      parameters:
-        - name: sessionId
-          in: path
-          description: Session Token to update
-          required: true
-          schema:
-            type: string
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                checks:
-                  $ref: '#/components/schemas/sessionChecks'
-      responses:
-        200:
-          description: Successful operation
-          content:
-            application/json:
-              schema:
-                properties:
-                  sessionToken:
-                    type: string
-                  challenge:
-                    type: object
-                    properties:
-                      otpSms:
-                        type: string
-                        description: OTP is required. Sending via SMS. Return prefix code of otp.
-                      otpEmail:
-                        type: string
-                        description: OTP is required. Sending via Email. Return prefix code of otp.
-                  isFix:
-                    type: boolean
-                  reportGroupId:
-                    type: integer
-                    description: Report Group Id
-                  reportGroup:
-                    type: string
-                    description: Report Group Name
-                required:
-                  - sessionToken
-                  - isFix
-                  - reportGroupId
-                  - reportGroup
-  /api/tokens:
-    get:
-      summary: Get a list of all token metadata
-      description: Get a list of all token metadata
-      operationId: getAllTokens
-      tags:
-        - Token Management
-      responses:
-        200:
-          description: A list of token metadata
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/TokenMetaData'
-        401:
-          description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
-
-  /api/tokens/new:
-    post:
-      summary: Generate a new api key
-      description: Generate a new api key
-      operationId: generateToken
-      tags:
-        - Token Management
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TokenRequest'
-      responses:
-        201:
-          description: Token created
-          content:
-            text/plain:
-              schema:
-                type: string
-                description: The newly generated token string
-                example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-        400:
-          description: Validation error
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  error:
-                    type: array
-                    items:
-                      type: string
-                      enum:
-                        - "name_empty"
-                        - "name_too_long"
-                        - "duplicate_name"
-                        - "key_limit_exceeded"
-                        - "previous_expiration_date"
-                        - "permission_empty"
-                    exmaple: ["name_too_long", "permission_empty"]
-                  message:
-                    type: string
-                    example: "Token request invalid"
-        401:
-          description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
-
-  /api/tokens/{tokenId}/edit:
-    put:
-      summary: Edit an existing token and regenerate it
-      description: Edit an existing token and regenerate it
-      operationId: editToken
-      tags:
-        - Token Management
-      parameters:
-        - name: tokenId
-          in: path
-          required: true
-          schema:
-            type: string
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/TokenRequest'
-      responses:
-        200:
-          description: Token successfully updated
-          content:
-            application/json:
-              schema:
-                type: string
-                description: The newly regenerated token string
-                example: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
-        401:
-          description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
-
-  /api/tokens/{tokenId}/status:
-    patch:
-      summary: Change token status
-      description: Activates or deactivates a token
-      operationId: changeTokenStatus
-      tags:
-        - Token Management
-      parameters:
-        - name: tokenId
-          in: path
-          required: true
-          schema:
-            type: string
-          description: ID of the token to update
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required:
-                - isActive
-              properties:
-                isActive:
-                  type: boolean
-                  description: Whether the token should be active
-      responses:
-        200:
-          description: Token status successfully updated
-          content:
-            application/json:
-              schema:
-                type: string
-        400:
-          description: Token not exist
-          content:
-            application/json:
-              schema:
-                type: string
-        401:
-          description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
-
-  /api/tokens/config:
-    get:
-      summary: List of key checking config
-      description: List of key checking config
-      operationId: getTokenConfig
-      tags:
-        - Token Management
-      responses:
-        200:
-          description: Key config list
-          content:
-            application/json:
-              schema:
-                type: object
-                properties:
-                  delete_check:
-                    type: boolean
-                  max_key_amount:
-                    type: integer
-        401:
-          description: Unauthorized
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
-
-  /api/tokens/{tokenId}:
-    delete:
-      summary: Delete token
-      description: Delete token
-      operationId: deleteToken
-      tags:
-        - Token Management
-      parameters:
-        - name: tokenId
-          in: path
-          required: true
-          schema:
-            type: string
-          description: ID of the token to delete
-      requestBody:
-        content:
-          application/json:
-            schema:
-              type: object
-              properties:
-                password:
-                  type: string
-      responses:
-        204:
-          description: Token successfully deleted
-        400:
-          description: Invalid Password
-        401:
-          description: Unauthorized
-        404:
-          description: Token Not Found
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-      security:
-        - trader: []
   /api/tokens/auth:
     post:
       summary: Exchange API key for access token
-      description: Exchange API key for access token
+      description: Send your API key as a bearer token. Use the returned `access_token` for authenticated requests. `expires_in` is measured in minutes.
       operationId: exchangeToken
       tags:
         - Authentication
       security:
         - ApiKeyAuth: []
       responses:
-        200:
+        '200':
           description: Token exchange successful
           content:
             application/json:
@@ -2595,6 +679,7 @@ paths:
                 type: object
                 properties:
                   access_token:
+                    description: Bearer token for authenticated requests
                     type: string
                   expires_in:
                     type: integer
@@ -2602,7 +687,7 @@ paths:
                 required:
                   - access_token
                   - expires_in
-        401:
+        '401':
           description: Unauthorized
   /api/tokens/traderConfig:
     get:
@@ -2614,7 +699,7 @@ paths:
       security:
         - trader: []
       responses:
-        200:
+        '200':
           description: Get trade config successful
           content:
             application/json:
@@ -2622,18 +707,24 @@ paths:
                 type: object
                 properties:
                   endpoint:
+                    description: Trader connection address
                     type: string
                   priceAgentEndpoint:
+                    description: Price feed connection address
                     type: string
                   tradeKey:
+                    description: Key used by the trading terminal
                     type: string
                   reportGroupId:
+                    description: Reporting group ID
                     type: integer
                   fxServerApiEndpoint:
+                    description: FxServer API base URL
                     type: string
                   chartServerApiEndpoint:
+                    description: Chart API base URL
                     type: string
-        401:
+        '401':
           description: Unauthorized
         '429':
           $ref: '#/components/responses/RateLimitedResponse'
@@ -2643,7 +734,6 @@ paths:
       description: Get contract setting for a specific contract
       operationId: traderGetContractSetting
       tags:
-        - Trader
         - Configuration
       security:
         - trader: []
@@ -2677,7 +767,6 @@ paths:
       description: Get today's open positions
       operationId: traderGetPositionToday
       tags:
-        - Trader
         - Positions
       security:
         - trader: []
@@ -2700,7 +789,6 @@ paths:
       description: Get today's orders grouped by working, executed, and cancelled
       operationId: traderGetOrderToday
       tags:
-        - Trader
         - Orders
       security:
         - trader: []
@@ -2723,7 +811,6 @@ paths:
       description: Get order detail by reference number and type
       operationId: traderGetOrderDetail
       tags:
-        - Trader
         - Orders
       security:
         - trader: []
@@ -2750,13 +837,12 @@ paths:
                   - $ref: '#/components/schemas/WorkingOrderResponse'
                   - $ref: '#/components/schemas/ExecutedOrderResponse'
                   - $ref: '#/components/schemas/CancelledOrderResponse'
-        '429':
-          $ref: '#/components/responses/RateLimitedResponse'
-
         '400':
           description: ref / type is empty or type not in 1 / 2 / 3
         '401':
           description: Unauthorized
+        '429':
+          $ref: '#/components/responses/RateLimitedResponse'
         '500':
           description: Internal Server Error
   /api/getLiquidationToday:
@@ -2765,7 +851,6 @@ paths:
       description: Get today's liquidation summary
       operationId: traderGetLiquidationToday
       tags:
-        - Trader
         - Trade History
       security:
         - trader: []
@@ -2788,7 +873,6 @@ paths:
       description: Get liquidation detail by reference number
       operationId: traderGetLiquidationDetail
       tags:
-        - Trader
         - Trade History
       security:
         - trader: []
@@ -2814,87 +898,956 @@ paths:
           $ref: '#/components/responses/RateLimitedResponse'
         '500':
           description: Internal Server Error
-  /api/userList:
-    get:
-      summary: Get user and AE list by report groups
-      operationId: getUserListByReportGroups
-      security:
-        - superadmin: []
-      tags:
-        - Superadmin
-      parameters:
-        - in: query
-          name: reportGroup
-          required: true
-          style: form
-          explode: false
-          schema:
-            type: array
-            minItems: 1
-            maxItems: 100
-            items:
-              type: string
-          description: >-
-            Report groups, serialized comma-separated: reportGroup=G1,G2,G3. Blank entries are
-            ignored and a group repeated in the list is returned once. More than 100 distinct
-            groups is rejected with 400.
-      responses:
-        "200":
-          description: >-
-            One entry per distinct requested report group, in the order requested.
-          content:
-            application/json:
-              schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/UserListResponse'
-        "400":
-          description: reportGroup is missing, or carries more than 100 distinct groups
-        "401":
-          description: Unauthorized
-        "404":
-          description: Not Found
-        "429":
-          description: Rate limit exceeded
-        "500":
-          description: Error fetching user list
-  /api/aeTree:
-    get:
-      summary: Get the account executive hierarchy for a user
-      operationId: getAETree
-      security:
-        - superadmin: []
-      tags:
-        - Superadmin
-      parameters:
-        - in: query
-          name: user
-          required: true
+components:
+  securitySchemes:
+    trader:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+    ApiKeyAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  responses:
+    RateLimitedResponse:
+      description: Rate limit exceeded
+      content:
+        text/plain:
           schema:
             type: string
-          description: Account number when type is 0, or AE code when type is 1
-        - in: query
-          name: type
-          required: false
-          schema:
-            type: integer
-            enum: [0, 1]
-            default: 1
-          description: User kind; 0 for account and 1 for account executive
-      responses:
-        "200":
-          description: Account executive hierarchy
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AETreeResponse'
-        "400":
-          description: Missing user or invalid type
-        "401":
-          description: Unauthorized
-        "404":
-          description: User Not Found
-        "429":
-          $ref: '#/components/responses/RateLimitedResponse'
-        "500":
-          description: Error fetching AE tree
+          example: Rate limit exceeded
+  schemas:
+    contractSummary:
+      type: object
+      properties:
+        market:
+          type: string
+          description: Contract code
+        enabled:
+          description: Whether the contract is enabled
+          type: boolean
+        interestPageVisible:
+          type: boolean
+          description: Whether to display the contract on the floating interest page.
+        contractSize:
+          type: number
+          description: AKA lot size
+        decimalPlace:
+          description: Decimal places in the contract price
+          type: number
+        productName:
+          description: Product display name
+          type: string
+        nameEng:
+          type: string
+          description: Contract name in English
+        nameTC:
+          type: string
+          description: Contract name in Traditional Chinese
+        nameSC:
+          type: string
+          description: Contract name in Simplified Chinese
+        orderPips:
+          type: number
+          description: Order Pips
+        baseCurr:
+          type: string
+          description: Base currency
+        counterCurr:
+          type: string
+          description: Counter currency
+        minTradeLot:
+          type: number
+          description: Min trade lot
+        minLotIncrementUnit:
+          type: number
+          description: Min lot increment unit
+        netType:
+          type: number
+          description: Net Type. Method for margin calculation
+        bidInterest:
+          type: number
+          description: Interest rate on bid
+        askInterest:
+          type: number
+          description: Interest rate on ask
+        interestMethod:
+          type: number
+          description: Interest method
+        storage:
+          type: number
+          description: Storage fee for each lot
+        newPosMargin:
+          type: number
+          description: New position margin requirement
+        category:
+          type: integer
+          description: |
+            Category / Currency Type: * `0` - Forex * `1` - Bullion * `2` - Commodity * `4` - CFDUS * `5` - CFDHK * `6` - Crypto
+          enum:
+            - 0
+            - 1
+            - 2
+            - 4
+            - 5
+            - 6
+        askAdjust:
+          type: number
+          description: Adjust of Ask Price
+        bidAdjust:
+          type: number
+          description: Adjust of Bid Price
+        lastTradingDay:
+          type: string
+          description: Last trading day for future contract
+          format: YYYY-MM-DD HH:MM
+          nullable: true
+      required:
+        - market
+        - enabled
+        - interestPageVisible
+        - contractSize
+        - decimalPlace
+        - productName
+        - nameEng
+        - nameTC
+        - nameSC
+        - orderPips
+        - baseCurr
+        - counterCurr
+        - minTradeLot
+        - minLotIncrementUnit
+        - netType
+        - bidInterest
+        - askInterest
+        - interestMethod
+        - storage
+        - newPosMargin
+        - category
+        - askAdjust
+        - bidAdjust
+    LastConsecutiveObject:
+      type: object
+      discriminator:
+        propertyName: exist
+        mapping:
+          lastConsecutiveTradeExist: '#/components/schemas/LastConsecutiveExistObject'
+          lastConsecutiveTradeNotExist: '#/components/schemas/LastConsecutiveNotExistObject'
+      oneOf:
+        - $ref: '#/components/schemas/LastConsecutiveExistObject'
+        - $ref: '#/components/schemas/LastConsecutiveNotExistObject'
+    LastConsecutiveExistObject:
+      type: object
+      properties:
+        exist:
+          type: boolean
+          description: whether this traders has last trade record
+        account:
+          type: string
+          description: account name
+          example: peter
+        pnl:
+          type: number
+          description: consecutive pnl in last trade. Positive means profit, negative is loss.
+          example: 1000
+        tradeCount:
+          type: number
+          description: consecutive trade count in last trade. Positive means win, negative is loss.
+          example: 3
+    LastConsecutiveNotExistObject:
+      type: object
+      properties:
+        exist:
+          type: boolean
+          example: false
+          description: whether this traders has last trade record
+    ContractSettingResponse:
+      type: object
+      properties:
+        market:
+          type: string
+          description: Contract code
+        enabled:
+          description: Whether the contract is enabled
+          type: boolean
+        contractSize:
+          type: number
+          description: AKA lot size
+        decimalPlace:
+          description: Decimal places in the contract price
+          type: number
+        productName:
+          description: Product display name
+          type: string
+        nameEng:
+          type: string
+          description: Contract name in English
+        nameTC:
+          type: string
+          description: Contract name in Traditional Chinese
+        nameSC:
+          type: string
+          description: Contract name in Simplified Chinese
+        orderPips:
+          type: number
+          description: Order Pips
+        baseCurr:
+          type: string
+          description: Base currency
+        counterCurr:
+          type: string
+          description: Counter currency
+        netType:
+          type: number
+          description: Net Type. Method for margin calculation
+        bidInterest:
+          type: number
+          description: Interest rate on bid
+        askInterest:
+          type: number
+          description: Interest rate on ask
+        interestMethod:
+          type: number
+          description: Interest method
+        storage:
+          type: number
+          description: Storage fee for each lot
+        newPosMargin:
+          type: number
+          description: New position margin requirement
+        category:
+          type: integer
+          description: |
+            Category / Currency Type: * `0` - Forex * `1` - Bullion * `2` - Commodity * `4` - CFDUS * `5` - CFDHK * `6` - Crypto
+          enum:
+            - 0
+            - 1
+            - 2
+            - 4
+            - 5
+            - 6
+        tradable:
+          type: boolean
+          description: Customer Group Contract Enable trade setting
+        maxLotPerTrade:
+          type: number
+          description: Max Lot PerTrade
+        minTradeLot:
+          type: number
+          description: Min trade lot
+        minLotIncrementUnit:
+          type: number
+          description: Min lot increment unit
+        maxOrderLot:
+          type: number
+          description: Max Order Lot
+        tradeLimitLot:
+          type: number
+          description: Trade Limit Lot
+        maxNetOpenPositionLot:
+          type: number
+          description: Max Net Position Lot
+        lastTradingDay:
+          type: string
+          description: Last trading day for future contract
+          format: YYYY-MM-DD HH:MM
+          nullable: true
+      required:
+        - market
+        - enabled
+        - contractSize
+        - decimalPlace
+        - productName
+        - nameEng
+        - nameTC
+        - nameSC
+        - orderPips
+        - baseCurr
+        - counterCurr
+        - minTradeLot
+        - minLotIncrementUnit
+        - netType
+        - bidInterest
+        - askInterest
+        - interestMethod
+        - storage
+        - newPosMargin
+        - category
+        - tradable
+        - maxLotPerTrade
+        - maxOrderLot
+        - tradeLimitLot
+        - maxNetOpenPositionLot
+    PositionTodayResponse:
+      type: object
+      properties:
+        positions:
+          type: array
+          items:
+            $ref: '#/components/schemas/PositionSummary'
+          description: positions
+    PositionSummary:
+      type: object
+      required:
+        - ref
+        - contract
+        - buySell
+        - price
+        - amount
+        - accPL
+      properties:
+        ref:
+          type: integer
+          description: Position reference number
+        contract:
+          type: string
+          description: Contract code
+        buySell:
+          type: boolean
+          description: buy(true), sell(false)
+        price:
+          type: number
+          format: double
+          description: Position price
+        amount:
+          type: number
+          format: double
+          description: Position amount
+        accPL:
+          type: number
+          format: double
+          description: Accumulated profit/loss
+        clientOrderId:
+          type: integer
+          description: |
+            clientOrderId supplied on the request that opened this position. Omitted from the JSON when the position was opened without one.
+        tranDate:
+          type: string
+          format: date-time
+          description: Position TranDate
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+    OrderTodayResponse:
+      type: object
+      properties:
+        workingOrders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+          description: Working orders
+        executedOrders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+          description: Executed orders
+        cancelledOrders:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderSummary'
+          description: Cancelled orders
+    OrderSummary:
+      type: object
+      required:
+        - ref
+        - contract
+        - buySell
+        - requestPrice
+        - amount
+      properties:
+        ref:
+          type: integer
+          description: Order reference number
+        contract:
+          type: string
+          description: Contract code
+        buySell:
+          type: boolean
+          description: true = buy, false = sell
+        requestPrice:
+          type: number
+          format: double
+          description: Requested price
+        amount:
+          type: number
+          format: double
+          description: Order amount
+        clientOrderId:
+          type: integer
+          description: |
+            clientOrderId supplied on the request that created this order. Omitted from the JSON when the order was created without one.
+        tranDate:
+          type: string
+          format: date-time
+          description: Order TranDate
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+    WorkingOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: Order Reference ID
+        tranDate:
+          type: string
+          format: date-time
+          description: Transaction Date
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        contract:
+          description: Contract code
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true = buy, false = sell
+        requestPrice:
+          description: Price requested in the order
+          type: number
+          format: double
+        amount:
+          description: Trade quantity
+          type: number
+          format: double
+        ae:
+          type: string
+          description: Account Executive (InputAE)
+        clientOrderId:
+          type: integer
+          description: |
+            clientOrderId supplied on the request that created this order. Omitted from the JSON when the order was created without one.
+        execDate:
+          description: Time the order was executed
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        createDate:
+          description: Time the order was created
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        editAE:
+          description: ID of the dealer who last edited the order
+          type: string
+        editDate:
+          description: Time the order was last updated
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        good:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        goodTill:
+          description: Order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        limitOrStop:
+          type: boolean
+          description: true = limit order, false = stop order
+        rateDecPt:
+          description: Decimal places in the quoted rate
+          type: integer
+        liqMethod:
+          description: Code for the position closing method
+          type: integer
+        ocoRef:
+          description: Reference for the linked one-cancels-the-other order
+          type: integer
+        liqRate:
+          description: Rate used to close the position
+          type: number
+          format: double
+        contractSize:
+          description: Units per lot
+          type: number
+          format: double
+        trailingStopSize:
+          description: Distance the stop trails the market price
+          type: integer
+        comment:
+          description: Note attached to the order
+          type: string
+        liqList:
+          description: Positions selected for closing
+          type: string
+        takeProfitPrice:
+          description: Price that triggers a take-profit order
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        takeProfitGoodTill:
+          description: Take-profit order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        stopLossPrice:
+          description: Price that triggers a stop-loss order
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        stopLossGoodTill:
+          description: Stop-loss order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        refRate:
+          type: number
+          format: double
+          description: Reference Rate (Working Order only)
+        createSysDate:
+          type: string
+          description: System Date string (Working Order only)
+    ExecutedOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: Order Reference ID
+        tranDate:
+          type: string
+          format: date-time
+          description: Transaction Date
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        contract:
+          description: Contract code
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true = buy, false = sell
+        requestPrice:
+          description: Price requested in the order
+          type: number
+          format: double
+        amount:
+          description: Trade quantity
+          type: number
+          format: double
+        ae:
+          type: string
+          description: Account Executive (EditAE)
+        clientOrderId:
+          type: integer
+          description: |
+            clientOrderId supplied on the request that created this order. Omitted from the JSON when the order was created without one.
+        execDate:
+          description: Time the order was executed
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        createDate:
+          description: Time the order was created
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        editAE:
+          description: ID of the dealer who last edited the order
+          type: string
+        editDate:
+          description: Time the order was last updated
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        good:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        goodTill:
+          description: Order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        limitOrStop:
+          type: boolean
+          description: true = limit order, false = stop order
+        rateDecPt:
+          description: Decimal places in the quoted rate
+          type: integer
+        liqMethod:
+          description: Code for the position closing method
+          type: integer
+        ocoRef:
+          description: Reference for the linked one-cancels-the-other order
+          type: integer
+        liqRate:
+          description: Rate used to close the position
+          type: number
+          format: double
+        contractSize:
+          description: Units per lot
+          type: number
+          format: double
+        trailingStopSize:
+          description: Distance the stop trails the market price
+          type: integer
+        comment:
+          description: Note attached to the order
+          type: string
+        liqList:
+          description: Positions selected for closing
+          type: string
+        takeProfitPrice:
+          description: Price that triggers a take-profit order
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        takeProfitGoodTill:
+          description: Take-profit order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        stopLossPrice:
+          description: Price that triggers a stop-loss order
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        stopLossGoodTill:
+          description: Stop-loss order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        executedPrice:
+          description: Price at which the trade was filled
+          type: number
+          format: double
+        executedAmount:
+          description: Quantity filled
+          type: number
+          format: double
+        executedDealRef:
+          description: Reference number of the resulting trade
+          type: integer
+    CancelledOrderResponse:
+      type: object
+      required:
+        - ref
+        - tranDate
+        - contract
+        - buyOrSell
+        - requestPrice
+        - amount
+        - ae
+        - execDate
+        - createDate
+        - limitOrStop
+      properties:
+        ref:
+          type: integer
+          description: Order Reference ID
+        tranDate:
+          type: string
+          format: date-time
+          description: Transaction Date
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        contract:
+          description: Contract code
+          type: string
+        buyOrSell:
+          type: boolean
+          description: true = buy, false = sell
+        requestPrice:
+          description: Price requested in the order
+          type: number
+          format: double
+        amount:
+          description: Trade quantity
+          type: number
+          format: double
+        ae:
+          type: string
+          description: Account Executive (DeleteAE)
+        clientOrderId:
+          type: integer
+          description: |
+            clientOrderId supplied on the request that created this order. Omitted from the JSON when the order was created without one.
+        execDate:
+          description: Time the order was executed
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        createDate:
+          description: Time the order was created
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        editAE:
+          description: ID of the dealer who last edited the order
+          type: string
+        editDate:
+          description: Time the order was last updated
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        good:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        goodTill:
+          description: Order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        limitOrStop:
+          type: boolean
+          description: true = limit order, false = stop order
+        rateDecPt:
+          description: Decimal places in the quoted rate
+          type: integer
+        liqMethod:
+          description: Code for the position closing method
+          type: integer
+          default: -1
+        ocoRef:
+          description: Reference for the linked one-cancels-the-other order
+          type: integer
+        liqRate:
+          description: Rate used to close the position
+          type: number
+          format: double
+        contractSize:
+          description: Units per lot
+          type: number
+          format: double
+        trailingStopSize:
+          description: Distance the stop trails the market price
+          type: integer
+        comment:
+          description: Note attached to the order
+          type: string
+        liqList:
+          description: Positions selected for closing
+          type: string
+        takeProfitPrice:
+          description: Price that triggers a take-profit order
+          type: number
+          format: double
+        takeProfitGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        takeProfitGoodTill:
+          description: Take-profit order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        stopLossPrice:
+          description: Price that triggers a stop-loss order
+          type: number
+          format: double
+        stopLossGood:
+          type: integer
+          description: 0 = Friday, 1 = Cancel, 2 = Day End
+        stopLossGoodTill:
+          description: Stop-loss order expiration time
+          type: string
+          format: date-time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+    LiquidationTodayResponse:
+      type: object
+      properties:
+        liquidations:
+          type: array
+          items:
+            $ref: '#/components/schemas/LiquidationSummary'
+          description: List of liquidations
+    LiquidationSummary:
+      type: object
+      required:
+        - liqRef
+        - origRef
+        - baseCurr
+        - origBuyAmount
+        - origSellAmount
+        - accPL
+      properties:
+        liqRef:
+          type: integer
+          description: Liquidation reference number
+        origRef:
+          type: integer
+          description: Original reference number
+        baseCurr:
+          type: string
+          description: Base currency
+        origBuyAmount:
+          type: number
+          format: double
+          description: Original buy amount
+        origSellAmount:
+          type: number
+          format: double
+          description: Original sell amount
+        accPL:
+          type: number
+          format: double
+          description: Accumulated profit/loss
+        liqClientOrderId:
+          type: integer
+          description: |
+            clientOrderId of the liquidating deal (liqRef). Omitted from the JSON when that deal carried none.
+        origClientOrderId:
+          type: integer
+          description: |
+            clientOrderId of the original deal being closed (origRef). Omitted from the JSON when that deal carried none.
+        tranDate:
+          type: string
+          format: date-time
+          description: Deal tranDate
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+    LiquidationDetailResponse:
+      type: object
+      required:
+        - contractCode
+        - amount
+        - commission
+        - pnl
+        - interest
+        - buyOrderNo
+        - buyExecutedPrice
+        - sellOrderNo
+        - sellExecutedPrice
+        - buyAsNewOrder
+      properties:
+        contractCode:
+          type: string
+          description: Contract code
+        amount:
+          type: number
+          format: double
+          description: Liquidation amount
+        commission:
+          type: number
+          format: double
+          description: Commission
+        pnl:
+          type: number
+          format: double
+          description: Profit/loss
+        interest:
+          type: number
+          format: double
+          description: Interest
+        buyOrderNo:
+          type: string
+          description: Buy order reference number
+        buyClientOrderId:
+          type: integer
+          description: |
+            clientOrderId of the deal behind buyOrderNo. Omitted from the JSON when that deal carried none.
+        buyExecutedTime:
+          type: string
+          format: date-time
+          description: Buy order executed time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        buyExecutedPrice:
+          type: number
+          format: double
+          description: Buy executed price
+        sellOrderNo:
+          type: string
+          description: Sell order reference number
+        sellClientOrderId:
+          type: integer
+          description: |
+            clientOrderId of the deal behind sellOrderNo. Omitted from the JSON when that deal carried none.
+        sellExecutedTime:
+          type: string
+          format: date-time
+          description: Sell order executed time
+          x-field-extra-annotation: '@com.fasterxml.jackson.annotation.JsonFormat(pattern = "yyyy-MM-dd''T''HH:mm:ssXXX")'
+          example: '2026-04-28T00:00:00+08:00'
+        sellExecutedPrice:
+          type: number
+          format: double
+          description: Sell executed price
+        newPosRemarks:
+          type: string
+          description: New position remarks
+        liqPosRemarks:
+          type: string
+          description: Liquidation position remarks
+        buyAsNewOrder:
+          type: boolean
+          description: Whether buy is a new order
+  parameters:
+    beginDate:
+      in: query
+      name: beginDate
+      schema:
+        type: string
+        format: YYYY-MM-DD.
+        example: '2023-07-01'
+      required: true
+      description: Report begin date
+    endDate:
+      in: query
+      name: endDate
+      schema:
+        type: string
+        format: YYYY-MM-DD.
+        example: '2023-12-31'
+      required: true
+      description: Report end date
+    currency:
+      in: query
+      name: currency
+      description: optional convertion for all amount. default to settle currency
+      schema:
+        type: string
+        enum:
+          - display
+          - settle
+tags:
+  - name: Authentication
+  - name: Configuration
+  - name: Account
+  - name: Orders
+  - name: Positions
+  - name: Trade History

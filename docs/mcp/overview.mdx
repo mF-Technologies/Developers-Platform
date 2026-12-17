@@ -1,0 +1,21 @@
+---
+title: MCP Overview
+---
+
+import CodeBlock from '@theme/CodeBlock';
+
+The mFT Trader API MCP connects your AI client to your trading account over Local HTTP. It starts in read-only mode. The guide covers Codex, Cursor and Claude Code.
+
+[Connect your AI client](../getting-started/connect-your-ai.mdx), then try one of these requests.
+
+## What can I ask?
+
+<CodeBlock className="mcpPrompt" language="text">{"Show my account balance and open positions."}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"What are the latest bid and ask prices for USDJPY?"}</CodeBlock>
+
+<CodeBlock className="mcpPrompt" language="text">{"Show my trading activity for the past seven days."}</CodeBlock>
+
+Use a contract code available on your account. [Browse MCP Tools](./tools.mdx) for more examples.
+
+[Trading](./trading.mdx) requires [Trade permission](./authorization.mdx), local opt-in and your approval for each request.

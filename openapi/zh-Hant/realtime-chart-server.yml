@@ -1,0 +1,169 @@
+openapi: 3.1.0
+info:
+  description: 查詢商品代碼、即時統計資料、開盤價和 K 線。
+  version: 1.0.0
+  title: Chart Server
+servers:
+  - url: https://algomfv22.mfplatform.net/capi
+    description: 生產示範環境
+paths:
+  /api/instrument/{instrument}/live-statistics:
+    get:
+      tags:
+        - 圖表資料
+      summary: 取得即時統計資料
+      description: 取得最近 5 分鐘、60 分鐘、1 天和 52 週的統計資料。
+      operationId: getInstrumentLiveStatistics
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  5min:
+                    description: 最近 5 分鐘的統計資料
+                    $ref: '#/components/schemas/liveStatistics'
+                  60min:
+                    description: 最近 60 分鐘的統計資料
+                    $ref: '#/components/schemas/liveStatistics'
+                  1day:
+                    description: 最近 1 天的統計資料
+                    $ref: '#/components/schemas/liveStatistics'
+                  52week:
+                    description: 最近 52 週的統計資料
+                    $ref: '#/components/schemas/liveStatistics'
+        '400':
+          description: 商品名稱無效或不支援該時間序列類型
+  /api/instrumentnames:
+    get:
+      tags:
+        - 圖表資料
+      summary: 查詢商品代碼
+      description: 查詢每個平台合約 ID 對應的圖表商品代碼。
+      operationId: getInstrumentNames
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: string
+                  description: 圖表商品代碼
+  /api/instrument/{instrument}/open-price:
+    get:
+      tags:
+        - 圖表資料
+      summary: 取得開盤價
+      description: 取得指定商品的開盤價。
+      operationId: getInstrumentOpenPrice
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  open:
+                    description: 該週期的開盤價
+                    type: number
+        '400':
+          description: 商品名稱無效
+        '404':
+          description: 找不到該商品的開盤價
+  /api/instrument/{instrument}/getChartBarsByEndTimeAndBarNumber/{periodType}/{barNumber}:
+    get:
+      tags:
+        - 圖表資料
+      summary: 取得歷史 K 線
+      description: 依結束時間和數量查詢歷史 K 線。
+      operationId: getChartBarsByEndTimeAndBarNumber
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/chartBarModel'
+        '400':
+          description: 商品名稱或週期類型無效
+  /api/instrument/{instrument}/getLastBar/{periodType}:
+    get:
+      tags:
+        - 圖表資料
+      summary: 取得最新 K 線
+      description: 從快取中取得指定商品和週期的最新一根 K 線。
+      operationId: getLastBar
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  symbol:
+                    description: 圖表商品代碼
+                    type: string
+                  time:
+                    description: K 線時間戳
+                    type: integer
+                    format: int64
+                  open:
+                    description: 該週期的開盤價
+                    type: number
+                  high:
+                    description: 該週期的最高價
+                    type: number
+                  low:
+                    description: 該週期的最低價
+                    type: number
+                  close:
+                    description: 該週期的收盤價
+                    type: number
+        '400':
+          description: 商品名稱或週期類型無效
+components:
+  schemas:
+    liveStatistics:
+      type: object
+      properties:
+        open:
+          description: 該週期的開盤價
+          type: number
+        high:
+          description: 該週期的最高價
+          type: number
+        low:
+          description: 該週期的最低價
+          type: number
+    chartBarModel:
+      type: object
+      properties:
+        symbol:
+          description: 圖表商品代碼
+          type: string
+        time:
+          description: K 線時間戳
+          type: integer
+          format: int64
+        open:
+          description: 該週期的開盤價
+          type: number
+        high:
+          description: 該週期的最高價
+          type: number
+        low:
+          description: 該週期的最低價
+          type: number
+        close:
+          description: 該週期的收盤價
+          type: number
+tags:
+  - name: 圖表資料

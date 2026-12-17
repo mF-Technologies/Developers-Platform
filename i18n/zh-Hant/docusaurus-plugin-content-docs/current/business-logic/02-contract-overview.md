@@ -45,7 +45,7 @@ amount = 0.01 × 100,000 = 1,000
 
 ## 分辨 contract code 及 chart code
 
-交易端點使用 contract code，Realtime Chart Server 端點使用 chart code；兩者可能不同。
+交易 API 使用合約代碼，Realtime Chart Server 使用圖表代碼。兩者可能不同。
 
 請求圖表數據前，呼叫 FxServer `GET /chartCode` 將 contract code 對應到 chart code。完整流程請參閱 [Realtime Chart Server](../realtime-chart-server/overview)。
 

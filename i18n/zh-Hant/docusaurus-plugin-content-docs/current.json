@@ -7,12 +7,20 @@
     "message": "開始使用",
     "description": "The label for category 'Get started' in sidebar 'mainSidebar'"
   },
+  "sidebar.mainSidebar.category.Guides": {
+    "message": "指南",
+    "description": "The label for category 'Guides' in sidebar 'mainSidebar'"
+  },
+  "sidebar.mainSidebar.category.MCP": {
+    "message": "MCP",
+    "description": "The label for category 'MCP' in sidebar 'mainSidebar'"
+  },
   "sidebar.mainSidebar.category.API reference": {
     "message": "API 參考",
     "description": "The label for category 'API reference' in sidebar 'mainSidebar'"
   },
-  "sidebar.mainSidebar.category.Trading concepts": {
-    "message": "交易概念",
-    "description": "The label for category 'Trading concepts' in sidebar 'mainSidebar'"
+  "sidebar.mainSidebar.category.Concepts": {
+    "message": "核心概念",
+    "description": "The label for category 'Concepts' in sidebar 'mainSidebar'"
   }
 }
