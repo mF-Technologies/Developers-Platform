@@ -4723,7 +4723,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Get the Chart Server's reported open price. Use get_latest_quote for bid/ask.",
+      "description": "Get the Chart Server's reported open price.\n\n        This is a session/chart value, not a live bid/ask. If the chart endpoint\n        returns 404, use get_latest_chart_bar or get_latest_quote when those\n        values match the question instead of retrying the same request blindly.\n        ",
       "inputSchema": {
         "properties": {
           "contract": {
@@ -5845,7 +5845,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Use for one order's detail by reference.\n\n        Pass order_type 1 for working, 2 for executed, or 3 for cancelled.\n        Do not use it to edit or cancel an order. This is read-only; use the\n        matching preparation tool for a mutation. A null result is only a\n        point-in-time lookup result and must not prove a previous mutation failed.\n        ",
+      "description": "Use for one order's detail by reference.\n\n        Pass order_type 1 for working, 2 for executed, or 3 for cancelled.\n        Do not use it to edit or cancel an order. This is read-only; use the\n        matching preparation tool for a mutation. A null result is only a\n        point-in-time lookup result and must not prove a previous mutation failed.\n        Use this tool for order references created by addOrder. For a market\n        execution created by addDeal, use get_open_positions or get_position_detail.\n        If the API returns 404, do not retry blindly: verify the reference source\n        and use the position tools for addDeal executions.\n        ",
       "inputSchema": {
         "properties": {
           "order_ref": {
@@ -5894,7 +5894,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Use for executed-order history over a date range.\n\n        Do not use it for current working orders or current positions; use\n        get_working_orders or get_open_positions for those. This is read-only\n        and does not change the account. Use the returned order references with\n        get_order_detail or get_position_detail when more detail is needed.\n        An unavailable or malformed history response is an error, not an empty\n        trading history. This raw compatibility read has no coverage metadata;\n        prefer review_activity for bounded summaries and source limitations.\n        ",
+      "description": "Use for executed-order history over a date range.\n\n        Do not use it for current working orders or current positions; use\n        get_working_orders or get_open_positions for those. This is read-only\n        and does not change the account. Use order references from addOrder with\n        get_order_detail, and market references from addDeal with\n        get_position_detail when more detail is needed.\n        An unavailable or malformed history response is an error, not an empty\n        trading history. This raw compatibility read has no coverage metadata;\n        prefer review_activity for bounded summaries and source limitations.\n        ",
       "inputSchema": {
         "properties": {
           "begin_date": {
@@ -5944,7 +5944,7 @@
         "openWorldHint": true,
         "readOnlyHint": true
       },
-      "description": "Use when a known position reference needs its detailed state.\n\n        Do not use it as a general position list or as execution confirmation\n        after a timeout without checking the account state again. This is\n        read-only; normally use get_open_positions first to obtain a reference.\n        A null result means the reference was not found at that read time.\n        ",
+      "description": "Use when a known position reference needs its detailed state.\n\n        Do not use it as a general position list or as execution confirmation\n        after a timeout without checking the account state again. This is\n        read-only; normally use get_open_positions first to obtain a reference.\n        Market executions created by addDeal are positions, so use this tool\n        for their reference instead of get_order_detail.\n        A null result means the reference was not found at that read time.\n        ",
       "inputSchema": {
         "properties": {
           "order_ref": {
@@ -12570,7 +12570,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Compatibility alias for opening LIMIT or STOP orders. Use submit_order for new workflows.\n\n        With action=preview, supply contract, side, amount in contract units,\n        order_type and price. The preview shows expiry and any attached SL/TP.\n        Good-till codes are 0=Friday, 1=Cancel and 2=Day End. Use action=submit\n        with the returned client_order_id to open the human approval form for\n        those saved terms. EXECUTED confirms submission of the pending order.\n        Check get_order_detail for fills. For UNKNOWN, use get_execution_status\n        with the original client_order_id. Use edit_pending_order to change a\n        working order and the cancellation workflow to cancel it.\n        ",
+      "description": "Compatibility alias for opening LIMIT or STOP orders. Use submit_order for new workflows.\n\n        With action=preview, supply contract, side, amount in contract units,\n        order_type and price. The preview shows expiry and any attached SL/TP.\n        Good-till codes are 0=Friday, 1=Cancel and 2=Day End. Use action=submit\n        with the returned client_order_id to open the human approval form for\n        those saved terms. EXECUTED confirms submission of the pending order.\n        Check get_order_detail for fills after the pending order is created. For\n        a market execution created by addDeal, use get_open_positions or\n        get_position_detail instead. For UNKNOWN, use get_execution_status\n        with the original client_order_id. Use edit_pending_order to change a\n        working order and the cancellation workflow to cancel it.\n        ",
       "inputSchema": {
         "$defs": {
           "PreviewPendingOrder": {
@@ -13249,5 +13249,5 @@
     }
   ],
   "transport": "streamable-http",
-  "version": "0.1.1"
+  "version": "0.1.3"
 }
