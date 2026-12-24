@@ -25,5 +25,3 @@ trader-api-examples rsi-algo-demo --config config.local.yaml --mode replay
 ```sh
 trader-api-examples account-inspector --config config.local.yaml
 ```
-
-[查看 MCP 提問範例](./mcp/overview.mdx)

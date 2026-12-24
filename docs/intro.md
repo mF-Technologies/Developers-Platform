@@ -9,7 +9,6 @@ Trader OpenAPI gives applications and AI assistants access to trading accounts a
 
 ## Choose how to connect
 
-- [**Connect your AI tool**](./getting-started/connect-your-ai.mdx) to query your account and market data with MCP. Setup starts in read-only mode.
 - [**Make your first API request**](./getting-started/first-request.md) to retrieve contract settings with Read permission.
 - [**Browse the API reference**](./api-reference.md) for endpoints, schemas, and request examples.
 

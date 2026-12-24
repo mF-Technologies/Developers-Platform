@@ -50,6 +50,7 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           docItemComponent: '@theme/ApiItem',
+          exclude: ['mcp/**', 'getting-started/connect-your-ai.mdx'],
         },
         blog: false,
         theme: {
@@ -144,13 +145,6 @@ const config: Config = {
           ],
         },
         {
-          to: '/docs/mcp/overview',
-          label: 'MCP',
-          position: 'left',
-          className: 'navbar__section-link',
-          activeBaseRegex: '/docs/(mcp/[^/]+|getting-started/connect-your-ai)/?$',
-        },
-        {
           type: 'search',
           position: 'right',
         },
@@ -180,6 +174,7 @@ const config: Config = {
             {label: 'First API request', to: '/docs/getting-started/first-request'},
             {label: 'Make your first trade', to: '/docs/getting-started/first-trade'},
             {label: 'Get live prices', to: '/docs/getting-started/get-prices'},
+            {label: 'Examples', to: '/docs/examples'},
           ],
         },
         {
@@ -197,15 +192,6 @@ const config: Config = {
             {label: 'FxServer Trader', to: '/docs/fx-server/openapi-trader'},
             {label: 'WebProxy', to: '/docs/web-proxy/openapi'},
             {label: 'Realtime Chart Server', to: '/docs/realtime-chart-server/openapi'},
-          ],
-        },
-        {
-          title: 'MCP & examples',
-          items: [
-            {label: 'Connect your AI tool', to: '/docs/getting-started/connect-your-ai'},
-            {label: 'MCP Tools', to: '/docs/mcp/tools'},
-            {label: 'Trade with AI', to: '/docs/mcp/trading'},
-            {label: 'Examples', to: '/docs/examples'},
           ],
         },
         {

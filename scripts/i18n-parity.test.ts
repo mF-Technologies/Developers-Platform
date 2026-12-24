@@ -11,8 +11,6 @@ import config from '../docusaurus.config';
 import {apiServices} from '../api-services';
 import categories from '../src/generated/api-categories.json';
 import navigation from '../src/generated/api-navigation.json';
-import catalog from '../src/mcp-catalog.json';
-import {toolDescriptions, toolLocales} from '../src/components/mcpToolDescriptions';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const docsRoot = resolve(repositoryRoot, 'docs');
@@ -66,11 +64,19 @@ function translationKeys(locale: (typeof locales)[number], file: string): string
 }
 
 describe('localized public documentation', () => {
-  test('every published MCP tool has a plain-language summary in all three locales', () => {
-    expect(Object.keys(toolDescriptions).sort()).toEqual(catalog.tools.map(tool => tool.name).sort());
-    for (const description of Object.values(toolDescriptions)) {
-      expect(Object.keys(description).sort()).toEqual([...toolLocales].sort());
-      expect(toolLocales.every(locale => description[locale].trim().length > 0)).toBe(true);
+  test('MCP public surface is hidden while the feature is paused', () => {
+    const items = (config.themeConfig as ThemeConfig).navbar!.items!;
+    expect(sidebars.mainSidebar.some(
+      item => typeof item !== 'string' && item.label === 'MCP',
+    )).toBe(false);
+    expect(items.some(item => item.label === 'MCP')).toBe(false);
+    const configSource = readFileSync(resolve(repositoryRoot, 'docusaurus.config.ts'), 'utf8');
+    expect(configSource).toContain("exclude: ['mcp/**', 'getting-started/connect-your-ai.mdx']");
+    for (const root of [docsRoot, ...locales.map(locale =>
+      resolve(repositoryRoot, `i18n/${locale}/docusaurus-plugin-content-docs/current`))]) {
+      for (const file of ['intro.md', 'guides.md', 'examples.md']) {
+        expect(readFileSync(resolve(root, file), 'utf8')).not.toMatch(/connect-your-ai|\/mcp\//);
+      }
     }
   });
 
@@ -250,146 +256,6 @@ describe('localized public documentation', () => {
     );
     expect(homepage).toContain("'zh-Hant': {");
     expect(homepage).toContain("'zh-Hans': {");
-  });
-
-  test('MCP quick start exposes the same four steps and host selectors in every language', () => {
-    const expected = ['codex', 'cursor', 'claude-code'];
-    const pages = [
-      resolve(docsRoot, 'getting-started/connect-your-ai.mdx'),
-      ...locales.map((locale) => resolve(repositoryRoot,
-        `i18n/${locale}/docusaurus-plugin-content-docs/current/getting-started/connect-your-ai.mdx`)),
-    ];
-
-    for (const page of pages) {
-      const contents = readFileSync(page, 'utf8');
-      const steps = [...contents.matchAll(/^## (\d)\. /gm)].map((match) => match[1]);
-      expect(steps).toEqual(['1', '2', '3', '4']);
-      const sections = contents.split(/^## \d\. /m);
-      expect(sections[1]).toContain('<details id="account-settings">');
-      expect(sections[2]).toContain('<details id="verify-download">');
-      expect(sections[3]).toContain('Codex CLI');
-      expect(sections[3]).toContain('Codex Desktop');
-      expect(sections[3]).toContain('`CLIENT`');
-      expect(contents).toContain('<Link to="#configure-mcp-client">');
-      expect(contents).toContain('{/*#configure-mcp-client*/}');
-      expect(contents).toContain('id="mcp-host-status"');
-      expect(contents).toContain('../mcp/authorization.mdx#mcp-host-status');
-      expect(contents).toContain('id="mcp-setup-troubleshooting"');
-      expect(contents).not.toContain('github.com/mF-Technologies/trader-api-mcp/blob/');
-      const authorization = readFileSync(resolve(dirname(page), '../mcp/authorization.mdx'), 'utf8');
-      expect(authorization).toContain('id="mcp-host-status"');
-      expect(authorization).toContain('| Read | Read + Trade |');
-      const overview = readFileSync(resolve(dirname(page), '../mcp/overview.mdx'), 'utf8');
-      expect(overview.match(/<CodeBlock className="mcpPrompt"/g)).toHaveLength(3);
-      expect(authorization).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest');
-      const commands = [...sections[2].matchAll(/```powershell\n([\s\S]*?)\n```/g)]
-        .map((match) => match[1]);
-      expect(commands).toEqual([
-        'powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\\install.ps1',
-      ]);
-      expect(contents).toContain('```sh\nsh ./install.sh\n```');
-      expect(contents).not.toMatch(/\bstdio\b/i);
-      expect(contents).toContain('Streamable HTTP');
-      expect(contents).toContain('https://github.com/mF-Technologies/mft-trader-api-mcp/releases/latest');
-      expect(contents).toContain('`SHA256SUMS.txt`');
-      expect(catalog.transport).toBe('streamable-http');
-      expect(contents).toContain('~/.mft-trader-api/.env');
-      expect(contents).toContain('trader-api-mcp-http doctor');
-      expect(contents.match(/<Tabs groupId="mcp-install-os">/g)).toHaveLength(4);
-      const hosts = sections[3].split(/<TabItem value="(?:codex|cursor|claude-code)"/).slice(1);
-      for (const [index, command] of ['codex', 'cursor', 'claude'].entries()) {
-        const args = command === 'cursor' ? ' .' : '';
-        const [windows, linux] = hosts[index].split('<TabItem value="linux"');
-        expect(windows).toContain(`Get-Command ${command}.exe,${command}.cmd -CommandType Application`);
-        expect(windows).toContain('Select-Object -First 1');
-        expect(windows).toContain('if (!$client)');
-        expect(windows).toContain('trader-api-mcp-http launch -- $client.Source' + args + '\n');
-        expect(linux).toContain('trader-api-mcp-http launch -- ' + command + args + '\n');
-      }
-      const restart = contents.split('\n').find(line => line.includes('trader-api-mcp-http doctor'));
-      expect(restart).toContain('`--env-file`');
-      expect(restart).toContain('`--port`');
-      expect(contents).toContain('http://127.0.0.1:8765/mcp');
-      expect(contents).not.toContain('uvx --no-config');
-      expect(contents).not.toMatch(/https?:\/\/192\.168\./);
-      expect(contents).not.toContain('docs/local-host-setup.md#install-and-configure');
-      expect(contents).toContain('../mcp/trading.mdx');
-      expect(contents.indexOf('<Tabs className="mcpHostTabs"')).toBeGreaterThan(
-        contents.indexOf('## 3.'),
-      );
-      expect(contents.lastIndexOf('</Tabs>')).toBeLessThan(contents.indexOf('## 4.'));
-      expect(contents).not.toMatch(/McpHostStatus|McpReviewDownload/);
-      expect(contents).not.toMatch(/^### /m);
-      const selectors = [...contents.matchAll(/<TabItem value="([^"]+)"/g)]
-        .map((match) => match[1]);
-      expect(selectors).toEqual(['windows', 'linux', ...expected.flatMap(host => [host, 'windows', 'linux'])]);
-      const iconClasses = [...contents.matchAll(/attributes=\{\{className: '(mcpHost\w+)'\}\}/g)]
-        .map((match) => match[1]);
-      expect(iconClasses).toEqual([
-        'mcpHostCodex', 'mcpHostCursor', 'mcpHostClaudeCode',
-      ]);
-      expect([...contents.matchAll(/<CodeBlock className="mcpPrompt" language="text">/g)])
-        .toHaveLength(1);
-    }
-  });
-
-  test('MCP Tools publishes the registered order preview and client order ID contracts', () => {
-    const mcp = sidebars.mainSidebar.find(item => typeof item !== 'string' && item.label === 'MCP');
-    expect(mcp).toBeDefined();
-    expect(mcp).toMatchObject({
-      link: {type: 'doc', id: 'mcp/overview'},
-      items: ['getting-started/connect-your-ai', 'mcp/tools', 'mcp/trading', 'mcp/authorization'],
-    });
-    const navItem = (config.themeConfig as ThemeConfig).navbar!.items!.find(
-      item => item.label === 'MCP',
-    );
-    expect(navItem?.to).toBe('/docs/mcp/overview');
-    expect(new RegExp(String(navItem?.activeBaseRegex)).test('/docs/mcp/tools')).toBe(true);
-    const submit = catalog.tools.find(tool => tool.name === 'submit_market_order');
-    const pending = catalog.tools.find(tool => tool.name === 'submit_pending_order');
-    const edit = catalog.tools.find(tool => tool.name === 'edit_pending_order');
-    const status = catalog.tools.find(tool => tool.name === 'get_execution_status');
-    expect(submit?.annotations.readOnlyHint).toBe(false);
-    expect(submit?.inputSchema.$defs?.SubmitMarketOrder?.required).toEqual(['action', 'client_order_id']);
-    expect(pending?.annotations.readOnlyHint).toBe(false);
-    expect(pending?.inputSchema.$defs?.SubmitPendingOrder?.required).toEqual(['action', 'client_order_id']);
-    expect(edit?.annotations.readOnlyHint).toBe(false);
-    expect(edit?.inputSchema.$defs?.PreviewEditPendingOrder?.required).toEqual(['action', 'order_ref']);
-    expect(edit?.inputSchema.$defs?.SubmitEditPendingOrder?.required).toEqual(['action', 'client_order_id']);
-    expect(status?.annotations.readOnlyHint).toBe(true);
-    expect(status?.inputSchema.properties).toHaveProperty('client_order_id');
-    for (const [name, schema, fields] of [
-      ['submit_order', 'PreviewSubmitOrder', ['action', 'contract', 'amount', 'side', 'order_type']],
-      ['close_position', 'PreviewClosePosition', ['action', 'position_ref', 'amount']],
-      ['set_position_protection', 'PreviewPositionProtection',
-        ['action', 'position_ref', 'take_profit_price', 'stop_loss_price']],
-      ['cancel_pending_order', 'SubmitCancelOrder', ['action', 'intent_id']],
-    ] as const) {
-      const tool = catalog.tools.find(item => item.name === name);
-      const definitions = tool?.inputSchema.$defs as
-        Record<string, {required?: readonly string[]}> | undefined;
-      expect(tool?.annotations.readOnlyHint).toBe(false);
-      expect(definitions?.[schema]?.required).toEqual([...fields]);
-    }
-    for (const root of ['docs', ...locales.map(
-      locale => `i18n/${locale}/docusaurus-plugin-content-docs/current`,
-    )]) {
-      const toolsPage = readFileSync(resolve(repositoryRoot, root, 'mcp/tools.mdx'), 'utf8');
-      const tradingPage = readFileSync(resolve(repositoryRoot, root, 'mcp/trading.mdx'), 'utf8');
-      expect(toolsPage).toContain('id="edit-pending-order"');
-      expect(toolsPage).toContain('./trading.mdx#edit-pending-order');
-      expect(tradingPage).toContain('{/*#edit-pending-order*/}');
-      expect(tradingPage).toContain('../api/fxserver/edit-an-existing-order.api.mdx');
-      const requests = fencedCodeBlocks(tradingPage).map(
-        block => JSON.parse(block.slice('```json\n'.length, -3)),
-      );
-      expect(requests.slice(0, 3)).toEqual([
-        {request: {action: 'preview', order_type: 'MARKET', contract: 'USDJPY', side: 'BUY', amount: 1000}},
-        {request: {action: 'submit', client_order_id: 123456789}},
-        {client_order_id: 123456789},
-      ]);
-      expect(requests).toContainEqual({request: {action: 'preview', order_ref: '42', price: 149.6}});
-    }
   });
 
   test('MCP host icons are local, attributed and safe static SVGs', () => {

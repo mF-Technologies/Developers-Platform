@@ -9,7 +9,6 @@ Trader OpenAPI 让应用程序及 AI 助手访问交易账户与市场数据。
 
 ## 选择接入方式
 
-- [**连接 AI 工具**](./getting-started/connect-your-ai)，通过 MCP 查询账户及市场数据。设置完成后以只读模式开始。
 - [**首次 API 请求**](./getting-started/first-request.md)，以只读权限查询合约设置。
 - [**浏览 API 参考**](./api-reference)，查阅端点、数据结构及请求示例。
 

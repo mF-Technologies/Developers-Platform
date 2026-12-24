@@ -5,7 +5,6 @@ description: 按需要完成的任務，選擇 Trader 平台接入指南。
 
 ## 建立連線
 
-- [透過 MCP 連接 AI 工具](./getting-started/connect-your-ai.mdx)，毋須編寫交易程式便可查詢帳戶及市場數據。
 - [首次 API 請求](./getting-started/first-request.md) 使用唯讀權限查詢合約設定，無須下單。
 - [完成第一筆交易](./getting-started/first-trade.md)，透過 REST 和帳戶事件 驗證身份、提交 demo 交易並核對結果。
 

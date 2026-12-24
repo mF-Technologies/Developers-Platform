@@ -5,7 +5,6 @@ description: 按需要完成的任务，选择 Trader 平台接入指南。
 
 ## 建立连接
 
-- [通过 MCP 连接 AI 工具](./getting-started/connect-your-ai.mdx)，无需编写交易程序便可查询账户及市场数据。
 - [首次 API 请求](./getting-started/first-request.md) 使用只读权限查询合约设置，无需下单。
 - [完成第一笔交易](./getting-started/first-trade.md)，通过 REST 和账户事件 验证身份、提交 demo 交易并核对结果。
 

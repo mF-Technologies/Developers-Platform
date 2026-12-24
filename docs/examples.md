@@ -25,5 +25,3 @@ With your demo account configured, check the connection.
 ```sh
 trader-api-examples account-inspector --config config.local.yaml
 ```
-
-[See MCP prompt examples](./mcp/overview.mdx)
