@@ -2831,7 +2831,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit approval of a prepared order cancellation.\n\n        The MCP host must pass the returned confirmation token and approved=true,\n        then a person must accept the server's separate exact-intent MCP form.\n        A model argument or Always Allow setting is not approval.\n        This calls cancelOrder once. HTTP 200 confirms cancellation even with\n        an empty body. On an ambiguous response, the tool checks the original\n        order reference and returns UNKNOWN if cancellation remains unconfirmed.\n        ",
+      "description": "Use only after explicit approval of a prepared order cancellation.\n\n        The MCP host must pass the returned intent_id and approved=true,\n        then a person must accept the server's separate exact-intent MCP form.\n        A model argument or Always Allow setting is not approval.\n        This calls cancelOrder once. HTTP 200 confirms cancellation even with\n        an empty body. On an ambiguous response, the tool checks the original\n        order reference and returns UNKNOWN if cancellation remains unconfirmed.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -2839,18 +2839,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_cancel_orderArguments",
         "type": "object"
@@ -3065,7 +3060,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit approval of a prepared order edit.\n\n        The MCP host must pass the returned confirmation token and approved=true,\n        then a person must accept the server's separate exact-intent MCP form.\n        A model argument or Always Allow setting is not approval.\n        This calls editOrder once with a stable client order ID. Without a\n        reliable reference, only a matching mutation client ID and original order\n        terms can confirm the read-back; otherwise return UNKNOWN. After an ambiguous\n        API error, use get_execution_status to reconcile without resubmitting.\n        Do not retry with a new client order ID.\n        ",
+      "description": "Use only after explicit approval of a prepared order edit.\n\n        The MCP host must pass the returned intent_id and approved=true,\n        then a person must accept the server's separate exact-intent MCP form.\n        A model argument or Always Allow setting is not approval.\n        This calls editOrder once with a stable client order ID. Without a\n        reliable reference, only a matching mutation client ID and original order\n        terms can confirm the read-back; otherwise return UNKNOWN. After an ambiguous\n        API error, use get_execution_status to reconcile without resubmitting.\n        Do not retry with a new client order ID.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -3073,18 +3068,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_edit_orderArguments",
         "type": "object"
@@ -3299,7 +3289,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit user approval of a prepared liquidation.\n\n        Pass approved=true and the token returned by prepare_liquidation to open\n        a separate human MCP form. Only accepting the exact saved terms before\n        expiry authorizes execution; the flag alone cannot. A missing\n        liquidation reference is not failure. Confirmation needs the original\n        execution correlation and the exact remaining position in detail and\n        account state. Position disappearance or a similar reduction alone\n        cannot prove this operation executed. UNKNOWN is status-only: call\n        get_execution_status with the original intent; never submit a replacement.\n        ",
+      "description": "Use only after explicit user approval of a prepared liquidation.\n\n        Pass approved=true and the intent_id returned by prepare_liquidation to open\n        a separate human MCP form. The approval token remains inside the local server.\n        Only accepting the exact saved terms before\n        expiry authorizes execution; the flag alone cannot. A missing\n        liquidation reference is not failure. Confirmation needs the original\n        execution correlation and the exact remaining position in detail and\n        account state. Position disappearance or a similar reduction alone\n        cannot prove this operation executed. UNKNOWN is status-only: call\n        get_execution_status with the original intent; never submit a replacement.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -3307,18 +3297,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_liquidationArguments",
         "type": "object"
@@ -3533,7 +3518,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit user approval of a prepared market order.\n\n        Pass the token returned by prepare_market_order and approved=true to request\n        a human-operated MCP form showing the saved terms. That flag is not approval;\n        the human must accept the form before the original intent expires. The server enforces\n        explicit trading opt-in, local account binding, request integrity, and confirmation.\n        Account type is unverified; independently confirm the intended account.\n        A missing deal reference is\n        reconciled against account state; never retry with a new client order ID\n        when the result is UNKNOWN.\n        Protected entry remains UNKNOWN until position identity and protection\n        read-back verify requested SL/TP and expiry policies, even with a dealRef.\n        Attached protection is checked through linked working order detail.\n        Inspect protection\n        and next_safe_action: MISMATCH needs manual review, never resubmission or\n        an automatic protection repair. EXECUTED does not guarantee future SL fills.\n        ",
+      "description": "Use only after explicit user approval of a prepared market order.\n\n        Pass the intent_id returned by prepare_market_order and approved=true to request\n        a human-operated MCP form showing the saved terms. The approval token remains\n        inside the local server and is never a model argument. That flag is not approval;\n        the human must accept the form before the original intent expires. The server enforces\n        explicit trading opt-in, local account binding, request integrity, and confirmation.\n        Account type is unverified; independently confirm the intended account.\n        A missing deal reference is\n        reconciled against account state; never retry with a new client order ID\n        when the result is UNKNOWN.\n        Protected entry remains UNKNOWN until position identity and protection\n        read-back verify requested SL/TP and expiry policies, even with a dealRef.\n        Attached protection is checked through linked working order detail.\n        Inspect protection\n        and next_safe_action: MISMATCH needs manual review, never resubmission or\n        an automatic protection repair. EXECUTED does not guarantee future SL fills.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -3541,18 +3526,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_market_orderArguments",
         "type": "object"
@@ -3767,7 +3747,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit approval of a prepared pending order's complete terms.\n\n        Requires the unchanged account configuration, matching confirmation token,\n        approved=true, a separate accepted human MCP form, and trading enabled.\n        The flag alone is not consent. Calls addOrder once with a stable\n        client order ID. EXECUTED confirms order submission, not a filled position.\n        Use get_working_orders or get_order_detail for current order lifecycle state.\n        A 202 response or missing reliable orderNo is UNKNOWN; get_execution_status\n        checks the same client ID without another write. No ID in the read-back or\n        conflicting records cannot confirm submission. Never submit a replacement\n        for UNKNOWN. Use prepare_edit_order or prepare_cancel_order once the order\n        reference is confirmed, and approve those operations separately.\n        ",
+      "description": "Use only after explicit approval of a prepared pending order's complete terms.\n\n        Requires the unchanged account configuration, approved=true, a separate\n        accepted human MCP form, and trading enabled. The approval token remains\n        inside the local server and is never a model argument.\n        The flag alone is not consent. Calls addOrder once with a stable\n        client order ID. EXECUTED confirms order submission, not a filled position.\n        Use get_working_orders or get_order_detail for current order lifecycle state.\n        A 202 response or missing reliable orderNo is UNKNOWN; get_execution_status\n        checks the same client ID without another write. No ID in the read-back or\n        conflicting records cannot confirm submission. Never submit a replacement\n        for UNKNOWN. Use prepare_edit_order or prepare_cancel_order once the order\n        reference is confirmed, and approve those operations separately.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -3775,18 +3755,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_pending_orderArguments",
         "type": "object"
@@ -4001,7 +3976,7 @@
         "openWorldHint": true,
         "readOnlyHint": false
       },
-      "description": "Use only after explicit approval of a prepared position SL/TP pair.\n\n        Requires approved=true, the returned confirmation token, acceptance of a\n        separate human MCP form showing prior_position and the full pair, trading enabled\n        and unchanged account/intent binding. Rechecks position identity, remaining\n        amount, prior protection and a fresh quote before editDealOcoPair dispatch.\n        A closed or concurrently changed position blocks submission. Uses one\n        stable client ID; 200 or returned protection refs alone do not confirm\n        success. EXECUTED requires linked working orders on this exact position,\n        approved prices and expiry policies, plus returned refs or matching client\n        IDs. UNKNOWN means check the same get_execution_status intent, never\n        repeat the mutation or automatically repair protection. MISMATCH requires\n        manual review. Verified read-back is an observation, not a future fill\n        guarantee or an atomic server-side compare-and-set.\n        ",
+      "description": "Use only after explicit approval of a prepared position SL/TP pair.\n\n        Requires approved=true, acceptance of a\n        separate human MCP form showing prior_position and the full pair, trading enabled\n        and unchanged account/intent binding. Rechecks position identity, remaining\n        amount, prior protection and a fresh quote before editDealOcoPair dispatch.\n        A closed or concurrently changed position blocks submission. Uses one\n        stable client ID; 200 or returned protection refs alone do not confirm\n        success. EXECUTED requires linked working orders on this exact position,\n        approved prices and expiry policies, plus returned refs or matching client\n        IDs. UNKNOWN means check the same get_execution_status intent, never\n        repeat the mutation or automatically repair protection. MISMATCH requires\n        manual review. Verified read-back is an observation, not a future fill\n        guarantee or an atomic server-side compare-and-set.\n        ",
       "inputSchema": {
         "properties": {
           "approved": {
@@ -4009,18 +3984,13 @@
             "title": "Approved",
             "type": "boolean"
           },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
-          },
           "intent_id": {
             "title": "Intent Id",
             "type": "string"
           }
         },
         "required": [
-          "intent_id",
-          "confirmation_token"
+          "intent_id"
         ],
         "title": "execute_position_protectionArguments",
         "type": "object"
@@ -7164,6 +7134,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -7184,10 +7155,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -7299,13 +7266,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -7775,6 +7741,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -7795,10 +7762,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -7910,13 +7873,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -8308,6 +8270,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -8328,10 +8291,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -8443,13 +8402,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -8904,6 +8862,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -8924,10 +8883,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -9039,13 +8994,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -9527,6 +9481,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -9547,10 +9502,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -9662,13 +9613,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -10080,6 +10030,7 @@
             "type": "object"
           }
         },
+        "description": "MCP-visible prepared terms without the server-only approval token.",
         "properties": {
           "account_binding": {
             "anyOf": [
@@ -10100,10 +10051,6 @@
             "default": true,
             "title": "Confirmation Required",
             "type": "boolean"
-          },
-          "confirmation_token": {
-            "title": "Confirmation Token",
-            "type": "string"
           },
           "contract": {
             "title": "Contract",
@@ -10215,13 +10162,12 @@
         },
         "required": [
           "intent_id",
-          "confirmation_token",
           "operation",
           "contract",
           "amount",
           "expires_at"
         ],
-        "title": "OrderIntent",
+        "title": "PreparedIntent",
         "type": "object"
       }
     },
@@ -13249,5 +13195,5 @@
     }
   ],
   "transport": "streamable-http",
-  "version": "0.1.4"
+  "version": "0.1.5"
 }
